@@ -1,7 +1,7 @@
 // Vídeos por tema. O tocador do YouTube só carrega depois do clique.
 import { store } from '../core/store.js';
 import { h, fill } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { addXp } from '../core/progress.js';
 import { play } from '../core/sound.js';
 import { UNITS, NODES, currentNode, isOpen } from '../data/trilha.js';
@@ -84,7 +84,7 @@ function mountList(el) {
     for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.topic === filter.topic));
     count.textContent = list.length === 1 ? '1 vídeo' : `${list.length} vídeos`;
     fill(grid, list.length ? list.map((v) => card(v, s.videos))
-      : h('div.v-none', {}, galope('pensa'), h('b', {}, 'Nenhum vídeo com esse filtro.'), h('button.btn', { onclick: clear }, 'Limpar filtros')));
+      : h('div.v-none', {}, sagaz('pensa'), h('b', {}, 'Nenhum vídeo com esse filtro.'), h('button.btn', { onclick: clear }, 'Limpar filtros')));
   }
 
   el.append(

@@ -22,7 +22,7 @@ export default function mount(el) {
       h('section.card', {}, h('h3', {}, 'Partidas'),
         s.games.length ? h('ul.games', {}, s.games.slice(0, 20).map((g) => h('li', {},
           h('span.dot', { class: g.score === 1 ? 'win' : g.score ? 'draw' : 'loss' }),
-          h('div.grow', {}, h('b', {}, `Galope ${g.botElo}`), h('small.muted', {}, new Date(g.at).toLocaleDateString('pt-BR'))),
+          h('div.grow', {}, h('b', {}, `Sagaz ${g.botElo}`), h('small.muted', {}, new Date(g.at).toLocaleDateString('pt-BR'))),
           h('span', {}, g.score === 1 ? 'Vitória' : g.score ? 'Empate' : 'Derrota'),
           h('b', { class: g.eloAfter >= g.eloBefore ? 'up' : 'down' }, `${g.eloAfter >= g.eloBefore ? '+' : ''}${g.eloAfter - g.eloBefore}`))))
           : h('p.muted', {}, 'Nenhuma partida ainda.')));
