@@ -3,7 +3,7 @@ import { Chess } from '../../vendor/chess.js';
 import { store } from '../core/store.js';
 import { levelInfo, liveStreak, rankFor } from '../core/progress.js';
 import { h, fill, toast, dialog } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
 import { getEngine } from '../core/engine.js';
 import { pieceSvg } from '../core/pieces.js';
@@ -40,7 +40,7 @@ export default function mount(el, { params, nav }) {
   if (params[0] === 'desafio') return mountDuel(el, params.slice(1), nav);
   const offs = [];
   el.append(h('h1', {}, 'Amigos'),
-    h('div.coach-row', {}, galope('feliz'), h('div.bubble', {}, h('b', {}, 'Ainda não tem conta aqui'), h('p', {}, 'Lista de amigos e partida ao vivo chegam junto com a conta. Por agora, mande seu cartão ou um desafio por link.'))),
+    h('div.coach-row', {}, sagaz('feliz'), h('div.bubble', {}, h('b', {}, 'Ainda não tem conta aqui'), h('p', {}, 'Lista de amigos e partida ao vivo chegam junto com a conta. Por agora, mande seu cartão ou um desafio por link.'))),
     cardSection(offs), makeSection(offs, nav), historySection(offs));
   return () => offs.forEach((f) => f());
 }
@@ -225,7 +225,7 @@ function mountDuel(el, params, nav) {
   try {
     duel = parseDuel(params);
   } catch (err) {
-    el.append(h('div.empty', {}, galope('triste'), h('h1', {}, 'Esse desafio não abre'), h('p.muted', {}, err.message), h('p.muted', {}, 'Peça para seu amigo copiar o link de novo.'),
+    el.append(h('div.empty', {}, sagaz('triste'), h('h1', {}, 'Esse desafio não abre'), h('p.muted', {}, err.message), h('p.muted', {}, 'Peça para seu amigo copiar o link de novo.'),
       h('button.btn.primary', { onclick: () => nav('amigos') }, 'Ir para Amigos')));
     return null;
   }
@@ -236,13 +236,13 @@ function mountDuel(el, params, nav) {
   let game = null; // { chess, over }
   intro();
 
-  const say = (mood, title, ...kids) => fill(panel, h('div.coach-row', {}, galope(mood), h('div.bubble', {}, h('b', {}, title), ...kids)));
+  const say = (mood, title, ...kids) => fill(panel, h('div.coach-row', {}, sagaz(mood), h('div.bubble', {}, h('b', {}, title), ...kids)));
   function intro() {
     game = null;
     board.setInteractive(null);
     board.setFen(duel.fen, { animate: false, lastMove: null });
     const best = duels().filter((d) => same(d, duel)).sort((a, b) => b.score - a.score || (a.score === 1 ? a.moves - b.moves : b.moves - a.moves))[0];
-    fill(panel, h('div.coach-row', {}, galope('normal'), h('div.bubble', {}, h('b', {}, `Desafio: IA de Elo ${duel.elo}`),
+    fill(panel, h('div.coach-row', {}, sagaz('normal'), h('div.bubble', {}, h('b', {}, `Desafio: IA de Elo ${duel.elo}`),
       h('p', {}, `${posName(duel.fen)}. Você joga de ${colorName(duel.color)}. Não mexe no seu Elo.`), best && h('p.muted', {}, `Sua melhor vez: ${resultText(best)}.`))),
     h('div.row', {}, h('button.btn.primary', { onclick: start }, 'Começar desafio'), h('button.btn', { onclick: () => nav('amigos') }, 'Voltar')));
   }
