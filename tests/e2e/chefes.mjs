@@ -1,5 +1,6 @@
 // Partidas de lição até o fim: vitória, derrota, empate, promoção, meta que passa e que falha.
-// Curto: posições perto do fim. TODAS=1: joga as partidas de verdade, do começo ao fim (uns minutos).
+// Curto: posições perto do fim. TODAS=1: joga também as partidas de verdade, do começo ao fim (uns 2 minutos).
+// SO=repete,tatica1-5: só essas.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -249,7 +250,7 @@ short.limpaFalha = async () => {
 
 // As partidas de verdade. Aluno forte ganha, aluno péssimo perde.
 async function long() {
-  const ids = Object.keys(DATA).filter((id) => ['vencer', 'limpa'].includes(DATA[id].steps.at(-1).goal));
+  const ids = Object.keys(DATA).filter((id) => (!process.env.SO || process.env.SO.includes(id)) && ['vencer', 'limpa'].includes(DATA[id].steps.at(-1).goal));
   const jobs = ids.flatMap((id) => [[id, true], [id, false]]);
   await Promise.all([0, 1, 2].map(async () => {
     const e = new Engine(nodePort);
@@ -289,7 +290,7 @@ async function long() {
 const brain = new Engine(nodePort);
 try {
   const bad = [];
-  const jobs = Object.entries(short).filter(([k]) => !process.env.SO || k === process.env.SO);
+  const jobs = Object.entries(short).filter(([k]) => !process.env.SO || process.env.SO.split(',').includes(k));
   await Promise.all([0, 1, 2].map(async () => {
     while (jobs.length) {
       const [name, run] = jobs.shift();

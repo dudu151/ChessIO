@@ -129,13 +129,18 @@ test('vídeo: um por unidade, da lista conferida, português ou com aviso', () =
 
 test('erro feio: perde peça ou vantagem, sem aviso falso em jogo ganho', () => {
   const at = (fen, move, cp) => ({ c: new Chess(fen), reply: { move, cp, mate: null } });
+  const cp = (n) => ({ cp: n, mate: null });
   const drop = at('rnb1kbnr/pppp1ppp/8/4p3/6q1/5N2/PPPP1PPP/RNB1KB1R w KQkq - 0 4', 'd2d3', -900);
-  assert.ok(!feio(850, drop.c, drop.reply), 'já ganho e nada tomado');
+  assert.ok(!feio(cp(850), drop.c, drop.reply), 'já ganho e nada tomado');
   const take = at('rnbqkbnr/ppp2ppp/8/3pp1Q1/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3', 'd8g5', 900);
-  assert.ok(feio(50, take.c, take.reply), 'dama dada');
-  assert.ok(!feio(100, take.c, { move: 'd5e4', cp: 50, mate: null }), 'queda pequena');
-  assert.ok(feio(1000, take.c, null), 'empatar jogo ganho');
-  assert.ok(!feio(0, take.c, null), 'empate de igual');
+  assert.ok(feio(cp(50), take.c, take.reply), 'dama dada');
+  assert.ok(!feio(cp(100), take.c, { move: 'd5e4', cp: 50, mate: null }), 'queda pequena');
+  assert.ok(feio(cp(1000), take.c, null), 'empatar jogo ganho');
+  assert.ok(!feio(cp(0), take.c, null), 'empate de igual');
+  // Já perdido: dar outra peça ainda conta. Nota que só balança não conta.
+  const lost = at('rnbqkbnr/ppp2ppp/8/3p2N1/8/8/PPPPPPPP/RNB1KB1R b KQkq - 0 3', 'd8g5', 1400);
+  assert.ok(feio(cp(-1100), lost.c, lost.reply), 'peça dada em jogo perdido');
+  assert.ok(!feio(cp(-1100), lost.c, { move: 'b8c6', cp: 1400, mate: null }), 'nada tomado');
 });
 
 async function lance(e, s) {

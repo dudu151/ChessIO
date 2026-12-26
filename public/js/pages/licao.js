@@ -5,7 +5,7 @@ import { addXp, completeLesson } from '../core/progress.js';
 import { h, svg, fill, bar, dialog } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
-import { getEngine, passTurnFen, scoreValue } from '../core/engine.js';
+import { getEngine, passTurnFen, scoreValue, takeValue } from '../core/engine.js';
 import { pieceName } from '../core/pieces.js';
 import { play } from '../core/sound.js';
 import { obra } from '../core/obra.js';
@@ -22,14 +22,17 @@ const go = (c, uci) => c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), prom
 const paras = (t) => t.split('\n').map((p) => h('p', {}, p));
 const load = async (unit) => (await import(`../data/licoes/${unit}.js`)).default;
 
-export const nota = (l) => Math.max(-1000, Math.min(1000, scoreValue(l)));
+const nota = (l, max = 1000) => Math.max(-max, Math.min(max, scoreValue(l)));
 
-// Erro feio? was: nota antes do lance. chess: depois dele. reply: melhor resposta do rival, null se acabou.
+// Erro feio? prev: melhor linha antes do lance. chess: depois dele. reply: melhor resposta do rival, null se acabou.
 // Ganho por muito, a nota do motor balança. Só é erro se ele toma algo ou se a vantagem some.
-export function feio(was, chess, reply) {
+// Perdido por muito, a nota já bateu no chão: conta a peça que ele ainda ganha.
+export function feio(prev, chess, reply) {
+  const was = nota(prev);
   const value = reply ? -nota(reply) : 0;
-  const takes = !!reply && !!go(new Chess(chess.fen()), reply.move).captured;
-  return was - value >= 200 && (value < 300 || (takes && value < 600));
+  const m = reply && go(new Chess(chess.fen()), reply.move);
+  if (was - value >= 200 && (value < 300 || (m?.captured && value < 600))) return true;
+  return was < -600 && !!m?.captured && nota(prev, 3000) + nota(reply, 3000) >= 200 && takeValue(chess, m) >= 200;
 }
 
 const YT = 'https://www.youtube-nocookie.com';
@@ -478,7 +481,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
         if (now.chess.isCheckmate() || !coach) { now.busy = false; now.n += 1; end(now); return; }
       }
       try {
-        const was = nota((await getEngine().analyse(before, { depth: 10 })).lines[0]);
+        const was = (await getEngine().analyse(before, { depth: 10 })).lines[0];
         const reply = now.chess.isGameOver() ? null : (await getEngine().analyse(now.chess.fen(), { depth: 10 })).lines[0];
         if (now !== g || mine !== token) return;
         now.busy = false;

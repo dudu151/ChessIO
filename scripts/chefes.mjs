@@ -4,7 +4,7 @@
 import { availableParallelism } from 'node:os';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine } from '../public/js/core/engine.js';
-import { feio, nota } from '../public/js/pages/licao.js';
+import { feio } from '../public/js/pages/licao.js';
 import { READY } from '../public/js/data/trilha.js';
 import { nodePort } from '../tests/node-port.mjs';
 
@@ -32,7 +32,7 @@ async function game(e, s) {
   while (!c.isGameOver() && c.history().length < 400) {
     if (Date.now() > end) return null;
     const me = c.turn() === s.me;
-    const was = me && s.goal === 'limpa' && nota((await e.analyse(c.fen(), { depth: 10 })).lines[0]);
+    const was = me && s.goal === 'limpa' && (await e.analyse(c.fen(), { depth: 10 })).lines[0];
     c.move(await e.botMove(c.fen(), me ? Number(elo) : s.botElo));
     if (!me) continue;
     mine += 1;
