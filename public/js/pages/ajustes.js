@@ -3,6 +3,9 @@ import { h, fill, dialog, toast } from '../core/ui.js';
 import { icon } from '../core/icons.js';
 import { SETS, BOARDS, pieceSvg } from '../core/pieces.js';
 import { Board } from '../core/board.js';
+import { preview } from '../core/sound.js';
+import { SOUNDS } from '../core/som/receitas.js';
+import { soundPrefs } from '../core/som/regras.js';
 import { isUnlocked, needText } from '../core/badges.js';
 
 const SAMPLE = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R b KQkq - 0 5';
@@ -53,6 +56,28 @@ export function mountStyle(host) {
   return () => { off(); board.destroy(); };
 }
 
+const openLists = new Set(); // listas abertas não fecham ao redesenhar
+
+function soundCard(prefs, set, check) {
+  const p = soundPrefs(prefs);
+  const pct = Math.round(p.volume * 100);
+  const range = h('input', { type: 'range', min: '0', max: '100', step: '5', 'data-k': 'volume', 'aria-label': 'Volume', disabled: !p.on });
+  const label = h('b', {}, `${pct}%`);
+  range.value = String(pct);
+  range.oninput = () => { label.textContent = `${range.value}%`; };
+  range.onchange = () => { set('soundVolume', Number(range.value) / 100); preview('move'); };
+  const hear = (id, text) => h('button.btn.small', { 'data-k': `ouvir-${id}-${text}`, 'data-som': id, disabled: !p.on, onclick: () => preview(id) }, text);
+  const group = (key, id, title, on, sample) => h('div.stack', {},
+    h('div.row', {}, check(key, title, on), hear(sample, 'Ouvir')),
+    h('details', { open: openLists.has(id), ontoggle: (e) => openLists[e.target.open ? 'add' : 'delete'](id) },
+      h('summary', { 'data-k': `lista-${id}` }, 'Ouvir um por um'),
+      h('div.row', {}, Object.entries(SOUNDS).filter(([, s]) => s.group === id).map(([n, s]) => hear(n, s.label)))));
+  return h('section.card.sound-card', {}, h('h3', {}, 'Som'), check('sound', 'Som ligado', p.on),
+    h('div.field', {}, h('span', {}, 'Volume geral'), label, range),
+    group('soundBoard', 'board', 'Sons do tabuleiro', p.board, 'move'),
+    group('soundPrize', 'prize', 'Sons de lição e prêmio', p.prize, 'right'));
+}
+
 export default function mount(el) {
   const top = h('div.stack');
   const style = h('section.card.style');
@@ -67,7 +92,8 @@ export default function mount(el) {
     repaint(top, h('section.card', {}, h('h3', {}, 'Tema'),
       seg(prefs.theme, 'tema', [['auto', 'Do sistema'], ['light', 'Claro'], ['dark', 'Escuro']], (v) => set('theme', v))));
     repaint(rest,
-      h('section.card', {}, h('h3', {}, 'Partida'), check('coords', 'Mostrar letras e números', prefs.coords), check('sound', 'Som', prefs.sound)),
+      h('section.card', {}, h('h3', {}, 'Partida'), check('coords', 'Mostrar letras e números', prefs.coords)),
+      soundCard(prefs, set, check),
       h('section.card', {}, h('h3', {}, 'Meta por dia'),
         seg(goal.daily, 'meta', [[20, 'Leve, 20 XP'], [40, 'Normal, 40 XP'], [80, 'Forte, 80 XP']], (v) => store.update((s) => { s.goal.daily = v; }))),
       h('section.card', {}, h('h3', {}, 'Seus dados'), h('p.muted', {}, 'Tudo fica salvo só neste navegador. Baixe uma cópia para não perder.'),
