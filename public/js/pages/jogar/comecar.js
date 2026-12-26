@@ -1,7 +1,7 @@
 // Tela de começar: rival, força, ajuda, tempo e cor.
 import { store } from '../../core/store.js';
 import { h, fill } from '../../core/ui.js';
-import { icon, galope } from '../../core/icons.js';
+import { icon, sagaz } from '../../core/icons.js';
 import { pieceSvg } from '../../core/pieces.js';
 import { RIVAIS, rivalFor, rivalById, rosto } from './rivais.js';
 import { TEMPOS } from './relogio.js';
@@ -11,8 +11,8 @@ const MAX = RIVAIS.at(-1).max;
 const round50 = (n) => Math.min(MAX, Math.max(MIN, Math.round(n / 50) * 50));
 
 export const MODOS = {
-  guiado: { nome: 'Guiado', texto: 'Antes do seu lance, o Galope pergunta o que o rival quer.' },
-  aviso: { nome: 'Aviso', texto: 'O Galope só fala quando seu lance perde muito.' },
+  guiado: { nome: 'Guiado', texto: 'Antes do seu lance, a Sagaz pergunta o que o rival quer.' },
+  aviso: { nome: 'Aviso', texto: 'A Sagaz só fala quando seu lance perde muito.' },
   livre: { nome: 'Livre', texto: 'Silêncio até o fim. Sem dica e sem voltar lance.' },
 };
 
@@ -36,7 +36,7 @@ export function drawStart(panel, pick, current, on) {
     const focus = panel.contains(document.activeElement) ? document.activeElement.textContent : null;
     fill(panel,
       current && h('section.card.saved', {}, h('b', {}, `Partida aberta contra ${rivalById(current.rival, current.elo).nome}`), h('p.muted', {}, 'Ela parou onde você saiu.'), h('button.btn.primary', { onclick: on.resume }, 'Continuar partida')),
-      h('div.coach-row', {}, galope('normal'), h('div.bubble', {}, h('b', {}, 'Escolha seu rival'), h('p', {}, `Seu Elo é ${elo.play}.`))),
+      h('div.coach-row', {}, sagaz('normal'), h('div.bubble', {}, h('b', {}, 'Escolha seu rival'), h('p', {}, `Seu Elo é ${elo.play}.`))),
       h('div.rivals', { role: 'group', 'aria-label': 'Rivais' }, RIVAIS.map((x) => h('button.rival', {
         'aria-pressed': String(x.id === r.id), onclick: () => { pick.rival = x.id; pick.elo = Math.min(x.max, Math.max(x.min, round50(elo.play))); draw(); },
       }, rosto(x), h('b', {}, x.nome), h('small', {}, `${x.min} a ${x.max}`)))),

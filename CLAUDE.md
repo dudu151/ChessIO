@@ -18,7 +18,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/board.js` | `new Board(host, { fen, orientation, interactive, onMove })`, `.move(uci)`, `.setFen`, `.mark`, `.arrows`, `.shake`, `.destroy` |
 | `core/engine.js` | `getEngine().analyse(fen, { depth, movetime, multipv })`, `.botMove(fen, elo)`, `passTurnFen(chess)` para achar ameaça do rival |
 | `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
-| `core/icons.js` | `icon(nome)`, `galope('normal' / 'feliz' / 'pensa' / 'triste')` |
+| `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
 | `data/trilha.js` | Seções, unidades e nós da trilha |
@@ -39,8 +39,8 @@ Página: `export default function mount(el, { params, nav })`. Volta função de
 ## Regras
 
 - Texto de usuário entra por `h()`. `svg()` só com desenho fixo do código.
-- Sem emoji no app. Desenho em SVG.
-- Personagem é o Galope. Nada de personagem, logo ou arte do Duolingo ou do Chess.com.
+- Sem emoji no app. Todo desenho é SVG em partes (`<g class>`), para animar por CSS em `css/anim.css`. A Sagaz já anima sozinha e reage ao humor ao ser desenhada.
+- Mascote é a raposa Sagaz. Nada de personagem, logo ou arte do Duolingo ou do Chess.com.
 - Testar tema claro e escuro, 1440px e 390px. Nada passa da largura da tela.
 - Toda posição e toda linha de lance passa em teste com `chess.js`. Lance "certo" confere com o Stockfish.
 - Vídeo: nunca inventar ID. Conferir cada um em `https://www.youtube.com/oembed?url=...`. Tocar por `youtube-nocookie.com`. Português primeiro. Inglês só se for bem melhor, com aviso.

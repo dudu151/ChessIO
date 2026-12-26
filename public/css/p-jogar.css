@@ -10,7 +10,7 @@
 .note { font-size: 14px; line-height: 1.4; }
 
 .who { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.rival-face, .me-face { width: 44px; height: 44px; flex: none; border-radius: 12px; } .me-face { padding: 5px; }
+.rival-face, .me-face { width: 44px; height: 44px; flex: none; border-radius: 12px; } .me-face svg { display: block; width: 100%; height: 100%; }
 .who .grow { line-height: 1.25; }
 .took { display: flex; align-items: center; height: 20px; overflow: hidden; } .took .pc { width: 19px; height: 19px; flex: none; margin-right: -6px; } .took:empty { display: none; } .took small { margin-left: 12px; font-weight: 800; color: var(--muted); }
 .clock { min-width: 96px; padding: 5px 12px; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--muted); }

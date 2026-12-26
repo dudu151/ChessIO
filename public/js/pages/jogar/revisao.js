@@ -3,7 +3,7 @@ import { Chess } from '../../../vendor/chess.js';
 import { store } from '../../core/store.js';
 import { addXp } from '../../core/progress.js';
 import { h, svg, fill, bar } from '../../core/ui.js';
-import { icon, galope } from '../../core/icons.js';
+import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { Engine } from '../../core/engine.js';
 import { review, habitOf, worst, judge, chance, moveName, TAGS } from '../../core/coach.js';
@@ -16,7 +16,7 @@ const arrow = (uci, kind) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), kind
 export function mountRevisao(el, id, nav) {
   const rec = store.get().games.find((g) => g.id === id);
   if (!rec) {
-    fill(el, h('div.empty', {}, galope('triste'), h('h1', {}, 'Partida não achada'), h('p.muted', {}, 'Ela não está neste navegador.'), h('button.btn.primary', { onclick: () => nav('jogar') }, 'Jogar')));
+    fill(el, h('div.empty', {}, sagaz('triste'), h('h1', {}, 'Partida não achada'), h('p.muted', {}, 'Ela não está neste navegador.'), h('button.btn.primary', { onclick: () => nav('jogar') }, 'Jogar')));
     return null;
   }
   const chess = new Chess();
@@ -55,13 +55,13 @@ export function mountRevisao(el, id, nav) {
     const prog = h('div.goal');
     const paint = (p) => fill(prog, bar(p, { label: 'Análise' }), h('b', {}, `${Math.round(p * 100)}%`));
     paint(0);
-    fill(top, h('div.coach-row', {}, galope('pensa'), h('div.bubble', {}, h('b', {}, 'Revendo a partida'), h('p', {}, 'Pode ir passando os lances.'), prog)));
+    fill(top, h('div.coach-row', {}, sagaz('pensa'), h('div.bubble', {}, h('b', {}, 'Revendo a partida'), h('p', {}, 'Pode ir passando os lances.'), prog)));
     try {
       rev = await review(engine, rec.pgn, rec.me, { onProgress: paint, stopped: () => gone });
     } catch (err) {
       if (gone) return;
       console.error(err);
-      fill(top, h('div.coach-row', {}, galope('triste'), h('div.bubble', {}, h('b', {}, 'A análise parou'), h('p', {}, 'O motor de xadrez não respondeu. Abra a revisão de novo.'))));
+      fill(top, h('div.coach-row', {}, sagaz('triste'), h('div.bubble', {}, h('b', {}, 'A análise parou'), h('p', {}, 'O motor de xadrez não respondeu. Abra a revisão de novo.'))));
       return;
     }
     if (gone || !rev) return;
@@ -81,7 +81,7 @@ export function mountRevisao(el, id, nav) {
       n - hab.missed - hab.opened > 0 && `Em ${n - hab.missed - hab.opened}, você tinha lance melhor.`,
     ];
     fill(top,
-      h('div.coach-row', {}, galope(n ? 'normal' : 'feliz'), h('div.bubble', {}, h('b', {}, `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?')))),
+      h('div.coach-row', {}, sagaz(n ? 'normal' : 'feliz'), h('div.bubble', {}, h('b', {}, `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?')))),
       h('div.tally', {}, Object.entries(TAGS).map(([t, name]) => h('div', { class: `t-${t}` }, h('b', {}, hab.count[t]), h('span', {}, name)))),
       bad.length > 0 && h('button.btn.primary.wide', { onclick: () => startDrill(bad) }, `Tente de novo: ${bad.length} ${bad.length === 1 ? 'posição' : 'posições'}`));
     drawGraph();
@@ -180,7 +180,7 @@ export function mountRevisao(el, id, nav) {
     fill(note);
   }
 
-  const talk = (mood, title, text, acts) => fill(top, h('div.coach-row', {}, galope(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), h('p', {}, text), h('div.row', {}, acts.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t))))));
+  const talk = (mood, title, text, acts) => fill(top, h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), h('p', {}, text), h('div.row', {}, acts.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t))))));
   const leave = () => { stopDrill(); show(at); };
 
   function tried(m) {

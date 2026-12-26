@@ -1,12 +1,13 @@
-// Partida contra a IA, com o Galope do lado.
+// Partida contra a IA, com a Sagaz do lado.
 import { Chess } from '../../../vendor/chess.js';
 import { store } from '../../core/store.js';
 import { h, fill, dialog, toast } from '../../core/ui.js';
-import { icon, galope } from '../../core/icons.js';
+import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { getEngine, scoreValue, VALUE } from '../../core/engine.js';
 import { study, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, moveName } from '../../core/coach.js';
 import { pieceSvg } from '../../core/pieces.js';
+import { avatarSvg } from '../../core/avatar.js';
 import { play } from '../../core/sound.js';
 import { rivalById, rosto } from './rivais.js';
 import { TEMPOS, Relogio, mostra } from './relogio.js';
@@ -119,7 +120,7 @@ export function mountPartida(el, nav) {
     g.study = study(getEngine(), g.chess.fen(), { wantThreat: g.mode === 'guiado' });
     g.study.catch(() => {});
     if (g.mode === 'aviso') {
-      g.say = { mood: 'normal', title: 'Sua vez', text: 'Fico quieto. Só aviso erro grande.' };
+      g.say = { mood: 'normal', title: 'Sua vez', text: 'Fico quieta. Só aviso erro grande.' };
       draw();
       return;
     }
@@ -385,7 +386,7 @@ export function mountPartida(el, nav) {
     const diff = rec.eloAfter - rec.eloBefore;
     const v = await dialog({
       title: score === 1 ? 'Você ganhou' : score ? 'Empate' : 'Você perdeu',
-      body: h('div.center', {}, galope(g.say.mood), h('p', {}, why), h('p.big', {}, `Elo ${rec.eloAfter} `, h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
+      body: h('div.center', {}, sagaz(g.say.mood), h('p', {}, why), h('p.big', {}, `Elo ${rec.eloAfter} `, h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
       actions: [{ label: 'Revisar partida', value: 'rev', primary: true }, { label: 'Revanche', value: 'again' }, { label: 'Ver tabuleiro', value: null }],
     });
     if (g !== game) return;
@@ -429,7 +430,7 @@ export function mountPartida(el, nav) {
       const took = hist.filter((m) => m.color === c && m.captured).map((m) => m.captured).sort((a, b) => VALUE[a] - VALUE[b]);
       const up = sum(c) - sum(other(c));
       fill(bar,
-        mine ? h('span.me-face', { style: { background: profile.avatar.color } }, pieceSvg(`w${profile.avatar.piece}`, prefs.pieces)) : rosto(r),
+        mine ? h('span.me-face', {}, avatarSvg(profile.avatar)) : rosto(r),
         h('div.grow', {}, h('b', {}, mine ? profile.name : r.nome, h('span.muted', {}, ` ${mine ? g.rec?.eloAfter ?? elo.play : g.elo}`)),
           h('div.took', { 'aria-label': took.length ? `Capturou ${took.length}` : null }, took.map((t) => pieceSvg(other(c) + t, prefs.pieces)), up > 0 && h('small', {}, `+${up}`))),
         g.clock && h('span.clock', { role: 'timer', 'aria-label': mine ? 'Seu tempo' : 'Tempo do rival' }));
@@ -454,7 +455,7 @@ export function mountPartida(el, nav) {
     const s = g.say;
     const btn = (ico, text, fn, off) => h('button.btn.small', { onclick: fn, disabled: !!off }, ico && icon(ico), text);
     fill(panel,
-      s ? h('div.coach-row', { class: g.phase }, galope(s.mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, s.title), h('p', { class: 'turn' }, s.text), s.note && h('small.muted', {}, s.note),
+      s ? h('div.coach-row', { class: g.phase }, sagaz(s.mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, s.title), h('p', { class: 'turn' }, s.text), s.note && h('small.muted', {}, s.note),
         s.actions && h('div.row', {}, s.actions.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t)))))
         : h('div.card.quiet', {}, h('b', { class: 'turn' }, mine ? 'Sua vez' : 'Vez do rival')),
       g.tools && mine && drawTools(g),
