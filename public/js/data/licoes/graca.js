@@ -61,6 +61,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'Quanto vale cada peça', text: 'Peão 1. Cavalo 3. Bispo 3. Torre 5. Dama 9.\nO rei não tem preço.\nEsses números dizem se a troca é boa.' },
+      { type: 'video', id: 'dwmauJBQR1c', title: 'VOCÊ PRECISA SABER AVALIAR UMA TROCA PARA EVOLUIR NO XADREZ! - GUIA DOS 0 AOS 2000', channel: 'Miya Chess', lang: 'pt' },
       { type: 'escolha', prompt: 'Você dá uma torre e ganha um bispo. Boa troca?', options: [
         { text: 'Não. Perco 2 pontos', ok: true, why: 'Torre vale 5. Bispo vale 3.' },
         { text: 'Sim. É uma por uma', ok: false, why: 'Conte pontos, não peças. Torre vale 5, bispo vale 3.' },

@@ -7,6 +7,7 @@ export default {
     steps: [
       { type: 'texto', title: 'E quando não há ameaça?', text: 'Primeiro as três perguntas. Nada urgente?\nEntão ache a sua pior peça e dê trabalho a ela. Esse é o plano mais simples que existe.' },
       { type: 'texto', title: 'Cavalo na borda', text: 'No meio o cavalo alcança oito casas. No canto, duas.\nPeça ruim é peça que alcança pouco.', fen: '8/8/4k3/8/8/2N5/8/N3K3 w - - 0 1', arrows: [{ from: 'c3', to: 'd5', kind: 'ok' }, { from: 'c3', to: 'b5', kind: 'ok' }, { from: 'c3', to: 'e4', kind: 'ok' }, { from: 'c3', to: 'a4', kind: 'ok' }, { from: 'c3', to: 'e2', kind: 'ok' }, { from: 'c3', to: 'd1', kind: 'ok' }, { from: 'c3', to: 'b1', kind: 'ok' }, { from: 'c3', to: 'a2', kind: 'ok' }, { from: 'a1', to: 'b3', kind: 'bad' }, { from: 'a1', to: 'c2', kind: 'bad' }] },
+      { type: 'video', id: 'J_TLd81LV08', title: 'Como encontrar o plano certo no meio-jogo? 3 passos simples!', channel: 'GMEvandroBarbosa', lang: 'pt' },
       { type: 'lance', prompt: 'De brancas. Qual cavalo está pior? Melhore ele.', fen: '2r1k2r/1p3ppp/p1n1p3/3p4/P2Pn3/4P1q1/NP5Q/R1B1NR1K w k - 2 19', line: ['a2c3'], hint: 'O cavalo em a2 está na borda.', why: 'O cavalo vai para c3 e ataca o centro. Agora ele joga.', src: '126Aa' },
       { type: 'escolha', prompt: 'De brancas. Qual é a sua pior peça?', fen: '3rbrk1/pp1q4/2p1p1p1/4Pp1p/2P1pP1Q/1P2P3/PB4PP/R4RK1 w - - 0 22', src: 'G8FuD', options: [
         { text: 'O bispo em b2', ok: true, why: 'O próprio peão em e5 tapa a diagonal dele.' },

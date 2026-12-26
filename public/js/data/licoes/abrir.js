@@ -66,6 +66,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'O mate pastor', text: 'Dama e bispo contra f7. Dura quatro lances.\nQuem conhece nunca perde assim, e ainda sai melhor.', fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', last: 'd1h5', arrows: [{ from: 'h5', to: 'f7', kind: 'threat' }], marks: [{ sq: 'f7', kind: 'threat' }] },
+      { type: 'video', id: 'vt_jQgt5V4o', title: 'Aprenda a PUNIR quem tenta o MATE DO PASTOR!!', channel: 'Gato Mexicano', lang: 'pt' },
       { type: 'ameaca', prompt: 'Lance 2 e a dama já saiu. O que ela quer tomar agora?', fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', last: 'd1h5', targets: ['e5'], threat: ['h5e5'], why: 'O peão em e5 está solto. E a dama tomaria com xeque.' },
       { type: 'escolha', prompt: 'Você está de pretas. Qual lance é o certo?', fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', last: 'd1h5', options: [
         { text: 'Cavalo para c6', ok: true, why: 'Guarda o peão e tira uma peça de casa.', move: 'b8c6' },

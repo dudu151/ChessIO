@@ -9,6 +9,8 @@ import { getEngine, passTurnFen, scoreValue } from '../core/engine.js';
 import { pieceName } from '../core/pieces.js';
 import { play } from '../core/sound.js';
 import { obra } from '../core/obra.js';
+import { cover, player, markSeen, ytLink } from './videos.js';
+import { VIDEOS } from '../data/videos.js';
 import { NODES, UNITS, READY, isOpen, currentNode, skipPool } from '../data/trilha.js';
 
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -17,10 +19,20 @@ const side = (c) => (c === 'w' ? 'brancas' : 'pretas');
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 const arrowOf = (uci, kind) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), kind });
 const go = (c, uci) => c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-const cap = (l) => Math.max(-1000, Math.min(1000, scoreValue(l)));
 const paras = (t) => t.split('\n').map((p) => h('p', {}, p));
 const load = async (unit) => (await import(`../data/licoes/${unit}.js`)).default;
 
+export const nota = (l) => Math.max(-1000, Math.min(1000, scoreValue(l)));
+
+// Erro feio? was: nota antes do lance. chess: depois dele. reply: melhor resposta do rival, null se acabou.
+// Ganho por muito, a nota do motor balança. Só é erro se ele toma algo ou se a vantagem some.
+export function feio(was, chess, reply) {
+  const value = reply ? -nota(reply) : 0;
+  const takes = !!reply && !!go(new Chess(chess.fen()), reply.move).captured;
+  return was - value >= 200 && (value < 300 || (takes && value < 600));
+}
+
+const YT = 'https://www.youtube-nocookie.com';
 const SKIP_STEPS = 8;
 const SKIP_ERRORS = 2;
 const HABIT = ['O que o lance dele mudou?', 'Ele tem xeque, captura ou ameaça?', 'Meu lance é seguro?'];
@@ -29,7 +41,8 @@ const HABIT = ['O que o lance dele mudou?', 'Ele tem xeque, captura ou ameaça?'
 function say(m, chess) {
   if (m.san.startsWith('O-O')) return m.san.startsWith('O-O-O') ? 'roque grande' : 'roque';
   const end = chess.isCheckmate() ? ', mate' : chess.inCheck() ? ', com xeque' : '';
-  return `${pieceName(m.piece).toLowerCase()} ${m.captured ? 'toma em' : 'para'} ${m.to}${end}`;
+  const turns = m.promotion ? ` e vira ${pieceName(m.promotion).toLowerCase()}` : '';
+  return `${pieceName(m.piece).toLowerCase()} ${m.captured ? 'toma em' : 'para'} ${m.to}${turns}${end}`;
 }
 
 export default function mount(el, { params, nav }) {
@@ -274,7 +287,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     if (after.isGameOver()) return null;
     const r = await getEngine().analyse(after.fen(), { depth: 10 });
     const l = r.lines[0];
-    if (!l || cap(l) < 60) return null;
+    if (!l || nota(l) < 60) return null;
     const c = new Chess(after.fen());
     const m = go(c, l.move);
     return { uci: l.move, text: `Seu lance deixa ${say(m, c)}.` };
@@ -328,12 +341,62 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     foot('', h('span.muted', {}, 'Toque uma casa do tabuleiro.'), null);
   }
 
-  function video(step) {
+  // Dá para pular. Não mexe em acerto nem em estrela.
+  function video(step, item, mine) {
     setBoard(null);
-    const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(step.id)}?rel=0${step.start ? `&start=${Number(step.start)}` : ''}`;
-    fill(panel, bubble('normal', h('h2', {}, step.title), h('p.muted', {}, step.channel), step.lang === 'en' && h('span.tag', {}, 'Vídeo em inglês')),
-      h('div.video-box', {}, h('iframe', { src, title: step.title, allow: 'fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' })));
-    foot('', null, mainButton('Continuar', () => { solved += 1; next(); }));
+    const min = VIDEOS.find((v) => v.id === step.id)?.min;
+    const isSeen = () => !!store.get().videos[step.id]?.seenAt;
+    const seen = isSeen();
+    const btn = mainButton(seen ? 'Continuar' : 'Pular vídeo', () => { solved += 1; next(); });
+    const note = h('p.video-note', { role: 'status' });
+    const mark = h('button.btn.small', { onclick: () => done() }, 'Já vi');
+    const stage = h('div.video-box', {}, h('button.video-play', { onclick: start, 'aria-label': `Tocar: ${step.title}` }, cover(step), h('span.video-big', {}, icon('video'))));
+    fill(panel,
+      bubble('normal', h('h2', {}, step.title), h('p.muted', {}, step.channel, min && ` · ${min} min`), step.lang === 'en' && h('span.tag', {}, 'Vídeo em inglês')),
+      stage,
+      h('div.row', {}, h('a.btn.small', { href: `${ytLink(step.id)}${step.start ? `&t=${Number(step.start)}` : ''}`, target: '_blank', rel: 'noopener' }, 'Abrir no YouTube'), mark),
+      note);
+    foot('', h('span.muted', {}, 'O vídeo ajuda, mas não vale estrela.'), btn);
+    if (seen) drawSeen();
+
+    function drawSeen() {
+      fill(mark, icon('certo'), 'Visto');
+      mark.disabled = true;
+      btn.textContent = 'Continuar';
+    }
+    function done() {
+      if (mine !== token || isSeen()) return;
+      markSeen(step.id);
+      drawSeen();
+    }
+    function trouble() { note.textContent = 'O vídeo não abriu aqui. Abra no YouTube, ou siga a lição.'; }
+
+    function start() {
+      if (navigator.onLine === false) { trouble(); return; }
+      note.textContent = '';
+      const frame = player(step, `&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${step.start ? `&start=${Number(step.start)}` : ''}`);
+      // O tocador só conta o que faz depois deste aviso.
+      const tell = (msg) => frame.contentWindow?.postMessage(JSON.stringify({ id: step.id, channel: 'widget', ...msg }), YT);
+      const ask = setInterval(() => tell({ event: 'listening' }), 500);
+      let heard = false;
+      const slow = setTimeout(trouble, 9000);
+      const quiet = () => { clearInterval(ask); clearTimeout(slow); };
+      const hear = (e) => {
+        if (e.source !== frame.contentWindow || e.origin !== YT) return;
+        let d;
+        try { d = JSON.parse(e.data); } catch { return; }
+        quiet();
+        if (!heard) for (const f of ['onStateChange', 'onError']) tell({ event: 'command', func: 'addEventListener', args: [f] });
+        heard = true;
+        if (d?.event === 'onError') { trouble(); return; }
+        note.textContent = '';
+        if ((d?.event === 'onStateChange' ? d.info : d?.info?.playerState) === 0) done(); // 0: acabou
+      };
+      addEventListener('message', hear);
+      clean = () => { quiet(); removeEventListener('message', hear); fill(stage); };
+      fill(stage, frame);
+      frame.focus();
+    }
   }
 
   // ---- partida dentro da lição ----
@@ -367,7 +430,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
         ? [h('span', {}, 'Lances ', h('b', {}, `${Math.min(g.n, step.moves)}/${step.moves}`)), h('span', { class: g.bad ? 'down' : '' }, 'Erros feios ', h('b', {}, `${g.bad}/${step.erros}`))]
         : [h('span', {}, 'Lances ', h('b', {}, g.n)), h('span', {}, `Rival com Elo ${step.botElo}`)]);
       fill(acts,
-        coach && h('button.btn.small', { onclick: ask }, 'O que ele quer?'),
+        coach && !g.over && h('button.btn.small', { onclick: ask }, 'O que ele quer?'),
         h('button.btn.small', { onclick: again }, icon('girar'), 'Recomeçar'));
     }
 
@@ -389,7 +452,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
         const threat = (await getEngine().analyse(pass, { depth: 10 })).lines[0];
         const mineNow = (await getEngine().analyse(fen, { depth: 10 })).lines[0];
         if (now !== g || mine !== token || now.chess.fen() !== fen) return;
-        if (threat && cap(threat) + cap(mineNow) >= 150) {
+        if (threat && nota(threat) + nota(mineNow) >= 150) {
           const c = new Chess(pass);
           const m = go(c, threat.move);
           b.arrows([arrowOf(threat.move, 'threat')]);
@@ -415,15 +478,12 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
         if (now.chess.isCheckmate() || !coach) { now.busy = false; now.n += 1; end(now); return; }
       }
       try {
-        const was = cap((await getEngine().analyse(before, { depth: 10 })).lines[0]);
+        const was = nota((await getEngine().analyse(before, { depth: 10 })).lines[0]);
         const reply = now.chess.isGameOver() ? null : (await getEngine().analyse(now.chess.fen(), { depth: 10 })).lines[0];
         if (now !== g || mine !== token) return;
-        const value = reply ? -cap(reply) : 0;
         now.busy = false;
         now.n += 1;
-        // Ganho por muito, a nota do motor balança. Só é erro se ele toma algo ou se a vantagem some.
-        const takes = !!reply && !!go(new Chess(now.chess.fen()), reply.move).captured;
-        if (was - value >= 200 && (value < 300 || (takes && value < 600))) {
+        if (feio(was, now.chess, reply)) {
           now.bad += 1;
           draw();
           if (coach) { warn(now, before, reply); return; }
@@ -498,32 +558,38 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       const c = now.chess;
       const won = c.isCheckmate() && c.turn() !== step.me;
       const lostGame = c.isCheckmate() && !won;
-      const draws = c.isGameOver() && !c.isCheckmate();
       const retry = (title, text) => {
         missed += 1;
         errors += 1;
         play('wrong');
+        coachSay('triste', title);
         const btn = mainButton('Tentar de novo', start);
         foot('bad', [h('b.say-title', {}, icon('fechar'), title), h('p', {}, text)], btn);
         btn.focus({ preventScroll: true });
       };
+      // Só conta ao tocar em Continuar: quem recomeça joga por nota nova.
       const pass = (penalty, title, text) => {
-        solved += 1;
-        errors += penalty;
-        missed += penalty;
-        drawBar();
-        play(penalty > 1 ? 'move' : 'win');
-        coachSay(penalty > 1 ? 'normal' : 'feliz', title);
-        const btn = mainButton('Continuar', next);
+        play(lostGame ? 'move' : 'win');
+        coachSay(lostGame ? 'normal' : 'feliz', title);
+        const btn = mainButton('Continuar', () => {
+          solved += 1;
+          errors += penalty;
+          missed += penalty;
+          next();
+        });
         foot('good', [h('b.say-title', {}, icon('certo'), title), h('p', {}, text)], btn);
         btn.focus({ preventScroll: true });
       };
-      if (won) pass(slips(now), 'Xeque-mate. Você ganhou', `Em ${now.n} lances.`);
-      else if (step.goal === 'mate') retry(lostGame ? 'Você levou mate' : c.isStalemate() ? 'Rei afogado' : 'Empate', c.isStalemate() ? 'O rei dele ficou sem lance e sem xeque. Deixe sempre uma casa para ele, até o mate.' : 'Guarde as suas peças longe do rei dele.');
+      const drawn = c.isStalemate() ? 'Rei afogado: sem lance e sem xeque.'
+        : c.isThreefoldRepetition() ? 'A mesma posição apareceu três vezes.'
+          : c.isInsufficientMaterial() ? 'Sobrou pouca peça para dar mate.' : 'Foram 50 lances sem peão andar e sem captura.';
+      if (won) pass(slips(now), 'Xeque-mate. Você ganhou', `Em ${now.n} ${now.n === 1 ? 'lance' : 'lances'}.`);
+      else if (step.goal === 'mate') retry(lostGame ? 'Você levou mate' : c.isStalemate() ? 'Rei afogado' : 'Empate', c.isStalemate() ? 'O rei dele ficou sem lance e sem xeque. Deixe sempre uma casa para ele, até o mate.' : lostGame ? 'Antes de cada lance, procure o xeque que ele tem.' : drawn);
       else if (lost(now)) retry('Erros demais', 'Tudo bem. Toque em "O que ele quer?" quando ficar na dúvida.');
       else if (lostGame && step.goal === 'limpa') retry('Você levou mate', 'Antes de cada lance, procure o xeque que ele tem.');
-      else if (lostGame) pass(3, 'Você jogou até o fim', 'Desta vez ele ganhou. Vale uma estrela. Volte e melhore.');
-      else if (draws && step.goal === 'vencer') pass(1, 'Empate', 'Bom, mas dá para ganhar.');
+      else if (lostGame) pass(3, 'Você jogou até o fim', 'Desta vez ele ganhou. Vale uma estrela. Toque em Recomeçar para tentar outra vez.');
+      else if (step.goal === 'vencer') pass(1, 'Empate', `${drawn} Dá para ganhar: toque em Recomeçar para tentar outra vez.`);
+      else if (now.n < step.moves) retry('Empate cedo demais', `${drawn} A meta são ${step.moves} lances.`);
       else pass(slips(now), 'Meta batida', now.bad ? `Erros feios: ${now.bad}.` : 'Nenhum erro feio. Você pensou no rival.');
     }
   }
@@ -541,14 +607,15 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     const right = asked ? Math.round(((asked - Math.min(asked, missed)) / asked) * 100) : null;
     completeLesson(id, stars, xp);
     play('lesson');
-    const after = currentNode(store.get().lessons, store.get());
+    const todo = currentNode(store.get().lessons, store.get());
+    const after = todo && todo.id !== id && READY.includes(todo.unit) ? todo : null;
     fill(panel, party(), h('div.end', {}, sagaz('feliz'),
       h('h1', {}, stars === 3 ? 'Perfeito' : 'Lição completa'),
       h('div.end-stars', { role: 'img', 'aria-label': `${stars} de 3 estrelas` }, [1, 2, 3].map((n) => star(n <= stars, n))),
       h('p.muted', {}, stars === 3 ? 'Nenhum erro.' : stars === 2 ? 'Quase tudo certo. Refaça sem erro para ganhar 3 estrelas.' : 'Você chegou ao fim. Refaça para ganhar mais estrelas.'),
       h('div.end-nums', {}, h('div.num', {}, h('b', {}, `+${xp}`), h('span', {}, redo ? 'XP de revisão' : 'XP')), right != null && h('div.num', {}, h('b', {}, `${right}%`), h('span', {}, 'de acerto')))));
-    const btn = mainButton(after && after.id !== id ? 'Próxima lição' : 'Voltar para a trilha', () => (after && after.id !== id ? nav(`licao/${after.id}`) : leave()));
-    foot('', h('button.btn', { onclick: leave }, 'Ver a trilha'), btn);
+    const btn = mainButton(after ? 'Próxima lição' : 'Voltar para a trilha', () => (after ? nav(`licao/${after.id}`) : leave()));
+    foot('', after && h('button.btn', { onclick: leave }, 'Ver a trilha'), btn);
     btn.focus({ preventScroll: true });
   }
 
