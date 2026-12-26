@@ -167,7 +167,7 @@ export function mountRevisao(el, id, nav) {
     if (id && (!r.text || id === 'chance')) kids.push(h('p', {}, SELOS[id].frase, PRAISE.includes(id) && whyGood(m.before, m.lan).length > 0 && ` ${whyText(m.before, m.lan)}`));
     // Resposta calma do rival não explica nada: o porquê do melhor lance basta.
     if (r?.text && !/^A melhor resposta do rival é (?!.* come )/.test(r.text)) kids.push(h('p', {}, r.text, r.cause === 'ameaca' && ' Essa ameaça já estava lá.'));
-    if (r?.best && r.drop >= 0.1) {
+    if (r?.best && r.drop >= 0.1 && id !== 'livro') {
       const best = new Chess(m.before).move({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), promotion: r.best[4] });
       const s = m.color === 'w' ? 1 : -1;
       kids.push(h('p', {}, h('b', {}, `Melhor: ${moveName(best)}. `), whyText(m.before, r.best)));
