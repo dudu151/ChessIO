@@ -1,7 +1,7 @@
 // Trilha de lições.
 import { store } from '../core/store.js';
 import { h, svg, toast } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { glyph } from '../core/pieces.js';
 import { RANKS } from '../core/progress.js';
 import { SECTIONS, NODES, READY, currentNode, isOpen, canSkip } from '../data/trilha.js';
@@ -39,7 +39,7 @@ export default function mount(el, { nav }) {
               h('span.node-name', {}, node.title),
               stars > 0 && h('span.stars', { 'aria-label': `${stars} de 3 estrelas` }, [1, 2, 3].map((n3) => svg(`<svg viewBox="0 0 24 24" class="${n3 <= stars ? 'on' : ''}"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9Z"/></svg>`))));
           }),
-          h('div.path-art', { class: flip > 0 ? 'right' : 'left' }, galope(MOODS[n % 3])))));
+          h('div.path-art', { class: flip > 0 ? 'right' : 'left' }, sagaz(MOODS[n % 3])))));
       n += 1;
     }
   }

@@ -5,6 +5,7 @@ import { h, fill, bar, toast } from './core/ui.js';
 import { icon } from './core/icons.js';
 import { glyph, mountDefs } from './core/pieces.js';
 import { play } from './core/sound.js';
+import { updateIfOld } from './core/update.js';
 
 // focus: página cheia, sem menu e sem trilho.
 const ROUTES = {
@@ -79,7 +80,9 @@ let cleanup = null;
 let turn = 0;
 
 async function go() {
-  const [id, ...params] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
+  let hash = location.hash.replace(/^#\/?/, '');
+  try { hash = decodeURIComponent(hash); } catch { /* link torto: usa como veio */ }
+  const [id, ...params] = hash.split('/');
   const name = ROUTES[id] ? id : HOME;
   const route = ROUTES[name];
   const mine = (turn += 1);
@@ -114,6 +117,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw
 addEventListener('hashchange', go);
 addEventListener('chessio:xp', ({ detail }) => {
   toast(`+${detail.amount} XP`, { kind: 'xp' });
-  if (detail.levelUp) { toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 }); play('win'); }
+  play(detail.levelUp ? 'level' : detail.streak > 1 ? 'streak' : 'xp');
+  if (detail.streak > 1) toast(`${detail.streak} dias seguidos!`, { kind: 'level' });
+  if (detail.levelUp) toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 });
 });
-go();
+addEventListener('click', (e) => { if (e.target.closest?.('.btn, .node, .side-link') && !e.target.closest('.sound-card')) play('tap'); });
+if (!(await updateIfOld())) go();
+import('./core/badges.js').then((m) => m.watchBadges());

@@ -21,11 +21,15 @@ export const DEFAULTS = {
   lessons: {}, // id -> { stars, best, doneAt }
   unlocked: {}, // unidade -> data. Aberta pelo teste de pular
   puzzles: {}, // id -> { ok, tries, at }
+  puzzleExtra: {}, // { best, daily }
+  mates: {}, // id -> { done, at }
   openings: {}, // id -> { reps, due, ease }
   videos: {}, // id -> { seenAt }
   badges: {}, // id -> data ISO
+  current: null, // partida aberta
   games: [], // mais nova primeiro
   placement: null, // { elo, at }
+  duels: [], // ver core/desafio.js
   friends: [], // vazio até ter conta
 };
 

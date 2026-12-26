@@ -4,7 +4,7 @@ import { Chess } from '../../vendor/chess.js';
 import { h, svg, fill } from './ui.js';
 import { pieceSvg, pieceName } from './pieces.js';
 import { store } from './store.js';
-import { play } from './sound.js';
+import { play, moveSound } from './sound.js';
 
 const FILES = 'abcdefgh';
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -251,7 +251,7 @@ export class Board {
     this.#place(true);
     this.#paint();
     this.live.textContent = m.san;
-    if (sound) play(this.chess.inCheck() ? 'check' : m.captured ? 'capture' : 'move');
+    if (sound) play(moveSound(m, this.chess.inCheck(), m.color === this.orientation));
   }
 
   #askPromotion(to, color) {
@@ -307,7 +307,8 @@ export class Board {
     d.el.classList.remove('drag');
     if (!d.on) { if (d.was) this.#select(null); return; }
     const to = this.#hit(e);
-    if (!to || to === d.sq || !(await this.#try(d.sq, to))) this.#put(d.el, d.sq);
+    if (!to || to === d.sq) this.#put(d.el, d.sq);
+    else if (!(await this.#try(d.sq, to))) { this.#put(d.el, d.sq); play('illegal'); }
   }
 
   #cancelDrag() {
