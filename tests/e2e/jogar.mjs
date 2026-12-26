@@ -66,6 +66,28 @@ try {
   await btn('Continuar partida').click();
   await until(2);
 
+  // Sagaz: nenhum texto pisca. Ameaça velha e captura não viram pergunta.
+  await openGame({ moves: ['e2e4', 'e7e5', 'g1f3', 'b8c6'], me: 'w' });
+  await bubble('Sem ameaça séria');
+  await page.evaluate(() => {
+    window.said = [];
+    const look = () => { const t = document.querySelector('.coach-row .bubble')?.textContent; if (t !== said.at(-1)?.t) said.push({ t, at: performance.now() }); requestAnimationFrame(look); };
+    look();
+  });
+  await move('a2', 'a3');
+  await page.locator('.thinking').waitFor();
+  await until(6);
+  await page.waitForFunction(() => !document.querySelector('.coach-row.olhando, .coach-row.rival'));
+  await page.waitForTimeout(900);
+  const said = await page.evaluate(() => said.map((x, i) => ({ t: x.t, ms: (said[i + 1]?.at ?? performance.now()) - x.at })));
+  for (const s of said) assert.ok(s.ms > 700, `texto piscou ${Math.round(s.ms)} ms: ${s.t}`);
+  await openGame({ moves: [...PASTOR, 'a7a6', 'a2a3'] });
+  await bubble('Tem perigo no tabuleiro');
+  assert.equal(await page.locator('.coach-row.pergunta').count(), 0);
+  await openGame({ moves: ['e2e4', 'd7d5', 'e4d5'] });
+  await bubble('Ele comeu o peão em d5');
+  assert.equal(await page.locator('.coach-row.pergunta').count(), 0);
+
   // Guiado: pergunta, erro, acerto
   await openGame({ moves: PASTOR });
   await page.locator('.coach-row.pergunta').waitFor();
@@ -115,7 +137,7 @@ try {
 
   // Sem ameaça não inventa. Aviso e livre ficam quietos.
   await openGame({ me: 'w', moves: ['e2e4', 'e7e5'] });
-  await bubble('O rival não tem mate nem captura boa agora.');
+  await bubble('Sem ameaça séria');
   await openGame({ mode: 'aviso', moves: PASTOR });
   await bubble('Só aviso erro grande.');
   await move('g8', 'f6');
@@ -155,6 +177,7 @@ try {
   await page.locator('.moves.tagged button', { hasText: 'Ng5' }).click();
   await page.getByText('Seu', { exact: false }).first().waitFor();
   assert.match(await page.locator('.why').innerText(), /Erro grave[\s\S]*peão em h6 come seu cavalo em g5/);
+  assert.match(await page.locator('.why').innerText(), /Melhor: .+\. (Esse lance|Não tem um motivo simples)/);
   await shots('revisao');
   await page.getByRole('button', { name: /Tente de novo/ }).click();
   await bubble('Posição 1 de');
@@ -167,7 +190,7 @@ try {
     return worst(r, 'w').map((i) => r.moves[i].best);
   });
   for (let k = 0; k < n.length; k += 1) {
-    if (k === 0) { await move(n[0].slice(0, 2), n[0].slice(2, 4)); await bubble('Esse é o melhor lance.'); } else { await btn('Ver resposta').click(); await bubble('A resposta'); }
+    if (k === 0) { await move(n[0].slice(0, 2), n[0].slice(2, 4)); await bubble('É o melhor.'); } else { await btn('Ver resposta').click(); await bubble('A resposta'); }
     await btn(k + 1 < n.length ? 'Próxima' : 'Terminar').click();
     await page.waitForTimeout(300);
   }

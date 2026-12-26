@@ -2,7 +2,7 @@
 import { store } from './core/store.js';
 import { levelInfo, liveStreak, goalToday, RANKS, rankFor } from './core/progress.js';
 import { h, fill, bar, toast } from './core/ui.js';
-import { calm, countTo, enterPage } from './core/anim.js';
+import { calm, countTo, enterPage, reduced, setMotion } from './core/anim.js';
 import { icon } from './core/icons.js';
 import { glyph, mountDefs } from './core/pieces.js';
 import { play } from './core/sound.js';
@@ -36,7 +36,8 @@ const isDark = () => {
 };
 
 function applyTheme() {
-  const { theme } = store.get().prefs;
+  const { theme, motion } = store.get().prefs;
+  setMotion(motion);
   if (theme === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
 }
@@ -167,6 +168,7 @@ store.on(() => {
   drawSide(main.dataset.page);
   drawRail();
 });
+reduced?.addEventListener('change', applyTheme);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawSide(main.dataset.page));
 addEventListener('hashchange', go);
 addEventListener('chessio:xp', ({ detail }) => {

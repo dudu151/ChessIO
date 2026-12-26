@@ -219,11 +219,21 @@ async function still() {
     assert.equal(await any(), 0, `${id} mexeu`);
   }
   await board(page, '3rk3/2P5/8/8/8/8/8/4K3 w - - 0 1', { interactive: 'both' });
+  // Só o deslize da peça fica. Em 'Desligadas', nem ele.
   await page.evaluate(() => B.move('c7d8q'));
-  assert.equal(await any(), 0);
+  assert.ok(await page.evaluate(() => seen.every((c) => c === 'piece') && seen.length <= 1));
+  await page.evaluate(() => { seen.length = 0; });
   assert.equal(await page.evaluate(() => wrong() + B.el.querySelectorAll('.ghost').length), '0');
   await page.mouse.click(...at('e8'));
   assert.equal(await any(), 0, 'peça escolhida mexeu');
+  // Ajustes manda mais que o sistema.
+  const pref = (v) => page.evaluate(async (m) => { (await import('./js/core/store.js')).store.update((s) => { s.prefs.motion = m; }); return document.documentElement.classList.contains('calmo'); }, v);
+  assert.equal(await pref('on'), false);
+  assert.equal(await page.evaluate(() => { const a = document.querySelector('.side-link[href="#/jogar"]'); a.click(); return a.classList.contains('tocou'); }), true);
+  assert.equal(await pref('off'), true);
+  await board(page, '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', { interactive: 'both' });
+  await page.evaluate(() => { seen.length = 0; B.move('e2e4'); });
+  assert.equal(await page.evaluate(() => seen.length), 0, 'desligadas ainda mexe');
   await page.close();
 }
 

@@ -6,7 +6,7 @@ import { h, svg, fill, bar } from '../../core/ui.js';
 import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { Engine } from '../../core/engine.js';
-import { review, habitOf, worst, judge, chance, moveName, TAGS } from '../../core/coach.js';
+import { review, habitOf, worst, judge, chance, moveName, whyText, compare, TAGS } from '../../core/coach.js';
 import { play } from '../../core/sound.js';
 import { marca } from '../../core/glossario.js';
 import { rivalById } from './rivais.js';
@@ -119,10 +119,15 @@ export function mountRevisao(el, id, nav) {
     if (!m) { fill(note, h('p.muted', {}, 'Começo da partida.')); return; }
     const who = mineAt(at - 1) ? 'Você' : nome;
     const kids = [h('p', {}, `${who}: ${moveName(m)}. `, r && h('span.badge', { class: `t-${r.tag}` }, TAGS[r.tag]))];
-    if (r?.text) kids.push(h('p', {}, r.text, r.cause === 'ameaca' && ' Essa ameaça já estava lá.'));
+    // Resposta calma do rival não explica nada: o porquê do melhor lance basta.
+    if (r?.text && !/^A melhor resposta do rival é (?!.* come )/.test(r.text)) kids.push(h('p', {}, r.text, r.cause === 'ameaca' && ' Essa ameaça já estava lá.'));
     if (r?.best && r.drop >= 0.1) {
       const best = new Chess(m.before).move({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), promotion: r.best[4] });
-      kids.push(h('p.muted', {}, `Melhor: ${moveName(best)}, seta verde.${r.reply ? ' Castigo: seta vermelha.' : ''}`));
+      const s = m.color === 'w' ? 1 : -1;
+      kids.push(h('p', {}, h('b', {}, `Melhor: ${moveName(best)}. `), whyText(m.before, r.best)));
+      const diff = compare(rev.evals[at - 1] * s, rev.evals[at] * s, mineAt(at - 1) ? 'você' : nome);
+      if (diff) kids.push(h('p', {}, diff));
+      kids.push(h('p.muted', {}, `Seta verde: o melhor.${r.reply ? ' Seta vermelha: o castigo.' : ''}`));
       board.arrows([arrow(r.best, 'ok'), ...(r.reply ? [arrow(r.reply, 'bad')] : [])]);
     }
     marca(fill(note, kids));
@@ -195,13 +200,13 @@ export function mountRevisao(el, id, nav) {
     const r = rev.moves[i];
     d.busy = true;
     let ok = uci === r.best;
-    let text = 'Esse é o melhor lance.';
+    let text = `É o melhor. ${whyText(hist[i].before, r.best)}`;
     if (!ok) {
       const value = rev.evals[i] * (rec.me === 'w' ? 1 : -1);
       try {
         const j = await judge(engine, { fen: hist[i].before, value, line: { move: r.best, pv: [r.best], cp: value, mate: null }, threat: null }, uci, { depth: 12 });
         ok = j.drop < 0.1;
-        text = ok ? 'Esse também serve.' : j.cause === 'abriu' ? j.text : 'Ainda perde muito. Olhe o que o rival quer.';
+        text = ok ? `Também serve. ${whyText(hist[i].before, uci)}` : j.cause === 'abriu' ? j.text : 'Ainda perde muito. Olhe o que o rival quer.';
       } catch (err) { console.error(err); text = 'O motor não respondeu. Tente de novo.'; }
     }
     if (gone || drill !== d) return;
@@ -225,7 +230,7 @@ export function mountRevisao(el, id, nav) {
     board.setFen(hist[i].before, { lastMove: null });
     board.arrows([arrow(rev.moves[i].best, 'ok')]);
     const best = new Chess(hist[i].before).move({ from: rev.moves[i].best.slice(0, 2), to: rev.moves[i].best.slice(2, 4), promotion: rev.moves[i].best[4] });
-    solved('A resposta', `Era ${moveName(best)}. No jogo: ${rev.moves[i].text || 'esse lance perdia muito.'}`);
+    solved('A resposta', `Era ${moveName(best)}. ${whyText(hist[i].before, rev.moves[i].best)} No jogo: ${rev.moves[i].text || 'esse lance perdia muito.'}`);
   }
 
   function solved(title, text) {

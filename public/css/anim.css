@@ -113,4 +113,4 @@
 .bar .shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%; opacity: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .85), transparent); }
 
 /* Menos movimento: nada anima. */
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; } }
+html.calmo, html.calmo *, html.calmo *::before, html.calmo *::after, html.calmo *::backdrop { animation: none !important; transition: none !important; }

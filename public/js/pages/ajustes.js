@@ -4,6 +4,7 @@ import { icon } from '../core/icons.js';
 import { SETS, BOARDS, pieceSvg } from '../core/pieces.js';
 import { Board } from '../core/board.js';
 import { preview } from '../core/sound.js';
+import { reduced } from '../core/anim.js';
 import { SOUNDS } from '../core/som/receitas.js';
 import { soundPrefs } from '../core/som/regras.js';
 import { isUnlocked, needText } from '../core/badges.js';
@@ -90,7 +91,10 @@ export default function mount(el) {
   const draw = () => {
     const { prefs, goal } = store.get();
     repaint(top, h('section.card', {}, h('h3', {}, 'Tema'),
-      seg(prefs.theme, 'tema', [['auto', 'Do sistema'], ['light', 'Claro'], ['dark', 'Escuro']], (v) => set('theme', v))));
+      seg(prefs.theme, 'tema', [['auto', 'Do sistema'], ['light', 'Claro'], ['dark', 'Escuro']], (v) => set('theme', v))),
+      h('section.card', {}, h('h3', {}, 'Animações'),
+        seg(prefs.motion, 'movimento', [['auto', 'Do sistema'], ['on', 'Sempre'], ['off', 'Desligadas']], (v) => set('motion', v)),
+        prefs.motion === 'auto' && reduced?.matches && h('p.muted', {}, 'Seu sistema pede menos movimento, então quase nada mexe. Toque em Sempre para ver tudo.')));
     repaint(rest,
       h('section.card', {}, h('h3', {}, 'Partida'), check('coords', 'Mostrar letras e números', prefs.coords)),
       soundCard(prefs, set, check),

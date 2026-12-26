@@ -73,6 +73,7 @@ export function explain(fen, line) {
     return { ...base, kind: 'mate', mate: 1, gain: 10000, targets: [m.to, king] };
   }
   if (line.mate > 0 && line.mate <= 4) return { ...base, kind: 'mate', mate: line.mate, gain: 10000, king: c.findPiece({ type: 'k', color: c.turn() })[0] };
+  if (m.captured) base.victim = m.captured;
   if (m.promotion) return { ...base, kind: 'promo', promotion: m.promotion, gain: takeValue(load(fen), m) };
   if (m.captured) {
     const gain = takeValue(load(fen), m);
@@ -122,7 +123,71 @@ export function say(x, voz = 'quer') {
     return { quer: `${P} quer ir para ${x.to} e atacar ${who} ao mesmo tempo.`, pode: `${P} vai para ${x.to} e ataca ${who} ao mesmo tempo.`, voce: `${P} em ${x.to} atacava ${who} ao mesmo tempo.` }[voz];
   }
   if (x.kind === 'material') return { quer: `O rival quer ${goes}. Depois disso ele ganha material.`, pode: `O rival joga ${goes} e ganha material em seguida.`, voce: `Com ${goes} você ganhava material em seguida.` }[voz];
+  if (x.victim && voz === 'pode') return `O rival come ${your(x.victim)} em ${x.to}.`;
   return { quer: `O lance forte do rival é ${goes}.`, pode: `A melhor resposta do rival é ${goes}.`, voce: `Melhor era ${goes}.` }[voz];
+}
+
+// Capturas que ganham material para quem joga em c: casa -> peça.
+const loose = (c) => new Map(c.moves({ verbose: true }).filter((m) => m.captured && takeValue(c, m) >= 90).map((m) => [m.to, m.captured]));
+const matesIn1 = (c) => c.moves().some((s) => s.endsWith('#'));
+const HOME = { n: ['b1', 'g1', 'b8', 'g8'], b: ['c1', 'f1', 'c8', 'f8'] };
+
+// Por que o lance é bom, em até 3 motivos que o tabuleiro confirma. Não usa motor.
+// Serve para os dois lados: nunca fala 'seu'. [] = sem motivo simples.
+export function whyGood(fen, uci) {
+  const c = load(fen);
+  const m = c.move(uciMove(uci));
+  const before = load(fen);
+  const me = m.color;
+  const out = [];
+  if (c.isCheckmate()) return ['dá mate'];
+  if (before.inCheck()) out.push('sai do xeque');
+  if (m.promotion) out.push(`vira ${pieceName(m.promotion)}`);
+  if (m.captured) {
+    const gain = takeValue(before, m);
+    out.push(gain >= 90 ? `ganha ${the(m.captured)} em ${m.to}` : `troca ${the(m.piece)} pel${the(m.captured)} em ${m.to}`);
+  }
+  // O que o rival comeria se fosse a vez dele, antes e depois.
+  const pass = passTurnFen(before);
+  if (pass) {
+    const was = load(pass);
+    if (matesIn1(was) && !matesIn1(c)) out.push('evita o mate');
+    const now = loose(c);
+    for (const [sq, type] of loose(was)) {
+      if (sq === m.from) { if (!now.has(m.to)) out.push(`tira ${the(type)} do perigo`); } else if (!now.has(sq)) out.push(`salva ${the(type)} em ${sq}`);
+    }
+  }
+  if (c.inCheck()) out.push('dá xeque');
+  if (/^O/.test(m.san)) out.push('guarda o rei no canto', 'põe a torre no jogo');
+  else {
+    for (const p of m.captured ? [] : hits(before, m).slice(0, 1)) out.push(`ataca ${the(p.type)} em ${p.square}`);
+    if (HOME[m.piece]?.includes(m.from) && before.moveNumber() <= 15) out.push(`põe ${the(m.piece)} no jogo`);
+    const mid = ['d4', 'e4', 'd5', 'e5'];
+    if (m.piece === 'p' && mid.includes(m.to)) out.push('ocupa o centro');
+    else if ('nbp'.includes(m.piece) && before.moveNumber() <= 15) {
+      const see = mid.filter((sq) => c.attackers(sq, me).includes(m.to));
+      if (see.length) out.push(`cuida do centro (${see.join(' e ')})`);
+    }
+    if (m.piece === 'r' && !c.board().flat().some((p) => p?.type === 'p' && p.square[0] === m.to[0])) out.push(`usa a coluna ${m.to[0]}, que está aberta`);
+  }
+  return out.slice(0, 3);
+}
+
+// Frase pronta: 'Esse lance põe o cavalo no jogo e cuida do centro (e4 e d5).'
+export function whyText(fen, uci) {
+  const r = whyGood(fen, uci);
+  return r.length ? `Esse lance ${list(r)}.` : 'Não tem um motivo simples. A vantagem dele aparece uns lances depois.';
+}
+
+const LEVEL = [[0.4, 'bem melhor'], [0.12, 'melhor'], [-0.12, 'igual'], [-0.4, 'pior'], [-2, 'bem pior']];
+const level = (v) => LEVEL.find(([min]) => chance(v) > min)[1];
+
+// Compara o jogo com o melhor lance e com o que foi jogado. Valores de quem jogou. '' = mesma faixa.
+export function compare(best, played, who = 'você') {
+  const [a, b] = [level(best), level(played)];
+  if (a === b) return '';
+  const fica = (x) => (x === 'igual' ? 'o jogo fica igual' : `${who} fica ${x}`);
+  return `Com ele, ${fica(a)}. Com o lance jogado, ${fica(b)}.`;
 }
 
 // Quem dá xeque e como sair. Só para quem está em xeque.
@@ -157,9 +222,37 @@ export async function study(engine, fen, { depth = DEPTH, wantThreat = true } = 
     .filter(({ x, up }) => x && clear(x) && (x.kind === 'mate' || (up >= 80 && x.gain >= 90)));
   if (!real.length) return out;
   const main = real[0].x;
+  out.threats = real.map(({ x }) => x);
   // Outras ameaças de verdade também valem como resposta certa.
   out.threat = { ...main, accept: [...new Set(real.flatMap(({ x }) => [...x.targets, ...(x.king ? [x.king] : [])]))], text: say(main, 'quer') };
   return out;
+}
+
+// O rival já podia fazer isso antes do último lance dele? fen: posição antes do lance.
+async function couldBefore(engine, fen, x, depth) {
+  const c = load(fen);
+  const m = c.moves({ verbose: true }).find((y) => y.lan === x.uci);
+  if (!m) return false;
+  if (x.kind === 'captura') return m.captured === x.victim && takeValue(c, m) >= 90;
+  if (x.kind === 'garfo') return forked(fen, m).length > 1;
+  if (x.kind === 'promo') return true;
+  if (x.mate === 1) return load(m.after).isCheckmate();
+  // Mate longo ou ganho em seguida: só o motor sabe.
+  const { lines } = await engine.analyse(fen, { depth, multipv: 6 });
+  return lines.some((l) => l.move === x.uci && explain(fen, l)?.kind === x.kind);
+}
+
+// Ameaça que nasceu do último lance do rival, pronta para perguntar. null = nada novo.
+// Mesma vítima atacada antes por outra peça também é ameaça velha.
+export async function freshThreat(engine, s, last, { depth = DEPTH } = {}) {
+  if (!s.threat || !last) return null;
+  const old = load(last.before);
+  const hit = new Set(old.moves({ verbose: true }).filter((m) => m.captured && takeValue(old, m) >= 90).map((m) => m.to));
+  for (const x of s.threats) {
+    if (x.kind === 'captura' && hit.has(x.sq)) continue;
+    if (!(await couldBefore(engine, last.before, x, depth))) return { ...x, accept: s.threat.accept, text: say(x, 'quer') };
+  }
+  return null;
 }
 
 // Julga um lance. before = study() da posição. Volta { drop, tag, reply, cause, text, ... }.
@@ -215,11 +308,12 @@ export function options(chess) {
 }
 
 // Lance calmo que ataca peça maior ou sem defesa, sem perder quem foi.
-function hitsBigger(chess, m) {
+const hitsBigger = (chess, m) => hits(chess, m).length > 0;
+function hits(chess, m) {
   const c = load(m.after);
   const foe = c.turn();
-  if (c.attackers(m.to, foe).length && c.moves({ verbose: true }).some((x) => x.to === m.to && takeValue(c, x) > 0)) return false;
-  return c.board().flat().some((p) => p && p.color === foe && p.type !== 'k' && p.type !== 'p'
+  if (c.attackers(m.to, foe).length && c.moves({ verbose: true }).some((x) => x.to === m.to && takeValue(c, x) > 0)) return [];
+  return c.board().flat().filter((p) => p && p.color === foe && p.type !== 'k' && p.type !== 'p'
     && c.attackers(p.square, m.color).includes(m.to)
     && !chess.attackers(p.square, m.color).includes(m.from)
     && (VALUE[p.type] > VALUE[m.piece] || !c.attackers(p.square, foe).length));

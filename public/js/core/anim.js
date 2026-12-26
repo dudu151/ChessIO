@@ -1,8 +1,10 @@
 // Movimento do site. Só transform e opacity. Quem pede menos movimento fica sem nada.
 // Regra: o estilo já guarda o fim certo. A animação só passa por cima.
 
-const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-export const calm = () => !globalThis.Element?.prototype.animate || !!reduced?.matches;
+// Quem manda é Ajustes: 'auto' segue o sistema, 'on' mexe sempre, 'off' nunca. A classe .calmo no html vale para o CSS.
+export const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+export const setMotion = (pref) => document.documentElement.classList.toggle('calmo', pref === 'off' || (pref !== 'on' && !!reduced?.matches));
+export const calm = () => !globalThis.Element?.prototype.animate || document.documentElement.classList.contains('calmo');
 
 // Volta a animação, ou null se nada deve mexer.
 export function anim(el, frames, opts) {
@@ -20,7 +22,7 @@ const EASE = {
 // Tempo até o pouso, em ms. Nunca passa de 300.
 export function landTime(gait, dist) {
   const d = Math.min(7, dist);
-  return { p: 170 + d * 15, n: 270, b: 170 + d * 16, r: 180 + d * 16, q: 185 + d * 15, k: 220, drop: 90, glide: 200 }[gait];
+  return { p: 215 + d * 15, n: 300, b: 200 + d * 14, r: 200 + d * 14, q: 200 + d * 14, k: 250, drop: 90, glide: 200 }[gait];
 }
 
 // Pose do corpo. [momento 0..1 até o pouso, transform]

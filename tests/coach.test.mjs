@@ -2,7 +2,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine, see, takeValue, pickHuman, scoreValue } from '../public/js/core/engine.js';
-import { study, judge, say, explain, checkInfo, options, canMate, eloWeight, review, habitOf, worst, shouldWarn, tagFor } from '../public/js/core/coach.js';
+import { study, freshThreat, whyGood, whyText, compare, judge, say, explain, checkInfo, options, canMate, eloWeight, review, habitOf, worst, shouldWarn, tagFor } from '../public/js/core/coach.js';
 import { LINHAS, lanceDoLivro, memoria } from '../public/js/data/livro.js';
 import { nodePort } from './node-port.mjs';
 
@@ -183,4 +183,29 @@ test('bot não abre com h6 e torre em h7', async () => {
   }
   assert.ok(bad <= 4, `${bad} de 30`);
   assert.equal(pickHuman([{ move: 'a', cp: 0, mate: null, weight: 0 }, { move: 'b', cp: 0, mate: null }], 100, () => 0.01), 'b');
+});
+
+test('só pergunta de ameaça que o último lance criou', async () => {
+  const at = async (...moves) => { const c = new Chess(); for (const m of moves) c.move(m); return freshThreat(e, await study(e, c.fen()), c.history({ verbose: true }).at(-1)); };
+  // Dama acaba de mirar f7: nova.
+  assert.equal((await at('e4', 'e5', 'Bc4', 'Nc6', 'Qh5')).uci, 'h5f7');
+  // A dama já mirava f7 e o rival só mexeu um peão: velha.
+  assert.equal(await at('e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'a6', 'a3'), null);
+  // Sem ameaça nenhuma.
+  assert.equal(await at('e4', 'e5', 'Nf3', 'Nc6'), null);
+});
+
+test('explica por que o lance é melhor', () => {
+  const w = (moves, uci) => whyGood(play(moves).fen(), uci);
+  assert.deepEqual(w('e4 e5', 'b1c3'), ['põe o cavalo no jogo', 'cuida do centro (e4 e d5)']);
+  assert.deepEqual(w('e4 e5 Nf3 Nc6 Bc4 Bc5', 'e1g1'), ['guarda o rei no canto', 'põe a torre no jogo']);
+  assert.ok(w('e4 e5 Bc4 Nc6 Qh5', 'g7g6').includes('evita o mate'));
+  assert.ok(w('e4 e5 Bc4 Nc6 Qh5', 'g7g6').includes('ataca a dama em h5'));
+  assert.ok(w('e4 e5 Nf3', 'b8c6').includes('salva o peão em e5'));
+  assert.ok(w('e4 d5 exd5 Qxd5', 'b1c3').includes('ataca a dama em d5'));
+  assert.deepEqual(whyGood('4k3/8/8/8/8/8/8/4K2R w - - 0 1', 'h1h7'), ['usa a coluna h, que está aberta']);
+  assert.ok(w('e4 e5 Nf3 Nc6 d4 exd4 Nxd4 h6', 'd4c6').includes('troca o cavalo pelo cavalo em c6'));
+  assert.match(whyText('4k3/8/8/8/8/8/8/4K3 w - - 0 1', 'e1d2'), /Não tem um motivo simples/);
+  assert.equal(compare(20, -300), 'Com ele, o jogo fica igual. Com o lance jogado, você fica bem pior.');
+  assert.equal(compare(10, 0), '');
 });

@@ -6,7 +6,7 @@ import { h, fill, dialog, toast } from '../../core/ui.js';
 import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { getEngine, scoreValue, VALUE } from '../../core/engine.js';
-import { study, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, moveName } from '../../core/coach.js';
+import { study, freshThreat, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, moveName } from '../../core/coach.js';
 import { pieceSvg } from '../../core/pieces.js';
 import { avatarSvg } from '../../core/avatar.js';
 import { play } from '../../core/sound.js';
@@ -16,6 +16,7 @@ import { TEMPOS, Relogio, mostra } from './relogio.js';
 import { drawStart, newPick } from './comecar.js';
 import { keep, saved, record, replay, copyPgn } from './registro.js';
 
+const ASK_GAP = 3; // vezes do aluno entre duas perguntas
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const other = (c) => (c === 'w' ? 'b' : 'w');
 
@@ -104,7 +105,7 @@ export function mountPartida(el, nav) {
 
   function open(s) {
     const chess = replay(s.moves);
-    const g = { ...s, chess, over: false, turn: 0, calm: 0, drawAt: -99, clock: null };
+    const g = { ...s, chess, over: false, turn: 0, sinceAsk: ASK_GAP, drawAt: -99, clock: null };
     if (s.clock) {
       g.clock = new Relogio({ ...s.clock, inc: TEMPOS[s.time]?.inc || 0, onTick: () => game === g && drawClocks(), onFlag: (c) => game === g && flag(c) });
     }
@@ -137,36 +138,55 @@ export function mountPartida(el, nav) {
     g.study = study(getEngine(), g.chess.fen(), { wantThreat: g.mode === 'guiado' });
     g.study.catch(() => {});
     if (g.mode === 'aviso') {
-      g.say = { mood: 'normal', title: 'Sua vez', text: 'Fico quieta. Só aviso erro grande.' };
+      g.say = { mood: 'normal', title: 'Estou de olho', text: 'Fico quieta. Só aviso erro grande.' };
       draw();
       return;
     }
     const check = checkInfo(g.chess);
     if (check) {
-      g.say = { mood: 'pensa', title: 'Sua vez', text: check.text };
+      g.say = { mood: 'pensa', title: 'Rei em perigo', text: check.text };
       board.arrows(check.from.map((from) => ({ from, to: check.king, kind: 'threat' })));
       draw();
       return;
     }
     if (ply < 2) {
-      g.say = { mood: 'normal', title: 'Sua vez', text: 'Começo de partida. Leve um peão para o centro.' };
+      g.say = { mood: 'normal', title: 'Começo de partida', text: 'Leve um peão para o centro.' };
       draw();
       return;
     }
+    // Conta em silêncio. Texto que some em 0,1 s só atrapalha.
     g.phase = 'olhando';
-    g.say = { mood: 'pensa', title: 'Sua vez', text: 'O que o rival quer? Estou olhando também.' };
     draw();
+    const last = g.chess.history({ verbose: true }).at(-1);
     let s;
-    try { s = await g.study; } catch { return; }
+    let fresh;
+    try {
+      s = await g.study;
+      fresh = await freshThreat(getEngine(), s, last);
+    } catch { return; }
     if (!live(g, turn) || g.phase !== 'olhando') return;
-    // Às vezes pergunta mesmo sem perigo. Senão a pergunta entrega a resposta.
-    if (s.threat || (ply >= 8 && (g.calm += 1) % 4 === 0)) ask(g, s.threat);
-    else think(g, { mood: 'normal', title: 'Sem ameaça séria', text: 'O rival não tem mate nem captura boa agora.' });
+    g.sinceAsk += 1;
+    // Só pergunta do que o último lance criou. Mate sempre, o resto com folga entre uma e outra.
+    if (fresh && (fresh.kind === 'mate' || (g.sinceAsk >= ASK_GAP && !last.captured))) { ask(g, fresh); return; }
+    // Às vezes pergunta sem perigo. Senão a pergunta entrega a resposta.
+    if (!s.threat && !last.captured && ply >= 8 && g.sinceAsk >= ASK_GAP * 2) { ask(g, null); return; }
+    think(g, quiet(g, s, last));
+  }
+
+  // Fala curta, que não para o jogo.
+  function quiet(g, s, last) {
+    if (last.captured) {
+      const back = g.chess.moves({ verbose: true }).some((m) => m.to === last.to);
+      return { mood: 'pensa', title: `Ele comeu ${the(last.captured)} em ${last.to}`, text: back ? 'Você pode comer de volta. Veja se vale a pena.' : 'Agora não dá para comer de volta. O que mais ficou solto?' };
+    }
+    if (s.threat) return { mood: 'pensa', title: 'Tem perigo no tabuleiro', text: 'Olhe antes de jogar.' };
+    return { mood: 'normal', title: 'Sem ameaça séria', text: 'Pode seguir seu plano.' };
   }
 
   function ask(g, threat) {
     const last = g.chess.history({ verbose: true }).at(-1);
     g.phase = 'pergunta';
+    g.sinceAsk = 0;
     g.ask = { threat, tries: 0 };
     g.habit.asked += 1;
     board.setInteractive(g.me); // solta peça escolhida
@@ -206,7 +226,7 @@ export function mountPartida(el, nav) {
   }
 
   function skip(g) {
-    think(g, { mood: 'normal', title: 'Sua vez', text: 'Certo. Olhe com calma antes de jogar.' });
+    think(g, { mood: 'normal', title: 'Certo', text: 'Olhe com calma antes de jogar.' });
   }
 
   function showThreat(t) {
@@ -261,10 +281,12 @@ export function mountPartida(el, nav) {
   async function checkMove(g, uci) {
     const { turn } = g;
     g.phase = 'checando';
-    g.say = { mood: 'pensa', title: 'Hum…', text: 'Olhando seu lance.' };
     draw();
+    // Só fala se a conta demorar.
+    const slow = setTimeout(() => { if (live(g, turn) && g.phase === 'checando') { g.say = { mood: 'pensa', title: 'Hum…', text: 'Olhando seu lance.' }; draw(); } }, 900);
     let j = null;
     try { j = await judge(getEngine(), await g.study, uci); } catch (err) { console.error(err); }
+    clearTimeout(slow);
     if (!live(g, turn)) return;
     if (!j || !shouldWarn(j)) { confirm(g); return; }
     g.phase = 'aviso';
@@ -307,14 +329,16 @@ export function mountPartida(el, nav) {
   async function botTurn(g) {
     const turn = (g.turn += 1);
     g.phase = 'rival';
-    g.say = { mood: 'normal', title: 'Vez do rival', text: 'Enquanto isso, pense: o que ele quer?' };
+    // O balão fica como estava, apagado. Quem mostra que ele pensa é a barra dele.
+    if (!g.say && g.mode !== 'livre') g.say = { mood: 'normal', title: 'Boa partida', text: 'Antes de cada lance, olhe o que ele quer.' };
+    if (g.say?.actions) g.say = { mood: 'normal', title: 'Vez do rival', text: 'Olhe o que ele vai mexer.' };
     board.setInteractive(null);
     const bot = other(g.me);
     g.clock?.run(bot);
     draw();
     keep(g);
     // Com relógio, pensa um pouco mais. Com pouco tempo, corre.
-    const slow = g.clock ? (g.clock.get(bot) < 20000 ? 150 : 600 + Math.random() * 1800) : 450 + Math.random() * 400;
+    const slow = g.clock ? (g.clock.get(bot) < 20000 ? 150 : 600 + Math.random() * 1800) : 900 + Math.random() * 700;
     try {
       const [uci] = await Promise.all([getEngine().botMove(g.chess.fen(), g.elo, { style: rivalById(g.rival, g.elo).style }), wait(slow)]);
       if (!live(g, turn)) return;
@@ -454,7 +478,7 @@ export function mountPartida(el, nav) {
       const up = sum(c) - sum(other(c));
       fill(bar,
         mine ? h('span.me-face', {}, avatarSvg(profile.avatar)) : rosto(r),
-        h('div.grow', {}, h('b', {}, mine ? profile.name : r.nome, h('span.muted', {}, ` ${mine ? g.rec?.eloAfter ?? elo.play : g.elo}`)),
+        h('div.grow', {}, h('b', {}, mine ? profile.name : r.nome, h('span.muted', {}, ` ${mine ? g.rec?.eloAfter ?? elo.play : g.elo}`), !mine && g.phase === 'rival' && h('span.thinking', { role: 'img', 'aria-label': 'pensando' }, h('i'), h('i'), h('i'))),
           h('div.took', { 'aria-label': took.length ? `Capturou ${took.length}` : null }, took.map((t) => pieceSvg(other(c) + t, prefs.pieces)), up > 0 && h('small', {}, `+${up}`))),
         g.clock && h('span.clock', { role: 'timer', 'aria-label': mine ? 'Seu tempo' : 'Tempo do rival' }));
     }
