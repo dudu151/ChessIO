@@ -20,7 +20,12 @@ export function parseInfo(line) {
 
 // Quanto o bot erra, em centipeões. Elo menor, erro maior.
 // Curva medida com scripts/arena.mjs, já com livro, distração e peça solta.
-export const temperature = (elo) => 114 * Math.exp((1400 - Math.max(200, elo)) / 660);
+// A curva pura saía apertada embaixo e larga em cima. O seno acerta isso.
+export const temperature = (elo) => {
+  const e = Math.max(200, elo);
+  const fix = e < 1400 ? 110 * Math.sin((Math.PI * (e - 500)) / 900) : 0;
+  return 114 * Math.exp((1400 - e - fix) / 660);
+};
 
 // Chance de não ver a ameaça que já está no tabuleiro.
 export const blindness = (elo) => Math.max(0, Math.min(0.5, 0.5 * (1400 - elo) / 1100));

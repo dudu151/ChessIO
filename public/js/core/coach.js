@@ -91,13 +91,16 @@ export function explain(fen, line) {
   return { ...base, kind: 'forte' };
 }
 
+// Lance em palavras: 'cavalo em f3', 'roque', 'peão come em d5'.
+export const moveName = (m) => (/^O/.test(m.san) ? 'roque' : `${pieceName(m.piece)}${m.san.includes('x') ? ' come' : ''} em ${m.to}`);
+
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a.at(-1)}`);
 
 // voz: 'quer' (ameaça do rival), 'pode' (castigo do seu lance), 'voce' (chance sua).
 export function say(x, voz = 'quer') {
   if (!x) return '';
   const P = cap(the(x.piece));
-  const goes = `${pieceName(x.piece)} em ${x.to}`;
+  const goes = moveName(x);
   const mine = voz === 'voce';
   const owns = mine ? the : your;
   if (x.kind === 'mate') {
@@ -146,11 +149,13 @@ export async function study(engine, fen, { depth = DEPTH, wantThreat = true } = 
   const out = { fen, value: scoreValue(now), line: now, threat: null };
   const pass = wantThreat && passTurnFen(chess);
   if (!pass) return out;
-  const { lines } = await engine.analyse(pass, { depth, multipv: 4 });
+  // Só conta o que dá para apontar: mate, captura boa, garfo, promoção ou xeque que ganha peça.
+  const clear = (x) => ['mate', 'captura', 'garfo', 'promo'].includes(x.kind) || (x.kind === 'material' && /[+x]/.test(x.san));
+  const { lines } = await engine.analyse(pass, { depth, multipv: 6 });
   const real = lines
     .map((l) => ({ x: explain(pass, l), up: scoreValue(l) + out.value }))
-    .filter(({ x, up }) => x && (x.kind === 'mate' || (x.kind === 'forte' ? up >= 300 : up >= 80 && x.gain >= 90)));
-  if (!real.length || (real[0].x.kind === 'forte' && real.length === 1 && lines[0].move !== real[0].x.uci)) return out;
+    .filter(({ x, up }) => x && clear(x) && (x.kind === 'mate' || (up >= 80 && x.gain >= 90)));
+  if (!real.length) return out;
   const main = real[0].x;
   // Outras ameaças de verdade também valem como resposta certa.
   out.threat = { ...main, accept: [...new Set(real.flatMap(({ x }) => [...x.targets, ...(x.king ? [x.king] : [])]))], text: say(main, 'quer') };

@@ -21,7 +21,7 @@ test('ameaça: mate pastor', async () => {
   const s = await study(e, play('e4 e5 Bc4 Nc6 Qh5').fen());
   assert.equal(s.threat.kind, 'mate');
   assert.equal(s.threat.uci, 'h5f7');
-  assert.equal(s.threat.text, 'O rival quer dar mate: dama em f7.');
+  assert.equal(s.threat.text, 'O rival quer dar mate: dama come em f7.');
   assert.ok(s.threat.accept.includes('f7'));
 });
 
@@ -78,7 +78,7 @@ test('erro grave: não viu a ameaça', async () => {
   const j = await judge(e, before, 'g8f6');
   assert.equal(j.tag, 'grave');
   assert.equal(j.cause, 'ameaca');
-  assert.equal(j.text, 'O rival dá mate: dama em f7.');
+  assert.equal(j.text, 'O rival dá mate: dama come em f7.');
   assert.ok(shouldWarn(j));
   const ok = await judge(e, before, 'g7g6');
   assert.ok(['otimo', 'bom'].includes(ok.tag));
