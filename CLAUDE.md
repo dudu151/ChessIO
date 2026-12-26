@@ -22,6 +22,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/anim.js` | `anim(el, frames, opts)`, `calm()` (pediu menos movimento), `countTo(el, de, até)`. Só transform e opacity |
 | `core/perto.js` | `whenNear(el, desenha)`: desenho pesado só quando chega perto da tela |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
+| `core/glossario.js` | `marca(el, { menos })`: sublinha os termos do texto e abre a janelinha. `TERMOS`: frase, posição, setas |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
 | `data/trilha.js` | Seções, unidades e nós da trilha |
 
@@ -47,6 +48,8 @@ Página: `export default function mount(el, { params, nav })`. Volta função de
 - Toda posição e toda linha de lance passa em teste com `chess.js`. Lance "certo" confere com o Stockfish.
 - Vídeo: nunca inventar ID. Conferir cada um em `https://www.youtube.com/oembed?url=...`. Tocar por `youtube-nocookie.com`. Português primeiro. Inglês só se for bem melhor, com aviso.
 - Parte não pronta mostra `obra()`. Nunca dado falso.
+- Termo de xadrez: ensine antes de usar. `tests/palavras.test.mjs` guarda a lição de cada termo e acusa uso cedo. Termo novo entra em `core/glossario.js`.
+- Tela com tempo correndo (corrida, teste de nível) não usa `marca()`. Id de nó da trilha nunca muda: está no salvo do aluno.
 - Comentário curto. Texto do site curto e direto.
 
 ## Uma sessão por função
