@@ -6,6 +6,7 @@ import { pieceSvg, pieceName } from './pieces.js';
 import { store } from './store.js';
 import { play, moveSound } from './sound.js';
 import { calm, landTime, slideTo, gaitBody, shakeBody, trembleBody, toppleBody, liftBody, growBody, sway, dust, sparkle } from './anim.js';
+import { HOLD, toneOf, toggle, drawing } from './rabisco.js';
 
 const FILES = 'abcdefgh';
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -19,6 +20,7 @@ export class Board {
     this.chess = new Chess();
     this.pieces = new Map();
     this.marks = [];
+    this.drawn = []; // setas do aluno, ver rabisco.js
     this.selected = null;
     this.focusSq = 'e2';
     this.#build();
@@ -33,7 +35,8 @@ export class Board {
     this.under = h('div.fx');
     this.over = h('div.fx');
     this.arrowLayer = svg('<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>');
-    this.el = h('div.board', { role: 'application', 'aria-label': 'Tabuleiro. Use as setas e Enter.' }, this.sqLayer, this.under, this.pcLayer, this.over, this.arrowLayer);
+    this.drawLayer = svg('<svg class="riscos" viewBox="0 0 8 8" aria-hidden="true"></svg>');
+    this.el = h('div.board', { role: 'application', 'aria-label': 'Tabuleiro. Use as setas e Enter.' }, this.sqLayer, this.under, this.pcLayer, this.over, this.arrowLayer, this.drawLayer);
     this.live = h('div.sr', { 'aria-live': 'polite' });
     fill(this.host, this.el, this.live);
     this.#layoutSquares();
@@ -41,7 +44,8 @@ export class Board {
     this.el.addEventListener('pointerdown', (e) => this.#down(e));
     this.el.addEventListener('pointermove', (e) => this.#drag(e));
     this.el.addEventListener('pointerup', (e) => this.#up(e));
-    this.el.addEventListener('pointercancel', () => this.#cancelDrag());
+    this.el.addEventListener('pointercancel', () => { this.#stopDraw(); this.#cancelDrag(); });
+    this.el.addEventListener('contextmenu', (e) => e.preventDefault());
     this.el.addEventListener('keydown', (e) => this.#key(e));
   }
 
@@ -85,7 +89,9 @@ export class Board {
 
   setFen(fen, { animate = true, lastMove } = {}) {
     this.#cancelDrag();
+    const was = this.chess.fen();
     this.chess.load(fen, { skipValidation: true });
+    if (this.chess.fen() !== was) this.#wipe();
     this.selected = null;
     if (lastMove !== undefined) this.last = lastMove;
     this.#place(animate);
@@ -106,6 +112,7 @@ export class Board {
     this.#place(false);
     this.#paint();
     this.#drawArrows();
+    this.#drawMine();
   }
 
   setInteractive(who) {
@@ -138,6 +145,7 @@ export class Board {
   }
 
   destroy() {
+    clearTimeout(this.hold);
     this.off?.();
     this.dragging?.sway?.stop();
     this.dragging = null;
@@ -420,6 +428,7 @@ export class Board {
 
   #after(m, sound) {
     this.selected = null;
+    this.#wipe();
     this.last = [m.from, m.to];
     const wait = this.#place(true);
     this.#paint();
@@ -447,16 +456,64 @@ export class Board {
     return x >= 0 && x < 8 && y >= 0 && y < 8 ? this.#at(x, y) : null;
   }
 
+  // ---- setas do aluno ----
+
+  #drawMine() {
+    const d = this.drawing;
+    const now = d?.to && (d.to !== d.from || !d.touch) ? [{ from: d.from, to: d.to, kind: d.kind }] : [];
+    this.drawLayer.innerHTML = [...this.drawn, ...now].map((a) => drawing(a, (sq) => this.#xy(sq))).join('');
+  }
+
+  #wipe() {
+    this.#stopDraw();
+    if (!this.drawn.length) return;
+    this.drawn = [];
+    this.#drawMine();
+  }
+
+  #startDraw(from, id, touch) {
+    this.#cancelDrag();
+    if (this.selected) this.#select(null);
+    this.drawing = { from, to: from, id, touch, kind: toneOf(from, this.chess, this.orientation, this.drawn) };
+    this.el.setPointerCapture(id);
+    if (touch) { this.squares.get(from).classList.add('risca'); navigator.vibrate?.(12); }
+    this.#drawMine();
+  }
+
+  #stopDraw() {
+    clearTimeout(this.hold);
+    this.held = null;
+    const d = this.drawing;
+    if (!d) return;
+    this.drawing = null;
+    this.squares.get(d.from)?.classList.remove('risca');
+    this.#drawMine();
+  }
+
+  #endDraw() {
+    const { from, to, touch, kind } = this.drawing;
+    if (to && !(touch && from === to)) this.drawn = toggle(this.drawn, { from, to, kind });
+    this.#stopDraw();
+  }
+
   #down(e) {
-    if (e.button || !this.interactive) return;
     const sq = this.#hit(e);
-    if (!sq) return;
+    if (e.button === 2 && sq && !this.drawing) { this.#startDraw(sq, e.pointerId, false); return; }
+    if (e.button || !sq || (e.pointerType === 'touch' && !e.isPrimary)) return;
+    if (e.pointerType === 'touch') {
+      clearTimeout(this.hold);
+      this.held = { x: e.clientX, y: e.clientY };
+      this.hold = setTimeout(() => { if (this.held && !this.dragging?.on && this.el.isConnected) this.#startDraw(sq, e.pointerId, true); }, HOLD);
+    }
+    if (!this.interactive) { this.#wipeOnTap(e); return; }
     this.#focus(sq, false);
     if (this.selected && this.selected !== sq && this.#legal(this.selected).some((m) => m.to === sq)) {
+      clearTimeout(this.hold);
       this.#try(this.selected, sq);
       return;
     }
     if (!this.#canMove(sq)) {
+      this.#wipeOnTap(e);
       if (this.selected) { this.shake(this.selected); this.onIllegal?.(this.selected, sq); }
       this.#select(null);
       return;
@@ -468,7 +525,19 @@ export class Board {
     this.#select(sq);
   }
 
+  // Clique fora das suas peças limpa as setas. No toque espera soltar: pode ser o começo de outra.
+  #wipeOnTap(e) {
+    if (e.pointerType === 'touch') this.held.wipe = true; else this.#wipe();
+  }
+
   #drag(e) {
+    if (this.drawing) {
+      if (e.pointerId !== this.drawing.id) return;
+      const to = this.#hit(e);
+      if (to !== this.drawing.to) { this.drawing.to = to; this.#drawMine(); }
+      return;
+    }
+    if (this.held && Math.hypot(e.clientX - this.held.x, e.clientY - this.held.y) > 8) { clearTimeout(this.hold); this.held = null; }
     const d = this.dragging;
     if (!d) return;
     if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
@@ -495,6 +564,10 @@ export class Board {
   }
 
   async #up(e) {
+    if (this.drawing) { if (e.pointerId === this.drawing.id) this.#endDraw(); return; }
+    clearTimeout(this.hold);
+    if (this.held?.wipe) this.#wipe();
+    this.held = null;
     const d = this.dragging;
     if (!d) return;
     this.#letGo(d);
@@ -537,6 +610,6 @@ export class Board {
       if (!this.interactive) return;
       if (this.selected && this.#legal(this.selected).some((m) => m.to === sq)) this.#try(this.selected, sq);
       else if (this.selected && !this.#canMove(sq)) { this.onIllegal?.(this.selected, sq); this.#select(null); } else this.#select(this.#canMove(sq) && sq !== this.selected ? sq : null);
-    } else if (e.key === 'Escape') this.#select(null);
+    } else if (e.key === 'Escape') { this.#wipe(); this.#select(null); }
   }
 }

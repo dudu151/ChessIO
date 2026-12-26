@@ -43,6 +43,12 @@
 .arrow { --a: #3C93CE; opacity: .82; } .arrow.ok { --a: #63B036; } .arrow.bad { --a: #E2503C; } .arrow.threat { --a: #F08C1E; }
 .arrow line { stroke: var(--a); stroke-width: .17; stroke-linecap: round; } .arrow polygon { fill: var(--a); }
 
+.riscos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.risco { --a: #2F8FD0; opacity: .8; } .risco.meu { --a: #4C9A22; } .risco.rival { --a: #DB3F2C; }
+.risco polyline { fill: none; stroke: var(--a); stroke-width: .17; stroke-linejoin: round; stroke-linecap: round; } .risco polygon { fill: var(--a); }
+circle.risco { fill: none; stroke: var(--a); stroke-width: .08; }
+.sq.risca { box-shadow: inset 0 0 0 4px #2F8FD0; }
+
 .promo { position: absolute; inset: 0; background: rgb(8 20 17 / .45); z-index: 5; }
 .promo-list { position: absolute; top: 0; width: 12.5%; display: flex; flex-direction: column; background: var(--surface); border-radius: 0 0 5px 5px; }
 .promo-list.up { top: auto; bottom: 0; flex-direction: column-reverse; border-radius: var(--rs) 12px 0 0; }

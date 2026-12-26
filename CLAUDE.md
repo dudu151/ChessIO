@@ -15,7 +15,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 |---|---|
 | `core/store.js` | `store.get()`, `store.update(fn)`, `store.on(cb)` |
 | `core/progress.js` | `addXp`, `applyPuzzle(opp, score)` e `puzzleLevel()` (só partida tira Elo; erro em puzzle, trilha ou teste só baixa o nível de treino), `completeLesson(id, stars, xp)`, `levelInfo`, `rankFor`, `RANKS` |
-| `core/board.js` | `new Board(host, { fen, orientation, interactive, onMove })`, `.move(uci)`, `.setFen`, `.mark`, `.arrows`, `.shake`, `.destroy` |
+| `core/board.js` | `new Board(host, { fen, orientation, interactive, onMove })`, `.move(uci)`, `.setFen`, `.mark`, `.arrows`, `.shake`, `.destroy`. O aluno desenha as setas dele (`core/rabisco.js`, camada `.riscos`): somem quando a posição muda |
 | `core/engine.js` | `getEngine().analyse(fen, { depth, movetime, multipv })`, `.botMove(fen, elo)`, `passTurnFen(chess)` para achar ameaça do rival |
 | `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
 | `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` (desenho em `core/sagaz.js`) |

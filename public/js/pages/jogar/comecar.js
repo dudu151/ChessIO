@@ -44,7 +44,8 @@ export function drawStart(panel, pick, current, on) {
         h('div.force', {}, h('span.muted', {}, 'Elo'), label, range),
         h('div.row.quick', {}, [['Mais fácil', -150], ['Meu nível', 0], ['Desafio', 200]].map(([t, d]) => h('button.btn.small', { onclick: () => setElo(elo.play + d) }, t)))),
       h('div.field', {}, h('span', {}, 'Ajuda'), seg('Ajuda', Object.entries(MODOS).map(([id, m]) => [id, m.nome]), mode, (v) => store.update((s) => { s.prefs.coach = v; })),
-        h('p.muted.note', {}, MODOS[mode].texto, mode !== 'livre' && ' Dica ou lance voltado: 1 ou 2 valem metade do Elo. Com 3, a partida não conta.')),
+        h('p.muted.note', {}, MODOS[mode].texto, mode !== 'livre' && ' Dica ou lance voltado: 1 ou 2 valem metade do Elo. Com 3, a partida não conta.'),
+        h('p.muted.note', {}, matchMedia('(pointer: coarse)').matches ? 'Setas: segure uma casa e arraste.' : 'Setas: arraste com o botão direito.', ' Verde é o seu plano, vermelha é o do rival.')),
       h('div.field', {}, h('span', {}, 'Tempo'), seg('Tempo', Object.entries(TEMPOS).map(([id, t]) => [id, t.nome]), pick.time, (v) => { pick.time = v; store.update((s) => { s.prefs.clock = v; }); })),
       h('div.field', {}, h('span', {}, 'Sua cor'), seg('Sua cor', [['w', pieceSvg('wk', prefs.pieces), 'Brancas'], ['r', icon('girar'), 'Sorteio'], ['b', pieceSvg('bk', prefs.pieces), 'Pretas']], pick.color, (v) => { pick.color = v; on.flip(v === 'b' ? 'b' : 'w'); })),
       h('button.btn.primary.wide.go', { onclick: on.start }, 'Começar partida'));

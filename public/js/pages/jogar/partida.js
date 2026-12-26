@@ -248,7 +248,7 @@ export function mountPartida(el, nav) {
     let down = null;
     boardBox.addEventListener('pointerdown', (e) => {
       const sq = e.target.closest?.('[data-sq]')?.dataset.sq;
-      down = game?.phase === 'pergunta' && sq ? { sq, x: e.clientX, y: e.clientY } : null;
+      down = !e.button && game?.phase === 'pergunta' && sq ? { sq, x: e.clientX, y: e.clientY } : null;
     }, true);
     boardBox.addEventListener('pointerup', (e) => {
       const d = down;
