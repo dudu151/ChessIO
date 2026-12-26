@@ -2,6 +2,7 @@
 import { store } from './core/store.js';
 import { levelInfo, liveStreak, goalToday, RANKS, rankFor } from './core/progress.js';
 import { h, fill, bar, toast } from './core/ui.js';
+import { calm, countTo, enterPage } from './core/anim.js';
 import { icon } from './core/icons.js';
 import { glyph, mountDefs } from './core/pieces.js';
 import { play } from './core/sound.js';
@@ -40,25 +41,70 @@ function applyTheme() {
   else document.documentElement.dataset.theme = theme;
 }
 
+// Menu nasce uma vez. Depois só muda no lugar, senão a animação morre.
+const links = new Map(Object.entries(ROUTES).filter(([, r]) => r.label).map(([id, r]) =>
+  [id, h('a.side-link', { href: `#/${id}` }, icon(r.icon), h('span', {}, r.label))]));
+const mark = h('span.side-mark', { 'aria-hidden': 'true' });
+const themeBtn = h('button.side-link.theme-btn', { onclick: () => store.update((s) => { s.prefs.theme = isDark() ? 'light' : 'dark'; }) });
+fill(side,
+  h('a.logo', { href: `#/${HOME}`, 'aria-label': 'ChessIO, início' }, h('span.logo-mark', {}, glyph('n')), h('span.logo-word', {}, 'Chess', h('b', {}, 'IO'))),
+  h('div.side-links', {}, mark, [...links.values()]),
+  themeBtn);
+
+// Anima só com clique. Clicar de novo recomeça.
+const timers = new WeakMap();
+side.addEventListener('click', (e) => {
+  const el = e.target.closest('.side-link, .logo');
+  if (!el || calm()) return;
+  clearTimeout(timers.get(el));
+  el.classList.remove('tocou');
+  void el.offsetWidth;
+  el.classList.add('tocou');
+  timers.set(el, setTimeout(() => el.classList.remove('tocou'), 800));
+});
+
+let marked = '';
+function moveMark(slide = true) {
+  const el = side.querySelector('.side-link[aria-current]');
+  if (!el || !el.offsetWidth) { marked = ''; mark.hidden = true; return; }
+  const at = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join();
+  if (at === marked) return;
+  mark.classList.toggle('still', !slide || !marked);
+  mark.hidden = false;
+  marked = at;
+  mark.style.width = `${el.offsetWidth}px`;
+  mark.style.height = `${el.offsetHeight}px`;
+  mark.style.transform = `translate(${el.offsetLeft}px, ${el.offsetTop}px)`;
+}
+new ResizeObserver(() => moveMark(false)).observe(side);
+
 function drawSide(current) {
-  const dark = isDark();
-  fill(side,
-    h('a.logo', { href: `#/${HOME}`, 'aria-label': 'ChessIO, início' }, h('span.logo-mark', {}, glyph('n')), h('span.logo-word', {}, 'Chess', h('b', {}, 'IO'))),
-    h('div.side-links', {}, Object.entries(ROUTES).filter(([, r]) => r.label).map(([id, r]) =>
-      h('a.side-link', { href: `#/${id}`, 'aria-current': id === current ? 'page' : null }, icon(r.icon), h('span', {}, r.label)))),
-    h('button.side-link.theme-btn', {
-      onclick: () => store.update((s) => { s.prefs.theme = isDark() ? 'light' : 'dark'; }),
-    }, icon(dark ? 'sol' : 'lua'), h('span', {}, dark ? 'Tema claro' : 'Tema escuro')));
+  for (const [id, el] of links) {
+    if (id === current) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  }
+  moveMark();
+  const dark = String(isDark());
+  if (themeBtn.dataset.dark === dark) return;
+  themeBtn.dataset.dark = dark;
+  fill(themeBtn, icon(dark === 'true' ? 'sol' : 'lua'), h('span', {}, dark === 'true' ? 'Tema claro' : 'Tema escuro'));
 }
 
 const stat = (ico, value, label, cls) => h('div.stat', { class: cls, title: label }, icon(ico), h('b', {}, value), h('span.sr', {}, label));
 
+let seenElo = null;
+let railKey = '';
 function drawRail() {
   const s = store.get();
   const lv = levelInfo(s.xp);
   const today = goalToday(s.goal);
   const rank = rankFor(s.elo.play);
   const next = RANKS[RANKS.indexOf(rank) + 1];
+  // Escondido não desenha: a barra e o Elo contam quando o aluno voltar a ver.
+  if (!rail.offsetWidth) { railKey = ''; return; }
+  const key = JSON.stringify([liveStreak(s.streak), s.xp, today, s.goal.daily, s.elo.play]);
+  if (key === railKey) return;
+  railKey = key;
   fill(rail,
     h('div.stats', {},
       stat('fogo', liveStreak(s.streak), 'Dias seguidos', 'c-orange'),
@@ -74,10 +120,15 @@ function drawRail() {
         class: r === rank ? 'now' : s.elo.play >= r.min ? 'done' : 'far', style: { '--i': String(i % 2) }, title: `${r.name}: Elo ${r.min}+`,
       }, h('span.tile', {}, glyph(r.piece)), h('span.sr', {}, `${r.name}, Elo ${r.min}`)))),
       h('p.muted', {}, next ? `${rank.name}. Faltam ${next.min - s.elo.play} de Elo para ${next.name}.` : 'Rei. Topo da escada.')));
+  countTo(rail.querySelector('.c-brand b'), seenElo ?? s.elo.play, s.elo.play);
+  seenElo = s.elo.play;
 }
+new ResizeObserver(() => { if (!railKey) drawRail(); }).observe(rail);
 
 let cleanup = null;
 let turn = 0;
+const opened = new Set(); // cascata só na primeira vez
+const order = Object.keys(ROUTES);
 
 async function go() {
   let hash = location.hash.replace(/^#\/?/, '');
@@ -95,10 +146,13 @@ async function go() {
   try {
     const page = await route.load();
     if (mine !== turn) return;
+    const from = order.indexOf(main.dataset.page);
     main.replaceChildren();
     main.dataset.page = name;
     scrollTo(0, 0);
     cleanup = page.default(main, { params, nav }) || null;
+    enterPage(main, from < 0 ? 0 : Math.sign(order.indexOf(name) - from), !opened.has(name));
+    opened.add(name);
   } catch (err) {
     console.error(err);
     fill(main, h('div.empty', {}, h('h1', {}, 'Página não abriu'), h('p.muted', {}, 'Recarregue. Se continuar, a internet pode ter caído.'), h('button.btn.primary', { onclick: () => location.reload() }, 'Recarregar')));
