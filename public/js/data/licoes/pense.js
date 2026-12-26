@@ -89,8 +89,8 @@ export default {
       { type: 'lance', prompt: 'Pare o mate.', fen: 'r1b1k2r/ppp2ppp/2p5/6q1/4P1n1/3P4/PPP3PP/RN1Q1BKR w kq - 0 9', line: ['d1d2'], hint: 'Sua dama pode guardar e3.', why: 'Dama em d2 guarda e3. Se ela trocar damas, a ameaça acaba.', src: '7hpXQ' },
       { type: 'ameaca', prompt: 'Você está de brancas. O que a torre preta quer tomar?', fen: 'r3r1k1/pb1N2bp/1qp3p1/3n1p2/2Q5/8/PPPP1PPP/RNB1R1K1 w - - 8 15', targets: ['e1'], threat: ['e8e1'], why: 'A torre toma em e1 com xeque. Sua torre está sem defesa.', src: 'CJW0k' },
       { type: 'lance', prompt: 'Resolva com força.', fen: 'r3r1k1/pb1N2bp/1qp3p1/3n1p2/2Q5/8/PPPP1PPP/RNB1R1K1 w - - 8 15', line: ['e1e8'], hint: 'Quem toma primeiro?', why: 'Você toma primeiro, com xeque. A outra torre toma de volta e seu cavalo pega a dama em b6.', src: 'CJW0k' },
-      { type: 'ameaca', prompt: 'Você está de brancas. A dama preta mira uma torre sua. Qual casa?', fen: 'r3r2k/pp4R1/2b4p/2Q2N1q/8/4P3/PPP5/1K1R4 w - - 1 26', targets: ['d1'], threat: ['h5d1'], why: 'A dama toma em d1 e é mate. O seu rei está preso na primeira fileira.', src: 'EyTLA' },
-      { type: 'lance', prompt: 'Defenda atacando.', fen: 'r3r2k/pp4R1/2b4p/2Q2N1q/8/4P3/PPP5/1K1R4 w - - 1 26', line: ['d1g1'], hint: 'Tire a torre da mira e ponha ela na coluna do rei preto.', why: 'As duas torres ficaram na coluna g. Agora quem ameaça mate é você.', src: 'EyTLA' },
+      { type: 'ameaca', prompt: 'Você está de pretas. A torre branca está no fundo do seu lado. O que ela quer tomar?', fen: 'R1b1k2r/3p1pp1/1r1Bpn1p/1q6/2p5/3p1B2/3P1PPP/4QRK1 b k - 3 22', targets: ['c8'], threat: ['a8c8'], why: 'A torre toma o bispo em c8 e é mate. O bispo está solto.', src: 'FbJjY' },
+      { type: 'lance', prompt: 'Guarde o bispo.', fen: 'R1b1k2r/3p1pp1/1r1Bpn1p/1q6/2p5/3p1B2/3P1PPP/4QRK1 b k - 3 22', line: ['e8d8'], hint: 'A peça mais perto é o próprio rei.', why: 'O rei em d8 defende o bispo. Às vezes o rei é o melhor defensor.', src: 'FbJjY' },
     ],
   },
   'pense-5': {

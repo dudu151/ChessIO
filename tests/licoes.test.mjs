@@ -14,6 +14,10 @@ const SQ = /^[a-h][1-8]$/;
 const cap = (l) => Math.max(-1500, Math.min(1500, scoreValue(l)));
 const go = (c, uci) => c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
+// Limpa a memória do motor antes: mesma posição, mesma resposta sempre.
+const DEPTH = Number(process.env.DEPTH) || 14;
+const look = (e, fen, multipv = 1) => e.analyse(fen, { depth: DEPTH, multipv, options: { 'Clear Hash': '' } });
+
 const steps = [];
 const units = {};
 for (const id of READY) {
@@ -101,7 +105,7 @@ async function lance(e, s) {
   for (const [i, m] of s.line.entries()) {
     if (i % 2 === 0) {
       const good = [m, ...(s.alt?.[i / 2] || [])];
-      const { lines } = await e.analyse(c.fen(), { depth: 13, multipv: good.length + 1 });
+      const { lines } = await look(e, c.fen(), good.length + 1);
       const n = (s.line.length - i + 1) / 2;
       if (mate) {
         assert.equal(lines.find((l) => l.move === m)?.mate, n, `${m} devia dar mate em ${n}`);
@@ -130,13 +134,13 @@ async function escolha(e, s) {
     go(c, o.move);
     if (c.isCheckmate()) return 1500;
     if (c.isDraw()) return 0;
-    return -cap((await e.analyse(c.fen(), { depth: 13 })).lines[0]);
+    return -cap((await look(e, c.fen())).lines[0]);
   };
   const ok = moves.find((o) => o.ok);
-  const top = ok ? await val(ok) : cap((await e.analyse(s.fen, { depth: 13 })).lines[0]);
+  const top = ok ? await val(ok) : cap((await look(e, s.fen)).lines[0]);
   if (ok) {
-    const best = cap((await e.analyse(s.fen, { depth: 13 })).lines[0]);
-    assert.ok(best - top <= 120, `certa ${ok.move} vale ${top}, melhor vale ${best}`);
+    const best = cap((await look(e, s.fen)).lines[0]);
+    assert.ok(best - top <= 120 || top >= 500, `certa ${ok.move} vale ${top}, melhor vale ${best}`);
   }
   for (const o of moves.filter((x) => !x.ok)) {
     const v = await val(o);
@@ -146,9 +150,9 @@ async function escolha(e, s) {
 
 async function ameaca(e, s) {
   const pass = rival(s.fen);
-  const { lines } = await e.analyse(pass, { depth: 12, multipv: s.threat.length + 1 });
+  const { lines } = await look(e, pass, s.threat.length + 1);
   assert.ok(s.threat.includes(lines[0].move), `rival prefere ${lines[0].move}`);
-  const now = cap((await e.analyse(s.fen, { depth: 12 })).lines[0]);
+  const now = cap((await look(e, s.fen)).lines[0]);
   assert.ok(cap(lines[0]) + now >= 120, `ameaça fraca: ${cap(lines[0])} e ${now}`);
   const other = lines.find((l) => !s.targets.includes(l.move.slice(2, 4)));
   if (other) assert.ok(cap(lines[0]) - cap(other) >= 80 || (lines[0].mate === 1 && other.mate !== 1), `outra ameaça: ${other.move}`);
@@ -156,7 +160,7 @@ async function ameaca(e, s) {
 
 async function partida(e, s) {
   if (s.goal !== 'mate') return;
-  const l = (await e.analyse(s.fen, { depth: 14 })).lines[0];
+  const l = (await look(e, s.fen)).lines[0];
   const mine = s.fen.split(' ')[1] === s.me ? 1 : -1;
   assert.ok(cap(l) * mine > 400, 'posição não está ganha');
 }

@@ -42,7 +42,7 @@ export const UNITS = SECTIONS.flatMap((s) => s.units.map((u) => ({ ...u, rank: s
 export const NODES = UNITS.flatMap((u) => u.nodes.map((n) => ({ ...n, unit: u.id })));
 
 // Unidades com conteúdo em data/licoes/. O resto mostra "Em obra".
-export const READY = ['pense', 'graca', 'mates1', 'abrir', 'tatica1'];
+export const READY = ['pense', 'graca', 'mates1', 'abrir', 'tatica1', 'gambito1', 'plano', 'tatica2'];
 
 // O que está aberto. s = store.get().
 // Teste de pular guarda em s.unlocked[unidade]. Nivelamento guarda em s.placement.elo.
