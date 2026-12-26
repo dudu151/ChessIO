@@ -22,6 +22,7 @@ export const THEMES = [
 export const themeById = (id) => THEMES.find((t) => t.id === id);
 export const themesOf = (p) => [...p.themes].map((c) => THEMES.find((t) => t.c === c)).filter(Boolean);
 export const isMate = (p) => /[123]/.test(p.themes);
+export const mateIn = (p) => Number(/[123]/.exec(p.themes)?.[0]) || null;
 
 export function unpack([id, fen, moves, elo, themes, threats]) {
   return { id, fen, moves: moves.split(' '), elo, themes, threats: threats ? threats.split(' ') : [] };
