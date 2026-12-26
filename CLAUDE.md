@@ -20,6 +20,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
 | `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` |
 | `core/anim.js` | `anim(el, frames, opts)`, `calm()` (pediu menos movimento), `countTo(el, de, até)`. Só transform e opacity |
+| `core/perto.js` | `whenNear(el, desenha)`: desenho pesado só quando chega perto da tela |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
 | `data/trilha.js` | Seções, unidades e nós da trilha |

@@ -6,6 +6,9 @@
 [data-page="mates"] .mt-card:hover { background: var(--sunk); }
 [data-page="mates"] .mt-card b { font-weight: 900; line-height: 1.25; margin-top: 6px; }
 [data-page="mates"] .mt-card small { color: var(--muted); font-size: 14px; line-height: 1.4; }
+/* Ainda sem peças: só as casas, no mesmo tamanho. */
+:where(.mt-mini) { --lt: #fff; --dk: #CDEFE5; }
+[data-page="mates"] .mt-mini:empty { aspect-ratio: 1; border-radius: 8px; box-shadow: 0 0 0 2px var(--line); background: conic-gradient(var(--dk) 25%, var(--lt) 0 50%, var(--dk) 0 75%, var(--lt) 0) 0 0 / 25% 25%; }
 [data-page="mates"] .mt-mini .sq { min-height: 0; } /* .check do base.css pede 40px */
 [data-page="mates"] .mt-mini .sq span { display: none; }
 [data-page="mates"] .mt-mini .board { border-radius: 8px; box-shadow: 0 0 0 2px var(--line); }

@@ -15,6 +15,8 @@
 .ab-card .muted { font-size: 14px; }
 .ab-card-txt { display: grid; gap: 6px; justify-items: start; align-content: start; min-width: 0; }
 .mini-board.ab-mini { width: 100%; height: auto; aspect-ratio: 1; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); }
+/* Ainda sem peças: só as casas. */
+.ab-mini:empty { background: conic-gradient(var(--dk) 25%, var(--lt) 0 50%, var(--dk) 0 75%, var(--lt) 0) 0 0 / 25% 25%; }
 .ab-mini i { min-width: 0; min-height: 0; overflow: hidden; } .ab-mini .pc { filter: none; } .ab-mini .pc.white { --o: #40524F; }
 
 .ab-tag { display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 12px; background: var(--sunk); color: var(--muted); font-weight: 800; font-size: 13px; line-height: 1.35; }

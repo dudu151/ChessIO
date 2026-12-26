@@ -4,7 +4,7 @@ import { icon, sagaz } from '../../core/icons.js';
 import { ABERTURAS } from '../../data/aberturas/index.js';
 import { joga } from './linhas.js';
 import { paraHoje, sabidas } from './revisao.js';
-import { mini, riscoTag, NIVEL, LADO, TIPO } from './comum.js';
+import { miniPerto, riscoTag, NIVEL, LADO, TIPO } from './comum.js';
 
 // Fica na memória enquanto o site está aberto.
 const filtro = { lado: '', tipo: '', primeiro: '' };
@@ -17,7 +17,7 @@ const GRUPOS = [
 const cartao = (a) => {
   const n = sabidas(a);
   return h('a.ab-card', { href: `#/aberturas/${a.id}` },
-    mini(joga(a.risco.apos), a.lado),
+    miniPerto(() => joga(a.risco.apos), a.lado),
     h('div.ab-card-txt', {},
       h('h3', {}, a.nome),
       h('p.muted', {}, `${LADO[a.lado]} · ${TIPO[a.tipo]} · ${NIVEL[a.nivel]}`),
@@ -30,6 +30,8 @@ export function catalogo(el) {
   const grade = h('div.ab-grade');
   const conta = h('p.muted', { 'aria-live': 'polite' });
   const segs = h('div.ab-filtros');
+  const feitos = new Map(); // filtrar só troca de lugar, não desenha de novo
+  const pega = (a) => { if (!feitos.has(a.id)) feitos.set(a.id, cartao(a)); return feitos.get(a.id); };
 
   function desenha() {
     fill(segs, GRUPOS.map(([k, nome, ops]) => h('div.ab-filtro', { role: 'group', 'aria-label': nome }, h('span', {}, nome),
@@ -39,7 +41,7 @@ export function catalogo(el) {
       }, t))))));
     const achados = ABERTURAS.filter((a) => Object.entries(filtro).every(([k, v]) => !v || a[k] === v));
     fill(conta, `${achados.length} ${achados.length === 1 ? 'abertura' : 'aberturas'}`);
-    fill(grade, achados.length ? achados.map(cartao) : h('p', {}, 'Nada com esses filtros. Tire um deles.'));
+    fill(grade, achados.length ? achados.map(pega) : h('p', {}, 'Nada com esses filtros. Tire um deles.'));
   }
 
   el.append(h('div.ab-cat', {},
