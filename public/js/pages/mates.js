@@ -5,6 +5,7 @@ import { addXp } from '../core/progress.js';
 import { h, fill } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
+import { whenNear } from '../core/perto.js';
 import { getEngine } from '../core/engine.js';
 import { play } from '../core/sound.js';
 import { MATES, LEVELS, mateById } from '../data/mates.js';
@@ -41,9 +42,8 @@ function list(el) {
   const boards = [];
   const got = MATES.filter(isDone).length;
   const card = (m) => {
-    const box = h('div.mt-mini', { inert: true, 'aria-hidden': 'true' });
-    const b = new Board(box, { fen: m.pattern.fen, orientation: m.pattern.fen.split(' ')[1] === 'b' ? 'w' : 'b' });
-    boards.push(b);
+    const box = h('div.mt-mini', { inert: true, 'aria-hidden': 'true', 'data-board': store.get().prefs.board });
+    whenNear(box, () => boards.push(new Board(box, { fen: m.pattern.fen, orientation: m.pattern.fen.split(' ')[1] === 'b' ? 'w' : 'b' })));
     const n = Math.min(NEED(m), doneOf(m.id).length);
     return h('a.mt-card', { href: `#/mates/${m.id}` }, box, h('b', {}, m.name), h('small', {}, m.idea),
       isDone(m) ? h('span.mt-ok', {}, icon('certo'), 'Feito') : n > 0 && h('span.muted', {}, `${n} de ${NEED(m)}`));
