@@ -3,7 +3,7 @@ import { Chess } from '../../vendor/chess.js';
 import { store } from '../core/store.js';
 import { addXp } from '../core/progress.js';
 import { h, fill } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
 import { getEngine } from '../core/engine.js';
 import { play } from '../core/sound.js';
@@ -15,7 +15,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const doneOf = (id) => store.get().mates?.[id]?.done || [];
 const NEED = (m) => (m.kind === 'final' ? 1 : m.train.length); // treinos para fechar o mate
 const isDone = (m) => doneOf(m.id).length >= NEED(m);
-const say = (mood, title, ...text) => h('div.coach-row', {}, galope(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
+const say = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
 
 // Treino novo dá XP uma vez. Fechar o mate dá um extra.
 function win(m, key, xp) {

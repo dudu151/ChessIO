@@ -145,6 +145,7 @@ async function levelAndRace() {
   assert.equal(s.elo.play, s.placement.elo);
   assert.equal(s.elo.puzzle, s.placement.puzzle);
   assert.ok(s.placement.at);
+  for (const [id, r] of Object.entries(s.puzzles)) assert.equal(r.mateIn, Number(/[123]/.exec(DB.get(id).themes)?.[0]) || undefined, id);
   await t.shot('nivel-fim-escuro');
   await t.go('puzzles');
   assert.equal(await t.page.getByText('Qual é o seu nível?').count(), 0);

@@ -2,7 +2,7 @@
 import { store } from '../core/store.js';
 import { addXp, applyElo, dayKey } from '../core/progress.js';
 import { h, fill, bar } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { play } from '../core/sound.js';
 import * as bank from '../data/puzzles/bank.js';
 import { Solver, parts } from '../data/puzzles/solver.js';
@@ -14,7 +14,7 @@ const setExtra = (fn) => store.update((s) => { s.puzzleExtra ??= {}; fn(s.puzzle
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const link = (path, cls, ...kids) => h(`a.${cls}`, { href: `#/${path}` }, ...kids);
 const back = () => link('puzzles', 'back', icon('fechar'), h('span', {}, 'Sair'));
-const say = (mood, title, ...text) => h('div.coach-row', {}, galope(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
+const say = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
 
 export default function mount(el, { params, nav }) {
   const [mode, arg] = params;
@@ -38,7 +38,7 @@ function home(el) {
   const mode = (path, ico, title, text, cls = '') => h('a.pz-mode', { href: `#/puzzles/${path}`, class: cls }, icon(ico), h('span', {}, h('b', {}, title), h('small', {}, text)));
   el.append(h('div.pz-home', {},
     h('header', {}, h('h1', {}, 'Puzzles'), h('p.muted', {}, 'Antes de cada lance: o que o rival quer?')),
-    !s.placement && h('section.card.pz-invite', {}, galope('normal'),
+    !s.placement && h('section.card.pz-invite', {}, sagaz('normal'),
       h('div', {}, h('h2', {}, 'Qual é o seu nível?'), h('p', {}, 'Uns 5 minutos, de 12 a 15 puzzles. Eles sobem e descem até achar o seu Elo.')),
       link('puzzles/nivel', 'btn.primary', 'Fazer o teste')),
     h('div.pz-modes', {},
@@ -99,7 +99,11 @@ function reviewMode() {
 }
 
 function record(p, ok) {
-  store.update((s) => { s.puzzles[p.id] = bank.nextReview(s.puzzles[p.id], ok, today(), bank.bandOf(p.elo)); });
+  store.update((s) => {
+    const r = bank.nextReview(s.puzzles[p.id], ok, today(), bank.bandOf(p.elo));
+    if (bank.isMate(p)) r.mateIn = bank.mateIn(p); // conquistas do Perfil contam isto
+    s.puzzles[p.id] = r;
+  });
 }
 
 function frame(el) {
