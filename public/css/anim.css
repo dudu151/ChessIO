@@ -101,7 +101,9 @@
 
 /* Botão com mola, avisos, janelas, brilho da barra. */
 .btn { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
-.btn:active { transition-duration: .05s; }
+.btn:active, .node:active, .option:active, .seg button:active { transition-duration: .05s; }
+.node, .option, .seg button { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
+.option:active:enabled, .seg button:active:enabled { transform: scale(.97); }
 .toast { transition: opacity .25s, transform .28s ease-in; } .toast.out { transform: translateY(14px) scale(.94); }
 .dialog.out { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 60; display: grid; gap: 16px; pointer-events: none; box-shadow: 0 0 0 200vmax rgb(8 20 17 / .55); animation: sai .16s ease-in both; }
 .dialog[open]::backdrop { animation: clareia .2s; }
