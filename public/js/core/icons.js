@@ -43,8 +43,8 @@ export function sagaz(mood = 'normal') {
     pensa: '<path d="M32 45l17 3M71 40q9-7 17-1"/>', triste: '<path d="M32 49q7-7 16-8M72 41q9 1 16 8"/>',
   }[m];
   const mouth = {
-    normal: '<path d="M60 88v4q7 6 14-1"/>', feliz: '<path d="M50 90q10 15 20 0Z" fill="#7A2436"/>',
-    pensa: '<path d="M60 88v5M60 93h9"/>', triste: '<path d="M60 88v3M52 97q8-7 16 0"/>',
+    normal: '<path d="M60 88v3M50 90q5 6 10 1 5 5 10-1"/>', feliz: '<path d="M50 90q10 15 20 0Z" fill="#7A2436"/>',
+    pensa: '<path d="M60 88v4M54 94q6-3 12 0"/>', triste: '<path d="M60 88v3M52 97q8-7 16 0"/>',
   }[m];
   return svg(`<svg class="galope sagaz m-${m}" viewBox="0 0 120 130" aria-hidden="true">
     <path d="M42 116V84h36v32q-18 9-36 0Z" fill="#E8641B"/><path d="M22 130q2-28 22-27 16 9 32 0 20-1 22 27Z" fill="#00C795"/><path d="M35 110q25 15 50 0l-4 12q-21 9-42 0Z" fill="#009F77"/>
