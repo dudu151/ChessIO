@@ -13,8 +13,9 @@ export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export class Board {
   // interactive: 'w' | 'b' | 'both' | null
   // onMove({ from, to, promotion, san, uci, captured }): volte false para recusar.
-  constructor(host, { fen = START, orientation = 'w', interactive = null, onMove = null, showDests = true } = {}) {
-    Object.assign(this, { host, orientation, interactive, onMove, showDests });
+  // onIllegal(de, para): o aluno tentou um lance que a regra não deixa.
+  constructor(host, { fen = START, orientation = 'w', interactive = null, onMove = null, onIllegal = null, showDests = true } = {}) {
+    Object.assign(this, { host, orientation, interactive, onMove, onIllegal, showDests });
     this.chess = new Chess();
     this.pieces = new Map();
     this.marks = [];
@@ -456,7 +457,7 @@ export class Board {
       return;
     }
     if (!this.#canMove(sq)) {
-      if (this.selected) this.shake(this.selected);
+      if (this.selected) { this.shake(this.selected); this.onIllegal?.(this.selected, sq); }
       this.#select(null);
       return;
     }
@@ -503,6 +504,7 @@ export class Board {
     else if (!(await this.#try(d.sq, to))) {
       this.#home(d.p, d.sq);
       play('illegal');
+      this.onIllegal?.(d.sq, to);
       setTimeout(() => { if (this.pieces.get(d.sq) === d.p) this.shake(d.sq); }, 130);
     }
   }
@@ -534,7 +536,7 @@ export class Board {
       const sq = this.focusSq;
       if (!this.interactive) return;
       if (this.selected && this.#legal(this.selected).some((m) => m.to === sq)) this.#try(this.selected, sq);
-      else this.#select(this.#canMove(sq) && sq !== this.selected ? sq : null);
+      else if (this.selected && !this.#canMove(sq)) { this.onIllegal?.(this.selected, sq); this.#select(null); } else this.#select(this.#canMove(sq) && sq !== this.selected ? sq : null);
     } else if (e.key === 'Escape') this.#select(null);
   }
 }

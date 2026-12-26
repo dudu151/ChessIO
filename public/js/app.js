@@ -11,6 +11,7 @@ import { updateIfOld } from './core/update.js';
 // focus: página cheia, sem menu e sem trilho.
 const ROUTES = {
   aprender: { label: 'Aprender', icon: 'casa', load: () => import('./pages/aprender.js') },
+  basico: { title: 'O básico', menu: 'aprender', load: () => import('./pages/basico.js'), wide: true },
   jogar: { label: 'Jogar', icon: 'jogar', load: () => import('./pages/jogar.js'), wide: true },
   puzzles: { label: 'Puzzles', icon: 'puzzle', load: () => import('./pages/puzzles.js'), wide: true },
   mates: { label: 'Mates', icon: 'alvo', load: () => import('./pages/mates.js') },
@@ -81,7 +82,7 @@ new ResizeObserver(() => moveMark(false)).observe(side);
 
 function drawSide(current) {
   for (const [id, el] of links) {
-    if (id === current) el.setAttribute('aria-current', 'page');
+    if (id === (ROUTES[current]?.menu || current)) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   }
   moveMark();
@@ -143,7 +144,8 @@ async function go() {
   app.className = route.focus ? 'focus' : route.wide ? 'wide' : '';
   drawSide(name);
   drawRail();
-  document.title = route.label ? `${route.label} · ChessIO` : 'ChessIO';
+  const title = route.label || route.title;
+  document.title = title ? `${title} · ChessIO` : 'ChessIO';
   try {
     const page = await route.load();
     if (mine !== turn) return;
