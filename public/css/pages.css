@@ -1,6 +1,10 @@
 /* Aprender */
 .sec-head { display: flex; align-items: center; gap: 12px; margin: 36px 0 14px; } .sec-head:first-child { margin-top: 0; } .sec-head .muted { margin-left: auto; }
 .unit-head { position: sticky; top: 12px; z-index: 4; background: var(--brand-deep); color: #fff; border-radius: var(--r); padding: 16px 22px; box-shadow: 0 6px 0 color-mix(in srgb, var(--brand-deep) 72%, #000); background-color: #008A67; }
+/* Folga entre unidades: o cartão que sai não gruda no que chega. */
+.unit { padding-bottom: 36px; }
+/* Tapa a fresta acima do cartão preso no topo. */
+.unit-head::before { content: ""; position: absolute; inset: -14px -2px auto; height: 14px; background: var(--bg); }
 .unit-head small { font-weight: 800; opacity: .9; } .unit-head h3 { font-size: 22px; font-weight: 900; } .unit-head p { font-weight: 700; }
 .path { position: relative; display: grid; justify-items: center; gap: 22px; padding: 54px 0 48px; }
 .node-wrap { position: relative; translate: var(--x) 0; display: grid; justify-items: center; gap: 12px; }
