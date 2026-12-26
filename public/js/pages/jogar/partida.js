@@ -1,4 +1,5 @@
 // Partida contra a IA, com a Sagaz do lado.
+import { calm, countTo } from '../../core/anim.js';
 import { Chess } from '../../../vendor/chess.js';
 import { store } from '../../core/store.js';
 import { h, fill, dialog, toast } from '../../core/ui.js';
@@ -385,9 +386,14 @@ export function mountPartida(el, nav) {
     play(score === 1 ? 'win' : 'end');
     draw();
     const diff = rec.eloAfter - rec.eloBefore;
+    // Mate: deixa ver o rei cair antes da janela.
+    if (g.chess.isCheckmate() && !calm()) await wait(1000);
+    if (g !== game || !board.el.isConnected) return;
+    const elo = h('span', {}, String(rec.eloAfter));
+    if (diff) setTimeout(() => countTo(elo, rec.eloBefore, rec.eloAfter), 250);
     const v = await dialog({
       title: score === 1 ? 'Você ganhou' : score ? 'Empate' : 'Você perdeu',
-      body: h('div.center', {}, sagaz(g.say.mood), h('p', {}, why), h('p.big', {}, `Elo ${rec.eloAfter} `, h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
+      body: h('div.center', {}, sagaz(g.say.mood), h('p', {}, why), h('p.big', {}, 'Elo ', elo, ' ', h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
       actions: [{ label: 'Revisar partida', value: 'rev', primary: true }, { label: 'Revanche', value: 'again' }, { label: 'Ver tabuleiro', value: null }],
     });
     if (g !== game) return;

@@ -19,6 +19,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/engine.js` | `getEngine().analyse(fen, { depth, movetime, multipv })`, `.botMove(fen, elo)`, `passTurnFen(chess)` para achar ameaça do rival |
 | `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
 | `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` |
+| `core/anim.js` | `anim(el, frames, opts)`, `calm()` (pediu menos movimento), `countTo(el, de, até)`. Só transform e opacity |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
 | `data/trilha.js` | Seções, unidades e nós da trilha |
