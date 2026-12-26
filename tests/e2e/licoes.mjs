@@ -84,12 +84,12 @@ async function solve(t, step, { wrong = false } = {}) {
 try {
   // 1. Lição inteira, com um erro de cada tipo de tela.
   await (async () => {
-    const t = await open({ lessons: { 'pense-0': { stars: 3 } } }); // a pense-0 tem teste próprio em palavras.mjs
+    const t = await open({ lessons: { 'pense-0': { stars: 3 }, 'pense-roque': { stars: 3 } } }); // as duas têm teste próprio em palavras.mjs
     const { page } = t;
     await t.go('aprender');
     await page.waitForSelector('.node');
     await t.shot('trilha-claro');
-    await page.locator('.node').nth(1).click();
+    await page.locator('.node').nth(2).click();
     await page.waitForSelector('.lesson');
     let wrongs = 0;
     let n = 0;

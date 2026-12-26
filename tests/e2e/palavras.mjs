@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from '../../scripts/serve.mjs';
 import { TERMOS } from '../../public/js/core/glossario.js';
-import { NODES } from '../../public/js/data/trilha.js';
+import { NODES, LATE } from '../../public/js/data/trilha.js';
 import pense from '../../public/js/data/licoes/pense.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -53,33 +53,37 @@ async function look(page, term) {
 
 try {
   await Promise.all([
-    // 1. Lição nova inteira, do zero, com foto de cada passo.
+    // 1. As duas lições novas inteiras, do zero, com foto de cada passo.
     (async () => {
       const t = await open();
       const { page } = t;
       await t.go('aprender');
       await page.locator('.node-wrap.now').getByText('Palavras do xadrez').waitFor();
       await page.locator('.node').first().click();
-      const { steps } = pense['pense-0'];
-      for (const [i, s] of steps.entries()) {
-        await page.locator('.bubble').getByText(s.title || s.prompt, { exact: !!s.title }).first().waitFor();
-        assert.equal(await page.locator('.habit').count(), 0, 'caixa usa termo ainda não ensinado');
-        await page.waitForTimeout(250);
-        await t.shot(`licao-${String(i + 1).padStart(2, '0')}`);
-        await rules(page, `passo ${i + 1}`);
-        if (s.type === 'ameaca') await t.tap(s.targets[0]);
-        if (s.type === 'lance') {
-          for (let k = 0; k < s.line.length; k += 2) {
-            if (k) await page.waitForSelector(`main [data-sq="${s.line[k - 1].slice(0, 2)}"].last`);
-            await t.tap(s.line[k].slice(0, 2)); await t.tap(s.line[k].slice(2, 4));
+      for (const id of ['pense-0', 'pense-roque']) {
+        const { steps } = pense[id];
+        for (const [i, s] of steps.entries()) {
+          await page.locator('.bubble').getByText(s.title || s.prompt, { exact: !!s.title }).first().waitFor();
+          assert.equal(await page.locator('.habit').count(), 0, 'caixa usa termo ainda não ensinado');
+          await page.waitForTimeout(250);
+          await t.shot(`${id}-${String(i + 1).padStart(2, '0')}`);
+          await rules(page, `${id} passo ${i + 1}`);
+          if (s.type === 'ameaca') await t.tap(s.targets[0]);
+          if (s.type === 'escolha') { await page.locator('.option').filter({ hasText: s.options.find((o) => o.ok).text }).click(); await next(page); }
+          if (s.type === 'lance') {
+            for (let k = 0; k < s.line.length; k += 2) {
+              if (k) await page.waitForSelector(`main [data-sq="${s.line[k - 1].slice(0, 2)}"].last`);
+              await t.tap(s.line[k].slice(0, 2)); await t.tap(s.line[k].slice(2, 4));
+            }
           }
+          if (s.type !== 'texto') await page.waitForSelector('.lesson-foot.good');
+          await next(page);
         }
-        if (s.type !== 'texto') await page.waitForSelector('.lesson-foot.good');
+        await page.waitForSelector('.end');
+        assert.equal((await t.saved()).lessons[id].stars, 3);
         await next(page);
+        if (id === 'pense-0') await page.waitForFunction(() => location.hash === '#/licao/pense-roque');
       }
-      await page.waitForSelector('.end');
-      assert.equal((await t.saved()).lessons['pense-0'].stars, 3);
-      await next(page);
       await page.waitForFunction(() => location.hash === '#/licao/pense-1');
       await t.ctx.close();
     })(),
@@ -133,7 +137,7 @@ try {
       await next(c.page);
       await c.page.getByText('quatro casas do centro').waitFor();
       assert.equal(await c.page.locator('.termo').count(), 0);
-      await c.page.locator('.option').first().click();
+      await c.page.locator('.option').filter({ hasText: 'a1, h1' }).click(); // errada: o porquê fala do centro
       await next(c.page);
       await c.page.waitForSelector('.say .termo[data-termo="centro"]');
       await c.ctx.close();
@@ -192,7 +196,7 @@ try {
 
     // 5. Salvo antigo: tudo igual, e a lição nova aberta com aviso.
     (async () => {
-      const old = NODES.filter((n) => n.id !== 'pense-0').slice(0, 6);
+      const old = NODES.filter((n) => !LATE.includes(n.id)).slice(0, 6);
       const lessons = Object.fromEntries(old.map((n, i) => [n.id, { stars: 1 + (i % 3), doneAt: '2026-05-01T10:00:00.000Z' }]));
       const state = { lessons, xp: 210, elo: { play: 640, puzzle: 610 }, badges: { 'licao-1': '2026-05-01' } };
       const t = await open(state);
@@ -202,19 +206,19 @@ try {
       await page.waitForSelector('.node');
       assert.equal(await page.locator('.node.done').count(), 6);
       for (const [i, n] of old.entries()) assert.equal(await wrap(n).locator('.stars svg.on').count(), 1 + (i % 3));
-      assert.equal(await page.locator('.node-wrap.now .node-name').textContent(), NODES[7].title);
-      assert.equal(await page.locator('.node.open').count(), 2, 'a atual e a nova');
+      assert.equal(await page.locator('.node-wrap.now .node-name').textContent(), NODES[8].title);
+      assert.equal(await page.locator('.node.open').count(), 3, 'a atual e as duas novas');
       await page.evaluate(() => scrollTo(0, 0));
-      await page.getByText('Nova', { exact: true }).waitFor();
+      assert.equal(await page.getByText('Nova', { exact: true }).count(), 2);
       await page.waitForTimeout(300);
       await t.shot('salvo-antigo');
       const now = await t.saved();
       assert.deepEqual(now.lessons, lessons);
       assert.equal(now.xp, 210);
       // Faz a nova? Volta para a lição em que estava.
-      await page.evaluate(async () => { const { completeLesson } = await import('./js/core/progress.js'); completeLesson('pense-0', 3, 15); });
+      await page.evaluate(async () => { const { completeLesson } = await import('./js/core/progress.js'); completeLesson('pense-0', 3, 15); completeLesson('pense-roque', 3, 15); });
       await t.go('videos'); await t.go('aprender');
-      assert.equal(await page.locator('.node-wrap.now .node-name').textContent(), NODES[7].title);
+      assert.equal(await page.locator('.node-wrap.now .node-name').textContent(), NODES[8].title);
       await t.ctx.close();
     })(),
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine, passTurnFen, scoreValue } from '../public/js/core/engine.js';
-import { NODES, READY, UNITS, WORDS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
+import { NODES, READY, UNITS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
 import { feio } from '../public/js/pages/licao.js';
 import { VIDEOS } from '../public/js/data/videos.js';
 import { nodePort } from './node-port.mjs';
@@ -43,7 +43,7 @@ test('toda lição da trilha existe e tem tamanho certo', () => {
       if (n.type === 'partida') assert.equal(list.at(-1).type, 'partida', n.id);
       else {
         const k = list.filter((x) => x.type !== 'video').length; // vídeo é extra
-        assert.ok(k >= 6 && k <= (n.id === WORDS ? 12 : 10), `${n.id} tem ${k} passos`);
+        assert.ok(k >= 6 && k <= (n.id === 'pense-0' ? 12 : 10), `${n.id} tem ${k} passos`);
       }
     }
   }
@@ -92,6 +92,7 @@ test('posição legal, linha jogável, alvo real, texto completo', () => {
         for (const o of s.options) {
           assert.ok(o.text && o.why?.length > 10, 'opção com porquê');
           if (o.move) go(new Chess(s.fen), o.move);
+          if (o.legal) go(new Chess(s.fen), o.legal);
           if (o.illegal) assert.throws(() => go(new Chess(s.fen), o.illegal), `${o.illegal} devia ser proibido`);
           if (o.stalemate) { const c = new Chess(s.fen); go(c, o.stalemate); assert.ok(c.isStalemate()); }
           if (o.loses) { const c = new Chess(s.fen); go(c, o.loses); assert.ok(c.moves().some((m) => m.endsWith('#')), 'devia levar mate em 1'); }
@@ -156,6 +157,12 @@ async function lance(e, s) {
       if (mate) {
         assert.equal(lines.find((l) => l.move === m)?.mate, n, `${m} devia dar mate em ${n}`);
         for (const l of lines) if (!good.includes(l.move)) assert.ok(l.mate == null || l.mate < 0 || l.mate > n, `${l.move} também dá mate em ${l.mate}`);
+      } else if (s.pedido) {
+        // Nada muito melhor que o lance pedido.
+        const c2 = new Chess(c.fen());
+        go(c2, m);
+        const v = -cap((await look(e, c2.fen())).lines[0]);
+        assert.ok(cap(lines[0]) - v <= 50, `${m} vale ${v}, melhor vale ${cap(lines[0])}`);
       } else {
         const best = cap(lines[0]);
         assert.ok(good.includes(lines[0].move), `${m}: motor prefere ${lines[0].move}`);

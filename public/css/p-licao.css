@@ -66,6 +66,7 @@
   [data-page="licao"] .lesson-foot-in { min-height: 0; padding: 12px 0; flex-direction: column; align-items: stretch; gap: 10px; } [data-page="licao"] .lesson-go { width: 100%; margin: 0; } [data-page="licao"] .say-title { font-size: 19px; }
   [data-page="licao"] .say { max-height: 34dvh; overflow-y: auto; }
 }
+[data-page="aprender"] .start.new { top: 18px; left: calc(50% + 48px); padding: 2px 10px; font-size: 14px; animation: none; }
 [data-page="aprender"] .node-wrap.now::before, [data-page="aprender"] .start { pointer-events: none; }
 
 /* Aviso no topo: embaixo ele tapa a faixa. No fim, fica ao lado, ou num vão só dele. */

@@ -5,7 +5,7 @@ import { Chess } from '../public/vendor/chess.js';
 import { Engine, scoreValue } from '../public/js/core/engine.js';
 import { TERMOS, acha, termoDe } from '../public/js/core/glossario.js';
 import { calados } from '../public/js/pages/licao.js';
-import { NODES, READY, WORDS, currentNode, isOpen } from '../public/js/data/trilha.js';
+import { NODES, READY, LATE, currentNode, isOpen } from '../public/js/data/trilha.js';
 import { nodePort } from './node-port.mjs';
 
 // ---- onde cada termo é ensinado ----
@@ -21,7 +21,7 @@ const AULA = {
   diagonal: ['pense-1', /diagonal, a linha inclinada/],
   fileira: ['pense-2', /Fileira é a linha deitada/],
   coluna: ['pense-2', /Coluna é a linha em pé/],
-  roque: ['pense-3', /o roque: o rei anda duas casas/],
+  roque: ['pense-roque', /No roque o rei anda duas casas/],
   troca: ['graca-2', /Troca é cada um tomar/],
   leve: ['graca-3', /Cavalo e bispo são as peças leves/],
   promocao: ['graca-4', /chegar no fim e virar dama: é a promoção/],
@@ -92,11 +92,20 @@ test('o teste acusa mesmo: palavra solta no começo da trilha', () => {
 // ---- a primeira lição ----
 
 test('Palavras do xadrez: primeira, curta, cada palavra explicada e depois feita', () => {
-  assert.equal(NODES[0].id, WORDS);
-  const { steps, semCaixa } = DATA[WORDS];
+  assert.deepEqual(NODES.slice(0, 3).map((n) => n.id), [...LATE, 'pense-1']);
+  const { steps, semCaixa } = DATA['pense-0'];
   assert.ok(steps.length >= 8 && steps.length <= 12 && semCaixa);
   steps.forEach((s, i) => assert.equal(s.type === 'texto', i % 2 === 0, `passo ${i + 1}`));
   for (const s of steps) assert.ok(s.fen && (s.type !== 'texto' || s.arrows.length));
+});
+
+test('O roque: explica, faz o pequeno e o grande, e pergunta quando pode', () => {
+  const { steps } = DATA['pense-roque'];
+  const feitos = steps.filter((s) => s.type === 'lance').map((s) => s.line[0]);
+  assert.deepEqual(feitos, ['e1g1', 'e1c1']);
+  const perguntas = steps.filter((s) => s.type === 'escolha').map((s) => s.options.find((o) => o.ok));
+  assert.ok(perguntas.some((o) => o.illegal) && perguntas.some((o) => o.legal), 'um que não pode e um que pode');
+  assert.ok(steps.find((s) => s.type === 'lance').prompt.includes('mova só o rei'));
 });
 
 // ---- glossário ----
@@ -178,7 +187,7 @@ test('termo não entrega a resposta do passo', () => {
 // ---- quem já começou ----
 
 // Regra de antes da lição nova, copiada: serve para comparar.
-const VELHOS = NODES.filter((n) => n.id !== WORDS);
+const VELHOS = NODES.filter((n) => !LATE.includes(n.id));
 test('salvo antigo: mesma lição atual, mesmas abertas, nada some', () => {
   const feitas = (n) => Object.fromEntries(VELHOS.slice(0, n).map((x) => [x.id, { stars: 1 + (n % 3), doneAt: '2026-01-01' }]));
   for (const n of [1, 2, 4, 5, 7, 23, 40, VELHOS.length]) {
@@ -186,15 +195,19 @@ test('salvo antigo: mesma lição atual, mesmas abertas, nada some', () => {
     const s = { lessons };
     assert.equal(currentNode(lessons, s)?.id, VELHOS[n]?.id, `${n} feitas`);
     assert.deepEqual(VELHOS.filter((x) => isOpen(x.id, lessons, s)).map((x) => x.id), VELHOS.slice(0, n + 1).map((x) => x.id));
-    assert.ok(isOpen(WORDS, lessons, s), 'lição nova aberta');
+    for (const id of LATE) assert.ok(isOpen(id, lessons, s), `${id} aberta`);
     assert.deepEqual(lessons, feitas(n), 'salvo intacto');
   }
   // Zero lições: a nova é a atual, e a que já estava aberta continua aberta.
-  assert.equal(currentNode({}).id, WORDS);
-  assert.ok(isOpen('pense-1', {}) && !isOpen('pense-2', {}));
-  // Fez só a nova: segue para a primeira de antes.
-  assert.equal(currentNode({ [WORDS]: { stars: 3 } }).id, 'pense-1');
-  assert.ok(!isOpen('pense-2', { [WORDS]: { stars: 3 } }));
+  assert.equal(currentNode({}).id, 'pense-0');
+  assert.ok(isOpen('pense-1', {}) && !isOpen('pense-2', {}) && !isOpen('pense-roque', {}));
+  // Aluno novo: palavras, roque, e depois a primeira de antes.
+  const um = { 'pense-0': { stars: 3 } };
+  const dois = { ...um, 'pense-roque': { stars: 3 } };
+  assert.equal(currentNode(um).id, 'pense-roque');
+  assert.ok(isOpen('pense-roque', um) && !isOpen('pense-2', um));
+  assert.equal(currentNode(dois).id, 'pense-1');
+  assert.ok(!isOpen('pense-2', dois));
   // Fora de ordem, pulo e nivelamento.
   const pulo = { lessons: { 'pense-1': {} }, unlocked: { abrir: 'x' } };
   assert.equal(currentNode(pulo.lessons, pulo).id, 'abrir-1');

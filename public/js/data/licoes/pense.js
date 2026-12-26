@@ -21,6 +21,35 @@ export default {
       { type: 'lance', prompt: 'Você está de brancas. Faça um garfo de cavalo: ataque o rei e a dama. Depois tome a dama.', fen: '2q3k1/5pp1/7p/3N4/8/8/5PPP/6K1 w - - 0 1', line: ['d5e7', 'g8h7', 'e7c8'], hint: 'Que salto do cavalo ataca g8 e c8?', why: 'O cavalo deu xeque e atacou a dama. O rei saiu, e você ganhou a dama.' },
     ],
   },
+  // pedido: o enunciado diz o lance. O teste confere que ele é bom, não que é o único.
+  'pense-roque': {
+    xp: 15,
+    semCaixa: true,
+    steps: [
+      { type: 'texto', title: 'O roque', text: 'No roque o rei anda duas casas para o lado, e a torre pula para o outro lado dele.\nÉ o único lance que mexe duas peças suas. No verde o rei para. No azul, a torre.', fen: '4k3/5ppp/8/8/8/8/5PPP/4K2R w K - 0 1', arrows: [{ from: 'e1', to: 'g1', kind: 'ok' }], marks: [{ sq: 'g1', kind: 'ok' }, { sq: 'f1', kind: 'hint' }] },
+      { type: 'texto', title: 'Para que serve', text: 'O rei sai do meio e fica seguro atrás dos peões.\nA torre sai do canto e entra no jogo. Tudo em um lance só.', fen: '4k3/5ppp/8/8/8/8/5PPP/5RK1 b - - 0 1', marks: [{ sq: 'f2', kind: 'ok' }, { sq: 'g2', kind: 'ok' }, { sq: 'h2', kind: 'ok' }] },
+      { type: 'lance', pedido: true, prompt: 'Você está de brancas. Aqui no site, mova só o rei, duas casas. A torre vai sozinha. Faça o roque pequeno.', fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5', line: ['e1g1'], hint: 'Leve o rei de e1 para g1.', why: 'O rei foi para g1 e a torre pulou para f1. Esse é o roque pequeno, para o lado da torre mais perto.' },
+      { type: 'texto', title: 'Roque grande', text: 'Para o outro lado, o da dama, é o roque grande. O rei também anda duas casas.\nA torre anda mais: de a1 até d1.', fen: '4k3/5ppp/8/8/8/8/PPP2PPP/R3K3 w Q - 0 1', arrows: [{ from: 'e1', to: 'c1', kind: 'ok' }], marks: [{ sq: 'c1', kind: 'ok' }, { sq: 'd1', kind: 'hint' }] },
+      { type: 'lance', prompt: 'Você está de brancas. Faça o roque grande. Depois tome a torre preta, que está solta.', fen: '3k4/ppp2ppp/8/8/8/8/1r3PPP/R3K3 w Q - 0 1', line: ['e1c1', 'd8e7', 'c1b2'], alt: [[], ['d1e1']], hint: 'Leve o rei de e1 para c1.', why: 'A torre pulou para d1 e deu xeque. O rei em c1 atacou a torre em b2 e ganhou ela.' },
+      { type: 'texto', title: 'Quando não pode', text: '1. O rei ou essa torre já mexeu.\n2. Tem peça no meio, como o bispo aqui.\n3. O rei está em xeque.\n4. O rei passa ou cai em casa atacada.', fen: '4k3/5ppp/8/8/8/8/5PPP/4KB1R w K - 0 1', marks: [{ sq: 'f1', kind: 'threat' }] },
+      { type: 'escolha', prompt: 'Você está de brancas. Pode fazer o roque agora?', fen: '5rk1/6pp/8/8/8/8/PPP3PP/4K2R w K - 0 1', options: [
+        { text: 'Não pode. A torre preta ataca f1', ok: true, why: 'O rei passaria por f1, que está atacada. O rei não passa por ataque.', illegal: 'e1g1' },
+        { text: 'Pode. O caminho está vazio', ok: false, why: 'Vazio, mas atacado: a torre em f8 mira f1, por onde o rei passa.' },
+      ] },
+      { type: 'escolha', prompt: 'Você está de brancas. E agora, pode ou não pode?', fen: '4r1k1/5ppp/8/8/8/8/PP3PPP/4K2R w K - 0 1', options: [
+        { text: 'Não pode. O rei está em xeque', ok: true, why: 'O roque não serve para fugir de xeque. Primeiro saia do xeque de outro jeito.', illegal: 'e1g1' },
+        { text: 'Pode. O rei foge do xeque', ok: false, why: 'A torre em e8 dá xeque. Em xeque, o roque é proibido.' },
+      ] },
+      { type: 'escolha', prompt: 'Você está de brancas. O bispo preto ataca a sua torre em h1. Pode ou não pode?', fen: '6k1/1b3ppp/8/8/8/8/PP3P1P/4K2R w K - 0 1', options: [
+        { text: 'Pode. Só a torre está atacada', ok: true, why: 'A regra é do rei. Ele não está em xeque nem passa por ataque. E a torre ainda escapa.', legal: 'e1g1' },
+        { text: 'Não pode. A torre está atacada', ok: false, why: 'Torre atacada pode. O que não pode é o rei em xeque, ou passar por casa atacada.' },
+      ] },
+      { type: 'escolha', prompt: 'O seu rei saiu de casa e depois voltou. Pode fazer o roque mais tarde?', options: [
+        { text: 'Não. O rei já mexeu', ok: true, why: 'Mexeu uma vez, perdeu o roque até o fim da partida. Com a torre é igual.' },
+        { text: 'Sim. Ele voltou para o lugar', ok: false, why: 'Voltar não adianta. Rei que mexeu perdeu o roque até o fim da partida.' },
+      ] },
+    ],
+  },
   'pense-1': {
     xp: 15,
     steps: [
@@ -91,7 +120,7 @@ export default {
         { text: 'Peão para b5', ok: false, why: 'Cavalo em e3 dá xeque no rei e ataca a dama em c4. Você perde a dama.', move: 'b4b5' },
         { text: 'Dama para d5', ok: false, why: 'Mesmo problema. Cavalo em e3 dá xeque e ataca a dama em d5.', move: 'c4d5' },
       ] },
-      { type: 'lance', prompt: 'Agora jogue. De pretas: o cavalo branco quer um garfo em d6, no rei e na dama. Tire o rei daí.', fen: '4k2r/1q1n1pb1/4p1pp/2p1P1B1/Pp2NP2/3Q4/2P3PP/3R2K1 b k - 1 23', line: ['e8g8'], hint: 'Leve o rei duas casas para o lado da torre.', why: 'Isso é o roque: o rei anda duas casas para o lado e a torre pula para o outro lado dele. O cavalo em d6 já não dá xeque. Sua dama tem tempo de sair.', src: 'DZ824' },
+      { type: 'lance', prompt: 'Agora jogue. De pretas: o cavalo branco quer um garfo em d6, no rei e na dama. Tire o rei daí.', fen: '4k2r/1q1n1pb1/4p1pp/2p1P1B1/Pp2NP2/3Q4/2P3PP/3R2K1 b k - 1 23', line: ['e8g8'], hint: 'Leve o rei duas casas para o lado da torre.', why: 'O roque tirou o rei do meio. O cavalo em d6 já não dá xeque. Sua dama tem tempo de sair.', src: 'DZ824' },
       { type: 'escolha', prompt: 'Você vai tomar uma peça. Qual é a última pergunta antes de soltar?', options: [
         { text: 'O que a minha peça deixou de guardar?', ok: true, why: 'Isso. Foi o que faltou nessas partidas.' },
         { text: 'Quanto eu ganho com isso?', ok: false, why: 'Isso você já sabe. O perigo é o que você deixa para trás.' },

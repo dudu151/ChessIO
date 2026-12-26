@@ -47,7 +47,7 @@ const HABIT = ['O que o lance dele mudou?', 'Ele tem xeque, captura ou ameaça?'
 export function calados(step) {
   if (step.type === 'texto') return acha(step.title).map((x) => x.termo.id);
   if (step.type !== 'escolha') return [];
-  if (!step.options.some((o) => o.move || o.illegal || o.stalemate || o.loses)) return true;
+  if (!step.options.some((o) => o.move || o.legal || o.illegal || o.stalemate || o.loses)) return true;
   return step.options.flatMap((o) => acha(o.text).map((x) => x.termo.id));
 }
 
@@ -313,7 +313,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
   function escolha(step, item) {
     const b = setBoard(step.fen, { orientation: step.fen?.split(' ')[1] });
     if (b && step.last) b.setFen(step.fen, { lastMove: [step.last.slice(0, 2), step.last.slice(2, 4)] });
-    const moveOf = (o) => o.move || o.illegal || o.stalemate || o.loses;
+    const moveOf = (o) => o.move || o.legal || o.illegal || o.stalemate || o.loses;
     const options = shuffle(step.options);
     let pick = null;
     let done = false;
