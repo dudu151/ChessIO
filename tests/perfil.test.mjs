@@ -95,7 +95,8 @@ test('conquistas: cada regra', () => {
   assert.equal(bestRun([1, 1, 0.5, 1, 1, 1, 0].map((score) => game({ score }))), 3);
   assert.ok(ids((s) => { s.streak = { count: 1, best: 7, last: '2026-01-01' }; }).includes('dias-7'));
   assert.ok(ids((s) => { s.goal.today = 40; }).includes('meta'));
-  assert.ok(ids((s) => { s.elo.play = 600; }).includes('elo-600'));
+  assert.ok(!ids((s) => { s.elo.play = 600; }).includes('elo-600')); // só teste de nível não dá
+  assert.ok(ids((s) => { s.elo.play = 600; s.games = Array.from({ length: 5 }, (_, i) => ({ id: String(i), me: 'w', score: 0, botElo: 500, at: '2026-12-01T00:00:00.000Z', pgn: '' })); }).includes('elo-600'));
   const m1 = ids((s) => { for (let i = 0; i < 10; i += 1) s.puzzles[`mate1-${i}`] = { ok: true, tries: 1 }; });
   assert.ok(m1.includes('mate1-10'));
   assert.equal(isMate1('x', { ok: true, mateIn: 1 }), true);

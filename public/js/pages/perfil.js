@@ -248,7 +248,7 @@ function gamesCard(live) {
         const word = g.score === 1 ? 'Vitória' : g.score ? 'Empate' : 'Derrota';
         return h('li', {}, h('a.game', { href: `#/jogar/revisao/${encodeURIComponent(g.id)}` },
           h('span.dot', { class: g.score === 1 ? 'win' : g.score ? 'draw' : 'loss' }),
-          h('div.grow', {}, h('b', {}, `Sagaz ${g.botElo}`), h('small.muted', {}, `${new Date(g.at).toLocaleDateString('pt-BR')}, de ${g.me === 'b' ? 'pretas' : 'brancas'}`)),
+          h('div.grow', {}, h('b', {}, `${g.rivalName || "Sagaz"} ${g.botElo}`), h('small.muted', {}, `${new Date(g.at).toLocaleDateString('pt-BR')}, de ${g.me === 'b' ? 'pretas' : 'brancas'}`)),
           h('span', {}, word),
           Number.isFinite(diff) && h('b.diff', { class: diff >= 0 ? 'up' : 'down' }, signed(diff)),
           h('span.sr', {}, 'Rever partida')));

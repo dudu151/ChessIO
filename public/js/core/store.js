@@ -25,6 +25,7 @@ export const DEFAULTS = {
   openings: {}, // id -> { reps, due, ease }
   videos: {}, // id -> { seenAt }
   badges: {}, // id -> data ISO
+  current: null, // partida aberta
   games: [], // mais nova primeiro
   placement: null, // { elo, at }
   duels: [], // ver core/desafio.js

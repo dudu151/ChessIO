@@ -24,6 +24,8 @@ export function bestRun(games) {
   return best;
 }
 
+// Faixa vale só com partida jogada. O teste de nível sozinho não dá medalha.
+const playedElo = (s) => (s.games?.length >= 5 ? s.elo?.play || 0 : 0);
 // Mate em 1: o registro diz mateIn: 1 (ou kind 'mate1'), ou o id começa com mate1 ou m1.
 export const isMate1 = (id, p) => !!p?.ok && (p.mateIn === 1 || p.kind === 'mate1' || /^(mate-?1|m1)(?!\d)/.test(id));
 const puzzlesOk = (s) => vals(s.puzzles).filter((p) => p.ok).length;
@@ -53,8 +55,8 @@ export const BADGES = [
   B('licoes-10', 'Bom aluno', 'Termine 10 lições.', 10, (s) => vals(s.lessons).length, 'livro', 2),
   B('estrelas-10', 'Tudo brilhando', 'Ganhe 3 estrelas em 10 lições.', 10, (s) => vals(s.lessons).filter((l) => l.stars >= 3).length, 'estrela', 3),
   B('nivel-5', 'Nível 5', 'Chegue ao nível 5.', 5, (s) => levelInfo(s.xp || 0).level, 'raio'),
-  B('elo-600', 'Faixa Cavalo', 'Chegue a 600 de Elo de partida.', 600, (s) => s.elo?.play || 0, 'n', 2),
-  B('elo-1000', 'Faixa Bispo', 'Chegue a 1000 de Elo de partida.', 1000, (s) => s.elo?.play || 0, 'b', 3),
+  B('elo-600', 'Faixa Cavalo', 'Chegue a 600 de Elo de partida, com 5 partidas ou mais.', 600, playedElo, 'n', 2),
+  B('elo-1000', 'Faixa Bispo', 'Chegue a 1000 de Elo de partida, com 5 partidas ou mais.', 1000, playedElo, 'b', 3),
 ];
 export const badgeById = (id) => BADGES.find((b) => b.id === id);
 

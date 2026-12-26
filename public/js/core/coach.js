@@ -1,0 +1,297 @@
+// Treinador. Lê a posição e fala em português simples.
+// Regra: só diz o que o motor e as regras confirmam.
+import { Chess } from '../../vendor/chess.js';
+import { scoreValue, passTurnFen, takeValue, VALUE } from './engine.js';
+import { pieceName } from './pieces.js';
+
+const DEPTH = 10;
+const other = (c) => (c === 'w' ? 'b' : 'w');
+const fem = (t) => t === 'q' || t === 'r';
+export const the = (t) => `${fem(t) ? 'a' : 'o'} ${pieceName(t)}`;
+const your = (t) => `${fem(t) ? 'sua' : 'seu'} ${pieceName(t)}`;
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const load = (fen) => new Chess(fen, { skipValidation: true });
+const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+
+// Chance de ganhar, de -1 a 1. Mesma curva para tudo.
+export const chance = (v) => 2 / (1 + Math.exp(-0.00368 * Math.max(-3000, Math.min(3000, v)))) - 1;
+
+// Marca do lance pela chance perdida.
+export const TAGS = { otimo: 'Ótimo', bom: 'Bom', impreciso: 'Impreciso', erro: 'Erro', grave: 'Erro grave' };
+export function tagFor(drop, isBest = false) {
+  if (isBest || drop <= 0.02) return 'otimo';
+  if (drop < 0.1) return 'bom';
+  if (drop < 0.2) return 'impreciso';
+  return drop < 0.3 ? 'erro' : 'grave';
+}
+
+const material = (c, color) => c.board().flat().reduce((a, p) => (p && p.type !== 'k' ? a + (p.color === color ? 1 : -1) * VALUE[p.type] : a), 0);
+
+// Material ganho no fim da linha. Usa o pior dos 2 últimos momentos, para não parar no meio da troca.
+function lineGain(fen, pv) {
+  const c = load(fen);
+  const me = c.turn();
+  const start = material(c, me);
+  const seen = [];
+  for (const u of pv.slice(0, 7)) {
+    try { c.move(uciMove(u)); } catch { break; }
+    seen.push(material(c, me) - start);
+  }
+  return seen.length < 3 ? 0 : Math.min(...seen.slice(-2));
+}
+
+// Peças que o lance passa a atacar de verdade, depois de chegar.
+function forked(fen, m) {
+  const c = load(fen);
+  c.move(m.san);
+  if (c.isGameOver()) return [];
+  // O rival come quem atacou? Então não é garfo.
+  if (c.moves({ verbose: true }).some((x) => x.to === m.to && takeValue(c, x) >= 0)) return [];
+  const out = [];
+  const king = c.findPiece({ type: 'k', color: c.turn() })[0];
+  if (c.attackers(king, m.color).includes(m.to)) out.push({ type: 'k', sq: king });
+  const p = c.fen().split(' ');
+  p[1] = m.color;
+  p[3] = '-';
+  const again = load(p.join(' '));
+  for (const x of again.moves({ square: m.to, verbose: true })) {
+    if (x.captured && x.captured !== 'k' && x.captured !== 'p' && takeValue(again, x) >= 150) out.push({ type: x.captured, sq: x.to });
+  }
+  return out;
+}
+
+// Explica o lance de quem joga em fen. line vem do motor.
+// Volta { kind, uci, san, from, to, piece, targets, gain, ... }. kind 'forte' = sem motivo simples.
+export function explain(fen, line) {
+  if (!line) return null;
+  const c = load(fen);
+  let m;
+  try { m = c.move(uciMove(line.move)); } catch { return null; }
+  const base = { uci: m.lan, san: m.san, from: m.from, to: m.to, piece: m.piece, targets: [m.to], gain: 0 };
+  if (c.isCheckmate()) {
+    const king = c.findPiece({ type: 'k', color: c.turn() })[0];
+    return { ...base, kind: 'mate', mate: 1, gain: 10000, targets: [m.to, king] };
+  }
+  if (line.mate > 0 && line.mate <= 4) return { ...base, kind: 'mate', mate: line.mate, gain: 10000, king: c.findPiece({ type: 'k', color: c.turn() })[0] };
+  if (m.promotion) return { ...base, kind: 'promo', promotion: m.promotion, gain: takeValue(load(fen), m) };
+  if (m.captured) {
+    const gain = takeValue(load(fen), m);
+    const sq = m.isEnPassant() ? m.to[0] + m.from[1] : m.to;
+    if (gain >= 90) {
+      const free = !c.moves({ verbose: true }).some((x) => x.to === m.to);
+      return { ...base, kind: 'captura', victim: m.captured, sq, free, gain, targets: [m.to, sq] };
+    }
+  }
+  const net = lineGain(fen, line.pv);
+  if (net >= 200 && !m.captured) {
+    const hits = forked(fen, m);
+    if (hits.length > 1) return { ...base, kind: 'garfo', hits: hits.slice(0, 3), gain: net, targets: [m.to, ...hits.map((x) => x.sq)] };
+  }
+  if (net >= 200) return { ...base, kind: 'material', gain: net };
+  return { ...base, kind: 'forte' };
+}
+
+// Lance em palavras: 'cavalo em f3', 'roque', 'peão come em d5'.
+export const moveName = (m) => (/^O/.test(m.san) ? 'roque' : `${pieceName(m.piece)}${m.san.includes('x') ? ' come' : ''} em ${m.to}`);
+
+const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a.at(-1)}`);
+
+// voz: 'quer' (ameaça do rival), 'pode' (castigo do seu lance), 'voce' (chance sua).
+export function say(x, voz = 'quer') {
+  if (!x) return '';
+  const P = cap(the(x.piece));
+  const goes = moveName(x);
+  const mine = voz === 'voce';
+  const owns = mine ? the : your;
+  if (x.kind === 'mate') {
+    if (x.mate === 1) return { quer: `O rival quer dar mate: ${goes}.`, pode: `O rival dá mate: ${goes}.`, voce: `Você podia dar mate: ${goes}.` }[voz];
+    return { quer: `O rival ameaça mate em ${x.mate}. Começa com ${goes}.`, pode: `O rival tem mate em ${x.mate}. Começa com ${goes}.`, voce: `Você tinha mate em ${x.mate}. Começava com ${goes}.` }[voz];
+  }
+  if (x.kind === 'promo') return { quer: `O peão quer virar ${pieceName(x.promotion)} em ${x.to}.`, pode: `O peão do rival vira ${pieceName(x.promotion)} em ${x.to}.`, voce: `Seu peão podia virar ${pieceName(x.promotion)} em ${x.to}.` }[voz];
+  if (x.kind === 'captura') {
+    const how = x.free ? ' de graça' : '';
+    const end = x.free ? '' : mine ? ' A troca era boa para você.' : ' A troca é boa para ele.';
+    return {
+      quer: `${P} em ${x.from} quer comer ${owns(x.victim)} em ${x.sq}${how}.${end}`,
+      pode: `${P} em ${x.from} come ${owns(x.victim)} em ${x.sq}${how}.${end}`,
+      voce: `Você podia comer ${owns(x.victim)} em ${x.sq}${how}, com ${the(x.piece)} de ${x.from}.${end}`,
+    }[voz];
+  }
+  if (x.kind === 'garfo') {
+    const who = list(x.hits.map((t) => owns(t.type)));
+    return { quer: `${P} quer ir para ${x.to} e atacar ${who} ao mesmo tempo.`, pode: `${P} vai para ${x.to} e ataca ${who} ao mesmo tempo.`, voce: `${P} em ${x.to} atacava ${who} ao mesmo tempo.` }[voz];
+  }
+  if (x.kind === 'material') return { quer: `O rival quer ${goes}. Depois disso ele ganha material.`, pode: `O rival joga ${goes} e ganha material em seguida.`, voce: `Com ${goes} você ganhava material em seguida.` }[voz];
+  return { quer: `O lance forte do rival é ${goes}.`, pode: `A melhor resposta do rival é ${goes}.`, voce: `Melhor era ${goes}.` }[voz];
+}
+
+// Quem dá xeque e como sair. Só para quem está em xeque.
+export function checkInfo(chess) {
+  if (!chess.inCheck()) return null;
+  const me = chess.turn();
+  const king = chess.findPiece({ type: 'k', color: me })[0];
+  const from = chess.attackers(king, other(me));
+  const moves = chess.moves({ verbose: true });
+  const ways = [];
+  if (moves.some((m) => m.piece === 'k')) ways.push('fugir com o rei');
+  if (moves.some((m) => m.piece !== 'k' && (from.includes(m.to) || m.isEnPassant()))) ways.push(`comer ${from.length === 1 ? the(chess.get(from[0]).type) : 'quem ataca'}`);
+  if (moves.some((m) => m.piece !== 'k' && !m.captured)) ways.push('tapar o caminho');
+  const who = from.length === 1 ? `${cap(the(chess.get(from[0]).type))} em ${from[0]} ataca seu rei.` : 'Duas peças atacam seu rei.';
+  const out = ways.length > 1 ? `${ways.slice(0, -1).join(', ')} ou ${ways.at(-1)}` : ways[0];
+  return { king, from, text: `Xeque! ${who} Dá para ${out}.` };
+}
+
+// Olha a posição antes do lance do aluno.
+// Volta { fen, value, line, threat }. threat null = nada sério.
+export async function study(engine, fen, { depth = DEPTH, wantThreat = true } = {}) {
+  const chess = load(fen);
+  const now = (await engine.analyse(fen, { depth })).lines[0];
+  const out = { fen, value: scoreValue(now), line: now, threat: null };
+  const pass = wantThreat && passTurnFen(chess);
+  if (!pass) return out;
+  // Só conta o que dá para apontar: mate, captura boa, garfo, promoção ou xeque que ganha peça.
+  const clear = (x) => ['mate', 'captura', 'garfo', 'promo'].includes(x.kind) || (x.kind === 'material' && /[+x]/.test(x.san));
+  const { lines } = await engine.analyse(pass, { depth, multipv: 6 });
+  const real = lines
+    .map((l) => ({ x: explain(pass, l), up: scoreValue(l) + out.value }))
+    .filter(({ x, up }) => x && clear(x) && (x.kind === 'mate' || (up >= 80 && x.gain >= 90)));
+  if (!real.length) return out;
+  const main = real[0].x;
+  // Outras ameaças de verdade também valem como resposta certa.
+  out.threat = { ...main, accept: [...new Set(real.flatMap(({ x }) => [...x.targets, ...(x.king ? [x.king] : [])]))], text: say(main, 'quer') };
+  return out;
+}
+
+// Julga um lance. before = study() da posição. Volta { drop, tag, reply, cause, text, ... }.
+export async function judge(engine, before, uci, { depth = DEPTH } = {}) {
+  const chess = load(before.fen);
+  const m = chess.move(uciMove(uci));
+  let value;
+  let reply = null;
+  if (chess.isCheckmate()) value = 100000;
+  else if (chess.isStalemate() || chess.isInsufficientMaterial()) value = 0;
+  else {
+    reply = (await engine.analyse(chess.fen(), { depth })).lines[0];
+    value = -scoreValue(reply);
+  }
+  const drop = Math.max(0, chance(before.value) - chance(value));
+  return { value, drop, tag: tagFor(drop, m.lan === before.line?.move), reply, ...why(before, m, reply) };
+}
+
+// Por que o lance foi ruim.
+// cause: 'ameaca' já estava lá e ficou | 'abriu' o lance deu a chance | 'perdeu' tinha coisa melhor | null.
+export function why(before, m, reply) {
+  const after = m.after;
+  const hit = explain(after, reply);
+  const own = m.captured ? VALUE[m.captured] : 0;
+  const hurts = hit && hit.kind !== 'forte' && (hit.kind === 'mate' || hit.gain - own >= 90);
+  if (hurts) {
+    const t = before.threat;
+    const same = !!t && (t.uci === hit.uci || (t.kind === 'mate' && hit.kind === 'mate') || (t.kind === 'captura' && hit.kind === 'captura' && t.sq === hit.sq));
+    return { cause: same ? 'ameaca' : 'abriu', punish: hit, text: say(hit, 'pode') };
+  }
+  const best = explain(before.fen, before.line);
+  if (best && best.kind !== 'forte' && best.uci !== m.lan) return { cause: 'perdeu', punish: hit, text: say(best, 'voce') };
+  return { cause: null, punish: hit, text: hit ? say(hit, 'pode') : '' };
+}
+
+// Avisa durante a partida? Só quando perde muito e o rival tem castigo.
+export const shouldWarn = (j) => j.tag === 'grave' && (j.cause === 'ameaca' || j.cause === 'abriu' || (j.cause === null && j.value < -150));
+
+// Xeques, capturas e ameaças de quem joga. Conta tudo, não diz qual é bom.
+export function options(chess) {
+  const checks = [];
+  const captures = [];
+  const attacks = [];
+  for (const m of chess.moves({ verbose: true })) {
+    if (m.promotion && m.promotion !== 'q') continue;
+    const a = { from: m.from, to: m.to };
+    const check = /[+#]/.test(m.san);
+    if (check) checks.push(a);
+    if (m.captured) captures.push(a);
+    if (!check && !m.captured && hitsBigger(chess, m)) attacks.push(a);
+  }
+  return { checks, captures, attacks };
+}
+
+// Lance calmo que ataca peça maior ou sem defesa, sem perder quem foi.
+function hitsBigger(chess, m) {
+  const c = load(m.after);
+  const foe = c.turn();
+  if (c.attackers(m.to, foe).length && c.moves({ verbose: true }).some((x) => x.to === m.to && takeValue(c, x) > 0)) return false;
+  return c.board().flat().some((p) => p && p.color === foe && p.type !== 'k' && p.type !== 'p'
+    && c.attackers(p.square, m.color).includes(m.to)
+    && !chess.attackers(p.square, m.color).includes(m.from)
+    && (VALUE[p.type] > VALUE[m.piece] || !c.attackers(p.square, foe).length));
+}
+
+// Só com rei, ou rei e uma peça leve, não dá mate.
+export function canMate(chess, color) {
+  const left = chess.board().flat().filter((p) => p && p.color === color && p.type !== 'k').map((p) => p.type);
+  return !(left.length === 0 || (left.length === 1 && (left[0] === 'n' || left[0] === 'b')));
+}
+
+// Quanto a partida vale no Elo. Ajuda = dica ou lance voltado.
+export const eloWeight = (helps) => (helps === 0 ? 1 : helps < 3 ? 0.5 : 0);
+
+// Revisão da partida toda. Volta { evals, moves }.
+// evals: valor para as brancas antes de cada lance, e o final. moves: um por lance.
+export async function review(engine, pgn, me, { depth = 12, onProgress = () => {}, stopped = () => false } = {}) {
+  const game = new Chess();
+  game.loadPgn(pgn);
+  const hist = game.history({ verbose: true });
+  const cut = (v) => Math.max(-10000, Math.min(10000, v));
+  const lines = [];
+  for (let i = 0; i <= hist.length; i += 1) {
+    if (stopped()) return null;
+    const c = load(i ? hist[i - 1].after : hist[0]?.before || game.fen());
+    if (c.isCheckmate()) lines.push({ value: -100000 });
+    else if (c.isStalemate() || c.isInsufficientMaterial()) lines.push({ value: 0 });
+    else {
+      const line = (await engine.analyse(c.fen(), { depth })).lines[0];
+      lines.push({ value: scoreValue(line), line });
+    }
+    onProgress((i + 1) / (hist.length + 1));
+  }
+  const evals = lines.map((l, i) => cut((hist[i] ? hist[i].color : other(hist.at(-1)?.color || 'b')) === 'w' ? l.value : -l.value));
+  const moves = [];
+  for (const [i, m] of hist.entries()) {
+    if (stopped()) return null;
+    const drop = Math.max(0, chance(lines[i].value) - chance(-lines[i + 1].value));
+    const best = lines[i].line;
+    const tag = tagFor(drop, m.lan === best.move);
+    const out = { tag, drop: Math.round(drop * 100) / 100 };
+    if (tag !== 'otimo') {
+      out.best = best.move;
+      out.bestSan = load(m.before).move(uciMove(best.move)).san;
+    }
+    if (m.color === me && drop >= 0.1) {
+      const pass = passTurnFen(load(m.before));
+      const before = pass ? await study(engine, m.before) : { threat: null };
+      const w = why({ fen: m.before, line: best, threat: before.threat }, m, lines[i + 1].line);
+      out.text = w.text;
+      out.cause = w.cause;
+      if (w.cause === 'ameaca' || w.cause === 'abriu') out.reply = w.punish.uci;
+    }
+    moves.push(out);
+  }
+  return { evals, moves };
+}
+
+// Resumo do hábito. Só lances do aluno com erro ou erro grave.
+export function habitOf(rev, me) {
+  const mine = rev.moves.filter((m, i) => (i % 2 ? 'b' : 'w') === me);
+  const errs = mine.filter((m) => m.tag === 'erro' || m.tag === 'grave');
+  return {
+    count: Object.fromEntries(Object.keys(TAGS).map((t) => [t, mine.filter((m) => m.tag === t).length])),
+    errors: errs.length,
+    missed: errs.filter((m) => m.cause === 'ameaca').length,
+    opened: errs.filter((m) => m.cause === 'abriu').length,
+  };
+}
+
+// Índices dos piores erros do aluno, do pior para o menos ruim.
+export const worst = (rev, me, n = 3) => rev.moves
+  .map((m, i) => ({ ...m, i }))
+  .filter((m) => (m.i % 2 ? 'b' : 'w') === me && (m.tag === 'erro' || m.tag === 'grave'))
+  .sort((a, b) => b.drop - a.drop).slice(0, n).map((m) => m.i);
