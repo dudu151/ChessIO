@@ -6,7 +6,7 @@ const [dir, build] = process.argv.slice(2);
 const files = readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile() && /\.(js|css|svg|json)$/.test(d.name))
   .map((d) => join(d.parentPath, d.name).slice(join(dir, sep).length).split(sep).join('/'))
-  .filter((f) => f !== 'version.json' && !f.startsWith('vendor/') && !f.startsWith('js/data/puzzles/'));
+  .filter((f) => f !== 'version.json' && !f.startsWith('vendor/') && !/^js\/data\/puzzles\/.*json$/.test(f));
 writeFileSync(join(dir, 'version.json'), JSON.stringify({ build, files: ['./', ...files] }));
 const index = join(dir, 'index.html');
 const html = readFileSync(index, 'utf8');

@@ -20,6 +20,8 @@ export const DEFAULTS = {
   goal: { daily: 40, day: null, today: 0 },
   lessons: {}, // id -> { stars, best, doneAt }
   puzzles: {}, // id -> { ok, tries, at }
+  puzzleExtra: {}, // { best, daily }
+  mates: {}, // id -> { done, at }
   openings: {}, // id -> { reps, due, ease }
   videos: {}, // id -> { seenAt }
   badges: {}, // id -> data ISO
