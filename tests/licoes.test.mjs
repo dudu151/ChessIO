@@ -5,6 +5,8 @@ import { availableParallelism } from 'node:os';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine, passTurnFen, scoreValue } from '../public/js/core/engine.js';
 import { NODES, READY, UNITS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
+import { feio } from '../public/js/pages/licao.js';
+import { VIDEOS } from '../public/js/data/videos.js';
 import { nodePort } from './node-port.mjs';
 
 const TYPES = ['texto', 'lance', 'escolha', 'ameaca', 'video', 'partida'];
@@ -39,7 +41,10 @@ test('toda lição da trilha existe e tem tamanho certo', () => {
       const { xp, steps: list } = units[u.id][n.id];
       assert.ok(xp >= 10 && xp <= 40, `${n.id} xp`);
       if (n.type === 'partida') assert.equal(list.at(-1).type, 'partida', n.id);
-      else assert.ok(list.length >= 6 && list.length <= 10, `${n.id} tem ${list.length} passos`);
+      else {
+        const k = list.filter((x) => x.type !== 'video').length; // vídeo é extra
+        assert.ok(k >= 6 && k <= 10, `${n.id} tem ${k} passos`);
+      }
     }
   }
   assert.equal(NODES.length, new Set(NODES.map((n) => n.id)).size);
@@ -98,7 +103,6 @@ test('posição legal, linha jogável, alvo real, texto completo', () => {
         assert.deepEqual([...new Set(s.threat.map((m) => m.slice(2, 4)))].sort(), [...s.targets].sort());
         for (const m of s.threat) go(new Chess(rival(s.fen)), m);
       }
-      if (s.type === 'video') assert.match(s.id, /^[\w-]{11}$/);
       if (s.type === 'partida') {
         assert.ok(GOALS.includes(s.goal) && 'wb'.includes(s.me) && s.botElo >= 200);
         if (s.goal === 'limpa') assert.ok(s.moves > 0 && s.erros >= 0);
@@ -108,6 +112,35 @@ test('posição legal, linha jogável, alvo real, texto completo', () => {
       throw err;
     }
   }
+});
+
+test('vídeo: um por unidade, da lista conferida, português ou com aviso', () => {
+  const used = steps.filter(({ s }) => s.type === 'video');
+  assert.equal(new Set(used.map(({ s }) => s.id)).size, used.length, 'vídeo repetido');
+  assert.deepEqual(used.map(({ at }) => at.split('-')[0]).sort(), [...READY].sort());
+  for (const { s, at } of used) {
+    const v = VIDEOS.find((x) => x.id === s.id);
+    assert.ok(v, `${at}: fora de data/videos.js`);
+    assert.deepEqual([s.title, s.channel, s.lang], [v.title, v.channel, v.lang], at);
+    assert.equal(v.unit, at.split('-')[0], at);
+    assert.equal(s.start, undefined, `${at}: minuto sem prova`);
+  }
+});
+
+test('erro feio: perde peça ou vantagem, sem aviso falso em jogo ganho', () => {
+  const at = (fen, move, cp) => ({ c: new Chess(fen), reply: { move, cp, mate: null } });
+  const cp = (n) => ({ cp: n, mate: null });
+  const drop = at('rnb1kbnr/pppp1ppp/8/4p3/6q1/5N2/PPPP1PPP/RNB1KB1R w KQkq - 0 4', 'd2d3', -900);
+  assert.ok(!feio(cp(850), drop.c, drop.reply), 'já ganho e nada tomado');
+  const take = at('rnbqkbnr/ppp2ppp/8/3pp1Q1/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3', 'd8g5', 900);
+  assert.ok(feio(cp(50), take.c, take.reply), 'dama dada');
+  assert.ok(!feio(cp(100), take.c, { move: 'd5e4', cp: 50, mate: null }), 'queda pequena');
+  assert.ok(feio(cp(1000), take.c, null), 'empatar jogo ganho');
+  assert.ok(!feio(cp(0), take.c, null), 'empate de igual');
+  // Já perdido: dar outra peça ainda conta. Nota que só balança não conta.
+  const lost = at('rnbqkbnr/ppp2ppp/8/3p2N1/8/8/PPPPPPPP/RNB1KB1R b KQkq - 0 3', 'd8g5', 1400);
+  assert.ok(feio(cp(-1100), lost.c, lost.reply), 'peça dada em jogo perdido');
+  assert.ok(!feio(cp(-1100), lost.c, { move: 'b8c6', cp: 1400, mate: null }), 'nada tomado');
 });
 
 async function lance(e, s) {

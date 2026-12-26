@@ -6,6 +6,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'O garfo', text: 'Uma peça ataca duas de uma vez. O rival só salva uma.\nToda peça faz garfo. O cavalo é o mestre.', fen: '8/8/3k4/8/4N3/8/5b2/3K4 b - - 0 1', arrows: [{ from: 'e4', to: 'd6', kind: 'ok' }, { from: 'e4', to: 'f2', kind: 'ok' }], marks: [{ sq: 'd6', kind: 'threat' }, { sq: 'f2', kind: 'threat' }] },
+      { type: 'video', id: 'UXWtNrm6a0w', title: 'Ataque duplo e Garfo no xadrez - Tema Tático', channel: 'Xadrez Nobre', lang: 'pt' },
       { type: 'lance', prompt: 'Até peão faz garfo. Você está de pretas.', fen: 'r1bqkb1r/pppp1ppp/2n5/4p3/2B1N3/5N2/PPPP1PPP/R1BQK2R b KQkq - 0 5', last: 'c3e4', line: ['d7d5'], hint: 'Um peão pode atacar o cavalo e o bispo.', why: 'O peão em d5 ataca o bispo e o cavalo. Um deles volta para você.' },
       { type: 'lance', prompt: 'Você está de brancas. A dama preta chegou em d5. Ache o garfo.', fen: '5rk1/5p2/3p2pp/p2q4/4N3/3r1N1P/5PP1/1R2R1K1 w - - 2 38', last: 'd4d5', line: ['e4f6', 'g8g7', 'f6d5'], hint: 'Procure um xeque de cavalo.', why: 'Cavalo em f6 dá xeque no rei e ataca a dama. O rei sai, a dama cai.', src: 'BkRRP' },
       { type: 'lance', prompt: 'Você está de pretas. Bispo também faz garfo.', fen: '8/2N2p2/1p4k1/p1b5/P1P2KP1/8/8/8 b - - 8 47', last: 'b5c7', line: ['c5d6', 'f4e4', 'd6c7'], hint: 'Ache o xeque na diagonal.', why: 'Bispo em d6 dá xeque e ataca o cavalo em c7.', src: 'EpOqX' },

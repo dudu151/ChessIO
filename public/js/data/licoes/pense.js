@@ -25,6 +25,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'Treino de detetive', text: 'Estas posições são de partidas de verdade. Quem jogou não viu a ameaça e perdeu.\nAche a casa que o rival quer.' },
+      { type: 'video', id: 'FfG2zt87Wcc', title: 'A Regra de Ouro que Previne 50% dos Erros no Xadrez', channel: 'GMEvandroBarbosa', lang: 'pt' },
       { type: 'ameaca', prompt: 'Você está de pretas. O que a dama branca quer tomar?', fen: 'r5k1/NQ3ppp/6q1/8/8/4B2P/1p3PPK/8 b - - 1 33', targets: ['a8'], threat: ['b7a8'], why: 'A dama toma a torre em a8. É mate na última fileira, porque seus peões prendem o rei.', src: 'FN4Gy' },
       { type: 'ameaca', prompt: 'Você está de brancas. Qual casa a dama preta mira?', fen: 'r2brnk1/5ppp/1p2p3/3pP1PQ/p1qP4/2P4R/PP1B1N1P/5R1K w - - 6 26', targets: ['f1'], threat: ['c4f1'], why: 'A dama toma a torre em f1. É mate. O rei em h1 não tem para onde ir.', src: '4dPhe' },
       { type: 'ameaca', prompt: 'Você está de pretas. Qual peça sua está sem defesa?', fen: 'r3k2r/3n1p2/8/3Q4/2n5/P7/1PP3PP/1K3b2 b kq - 0 27', targets: ['a8'], threat: ['d5a8'], why: 'A torre em a8 está solta. A dama toma com xeque.', src: '0cwjd' },

@@ -24,6 +24,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'Ataque descoberto', text: 'A peça da frente sai. A de trás passa a atacar.\nSe a da frente sair com xeque, ele não tem tempo para nada.', fen: '3q2k1/5ppp/8/8/3B4/8/8/3R2K1 w - - 0 1', arrows: [{ from: 'd4', to: 'f6', kind: 'ok' }, { from: 'd1', to: 'd8', kind: 'threat' }] },
+      { type: 'video', id: 'Q_LRrwM5z2s', title: 'APRENDA O GOLPE TÁTICO ATAQUE DESCOBERTO NO XADREZ', channel: 'Xeque!', lang: 'pt' },
       { type: 'escolha', prompt: 'O bispo vai sair da coluna. Quem passa a atacar a dama?', fen: '3q2k1/5ppp/8/8/3B4/8/8/3R2K1 w - - 0 1', options: [
         { text: 'A torre em d1', ok: true, why: 'Ela estava tapada pelo próprio bispo.' },
         { text: 'O rei', ok: false, why: 'O rei está em g1. Quem está atrás do bispo é a torre.' },

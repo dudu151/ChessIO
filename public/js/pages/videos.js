@@ -32,9 +32,20 @@ export function videosForNow(s) {
   return { unit, list };
 }
 
-const ytLink = (id) => `https://www.youtube.com/watch?v=${id}`;
+export const ytLink = (id) => `https://www.youtube.com/watch?v=${id}`;
 
-function cover(v) {
+// Visto na aba ou na lição: o mesmo registro. XP só vem das perguntas da aba.
+export function markSeen(id, on = true) {
+  store.update((s) => { s.videos[id] = { ...s.videos[id], seenAt: on ? s.videos[id]?.seenAt || new Date().toISOString() : null }; });
+}
+
+// Tocador. O YouTube pede a origem da página para tocar.
+export const player = (v, extra = '') => h('iframe', {
+  src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&hl=pt-BR${v.lang === 'en' ? '&cc_load_policy=1' : ''}${extra}`,
+  title: v.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin',
+});
+
+export function cover(v) {
   const img = h('img', { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: '', loading: 'lazy', width: '320', height: '180' });
   img.addEventListener('error', () => img.remove()); // Sem capa, fica o desenho de trás.
   return h('span.v-cover', {}, icon('video'), img);
@@ -129,7 +140,7 @@ function mountWatch(el, v, nav) {
   const rec = () => store.get().videos[v.id] || {};
 
   function setSeen(on) {
-    store.update((s) => { s.videos[v.id] = { ...s.videos[v.id], seenAt: on ? new Date().toISOString() : null }; });
+    markSeen(v.id, on);
     drawState();
   }
   function drawState() {
@@ -145,11 +156,7 @@ function mountWatch(el, v, nav) {
   }
   function start() {
     unlock();
-    // O YouTube pede a origem da página para tocar.
-    const frame = h('iframe', {
-      src: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&hl=pt-BR${v.lang === 'en' ? '&cc_load_policy=1' : ''}`,
-      title: v.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin',
-    });
+    const frame = player(v);
     fill(stage, frame);
     frame.focus();
   }

@@ -38,7 +38,12 @@
 [data-page="licao"] .lesson-foot.good, [data-page="licao"] .lesson-foot.bad { animation: strip .25s cubic-bezier(.2, .8, .2, 1); }
 @keyframes strip { from { transform: translateY(24px); opacity: 0; } }
 
-[data-page="licao"] .video-box { aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #000; } [data-page="licao"] .video-box iframe { width: 100%; height: 100%; border: 0; }
+[data-page="licao"] .video-box { aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #000; } [data-page="licao"] .video-box iframe { display: block; width: 100%; height: 100%; border: 0; }
+[data-page="licao"] .video-play { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; } [data-page="licao"] .video-play:focus-visible { outline-offset: -5px; }
+[data-page="licao"] .video-play .v-cover { position: absolute; inset: 0; background: var(--sunk); } [data-page="licao"] .video-play .v-cover > .ico { display: none; } [data-page="licao"] .video-play img { width: 100%; height: 100%; object-fit: cover; }
+[data-page="licao"] .video-big { position: absolute; inset: 0; display: grid; place-items: center; } [data-page="licao"] .video-big .ico { width: 92px; height: 92px; }
+[data-page="licao"] .video-note { font-weight: 800; color: var(--gold-ink); } [data-page="licao"] .video-note:empty { display: none; }
+[data-page="licao"] .lesson-panel a.btn { text-decoration: none; color: var(--ink); } [data-page="licao"] .bubble h2 { overflow-wrap: anywhere; }
 
 [data-page="licao"] .end { display: grid; justify-items: center; gap: 14px; text-align: center; } [data-page="licao"] .end .galope { width: 170px; animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
 [data-page="licao"] .end-stars { display: flex; gap: 6px; } [data-page="licao"] .end-stars svg { width: 68px; fill: var(--off-deep); animation: pop .45s calc(var(--n) * .16s) backwards cubic-bezier(.2, 1.8, .4, 1); } [data-page="licao"] .end-stars svg.on { fill: var(--gold); } [data-page="licao"] .end-stars svg:nth-child(2) { translate: 0 -12px; }

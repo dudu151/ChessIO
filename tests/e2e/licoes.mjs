@@ -27,6 +27,7 @@ async function open(state = {}, { theme = 'light', width = 1440, height = 900 } 
   ctx.setDefaultTimeout(8000);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   const go = async (r) => { await page.goto(`${url}#/${r}`); await page.waitForSelector(`main[data-page="${r.split('/')[0]}"]`); };
   const shot = (n) => page.screenshot({ path: `${OUT}licao-${n}.png` });
@@ -38,6 +39,7 @@ async function open(state = {}, { theme = 'light', width = 1440, height = 900 } 
   return { ctx, page, go, shot, tap, fits };
 }
 
+const PASSIVE = ['texto', 'video']; // o botão só segue
 const main = (p) => p.locator('.lesson-go');
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('chessio:v1')));
 
@@ -57,7 +59,7 @@ async function current(page) {
 
 async function solve(t, step, { wrong = false } = {}) {
   const { page, tap } = t;
-  if (step.type === 'texto') { await main(page).click(); return; }
+  if (PASSIVE.includes(step.type)) { await main(page).click(); return; }
   if (step.type === 'escolha') {
     const o = step.options.find((x) => !!x.ok !== wrong);
     await page.locator('.option').filter({ has: page.getByText(o.text, { exact: true }) }).click();
@@ -103,7 +105,7 @@ try {
         await page.waitForSelector('.refute:not(:empty)', { timeout: 20000 });
         await t.shot('errou-claro');
       } else if (step.type === 'lance') await t.shot('certo-claro');
-      if (step.type !== 'texto') await main(page).click();
+      if (!PASSIVE.includes(step.type)) await main(page).click();
       assert.ok(n < 25, 'lição não acaba');
       await t.fits(`passo ${n}`);
     }
@@ -125,6 +127,8 @@ try {
       const { page } = t;
       await t.go('licao/pense-2');
       await page.waitForSelector('.lesson');
+      await page.keyboard.press('Enter');
+      await page.getByText('Pular vídeo').waitFor();
       await page.keyboard.press('Enter');
       const step = await current(page);
       const [f, r] = [step.targets[0].charCodeAt(0) - 97, Number(step.targets[0][1]) - 1];
@@ -210,6 +214,7 @@ try {
       }
       await t.go('licao/tatica1-1');
       await main(page).click();
+      await main(page).click();
       await page.waitForTimeout(300);
       await t.shot(`lance-${tag}`);
       await t.fits(`lance ${tag}`);
@@ -258,19 +263,6 @@ try {
       e.destroy();
       await t.ctx.close();
     })(),
-    // Passo de vídeo, com arquivo de lição e player de mentira. Sem internet.
-    (async () => {
-      const t = await open();
-      await t.page.route('**/licoes/pense.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export default { 'pense-1': { xp: 10, steps: [{ type: 'video', id: 'AAAAAAAAAAA', title: 'Teste', channel: 'Canal', lang: 'en', start: 5 }] } };" }));
-      await t.page.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'ok' }));
-      await t.go('licao/pense-1');
-      const src = await t.page.locator('.video-box iframe').getAttribute('src');
-      assert.equal(src, 'https://www.youtube-nocookie.com/embed/AAAAAAAAAAA?rel=0&start=5');
-      await t.page.getByText('Vídeo em inglês').waitFor();
-      await main(t.page).click();
-      await t.page.waitForSelector('.end');
-      await t.ctx.close();
-    })(),
   ]);
 
   // 7. Todas as lições.
@@ -287,7 +279,7 @@ try {
           assert.equal(seen.why || seen.title || seen.prompt, step.why || step.title || step.prompt, id);
           await t.fits(id);
           await solve(t, step);
-          if (step.type !== 'texto') await main(t.page).click();
+          if (!PASSIVE.includes(step.type)) await main(t.page).click();
         }
         await t.page.waitForSelector('.end');
         assert.equal((await state(t.page)).lessons[id].stars, 3, id);

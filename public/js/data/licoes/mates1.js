@@ -6,6 +6,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'A escada', text: 'Uma torre fecha uma fileira. A outra dá xeque na próxima.\nO rei só anda para trás, até acabar o tabuleiro.', fen: '8/8/8/4k3/R7/1R6/8/6K1 w - - 0 1', arrows: [{ from: 'b3', to: 'b5', kind: 'ok' }], marks: [{ sq: 'a4', kind: 'ok' }, { sq: 'b4', kind: 'ok' }, { sq: 'c4', kind: 'ok' }, { sq: 'd4', kind: 'ok' }, { sq: 'e4', kind: 'ok' }, { sq: 'f4', kind: 'ok' }, { sq: 'g4', kind: 'ok' }, { sq: 'h4', kind: 'ok' }] },
+      { type: 'video', id: 'JoWG9csFTPA', title: 'Xeque Mate da ESCADINHA | Xadrez para iniciantes', channel: 'GM Krikor', lang: 'pt' },
       { type: 'lance', prompt: 'O rei está na borda. Dê o mate.', fen: '5k2/2R5/8/8/8/3R4/7K/8 w - - 0 1', line: ['d3d8'], hint: 'Uma torre já fecha a sétima fileira.', why: 'A torre em c7 fecha a sétima. A outra dá xeque na oitava. Sem saída.' },
       { type: 'lance', prompt: 'A escada também funciona de lado. Mate em 1.', fen: '8/6R1/8/7k/8/6K1/8/2R5 w - - 0 1', line: ['c1h1'], hint: 'Agora são colunas, não fileiras.', why: 'A torre em g7 fecha a coluna g. A outra dá xeque na coluna h.' },
       { type: 'escolha', prompt: 'O rei preto atacou a sua torre em a4. O que você faz?', fen: '8/8/8/1k6/R7/7R/8/6K1 w - - 0 1', options: [
