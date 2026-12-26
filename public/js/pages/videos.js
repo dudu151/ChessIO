@@ -23,8 +23,9 @@ export function filterVideos({ q, topic, level, lang }) {
   });
 }
 
-export function videosForNow({ lessons, videos }) {
-  const unit = unitOf(currentNode(lessons)?.unit) || UNITS.at(-1);
+export function videosForNow(s) {
+  const { lessons, videos } = s;
+  const unit = unitOf(currentNode(lessons, s)?.unit) || UNITS.at(-1);
   const list = VIDEOS.filter((v) => v.unit === unit.id)
     .sort((a, b) => !!videos[a.id]?.seenAt - !!videos[b.id]?.seenAt)
     .slice(0, 3);
@@ -111,7 +112,7 @@ function shuffled(a) {
 function practice(v) {
   const { lessons } = store.get();
   const { lesson } = QUIZ[v.quiz];
-  if (isOpen(lesson, lessons)) return { path: `licao/${lesson}`, label: `Lição: ${NODES.find((n) => n.id === lesson).title}` };
+  if (isOpen(lesson, lessons, store.get())) return { path: `licao/${lesson}`, label: `Lição: ${NODES.find((n) => n.id === lesson).title}` };
   if (v.topic === 'gambito') return { path: 'aberturas', label: 'Treinar gambitos' };
   if (v.topic === 'mates') return { path: 'mates', label: 'Treinar mates' };
   if (['tatica', 'calculo', 'pecas', 'ataque'].includes(v.topic)) return { path: 'puzzles', label: 'Treinar com puzzles' };
