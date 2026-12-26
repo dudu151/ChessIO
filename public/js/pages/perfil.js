@@ -4,7 +4,7 @@ import { levelInfo, liveStreak, rankFor, RANKS, dayKey } from '../core/progress.
 import { h, svg, fill, bar } from '../core/ui.js';
 import { icon } from '../core/icons.js';
 import { glyph } from '../core/pieces.js';
-import { avatarSvg, cleanAvatar, COLORS, PARTS } from '../core/avatar.js';
+import { avatarSvg, cleanAvatar, COLORS, PARTS, colorOf } from '../core/avatar.js';
 import { BADGES, badgeState, medal } from '../core/badges.js';
 import { mountStyle, pick, repaint } from './ajustes.js';
 
@@ -99,7 +99,7 @@ function drawLadder(x) {
   const rank = rankFor(elo);
   const next = RANKS[RANKS.indexOf(rank) + 1];
   fill(x, h('h3', {}, 'Escada de Peão a Rei'),
-    h('ol.ranks', {}, RANKS.map((r) => h('li', { class: r === rank ? 'now' : elo >= r.min ? 'done' : 'far', 'aria-current': r === rank ? 'step' : null },
+    h('ol.ranks', {}, RANKS.map((r) => h('li', { class: `k-${r.id} ${r === rank ? 'now' : elo >= r.min ? 'done' : 'far'}`, 'aria-current': r === rank ? 'step' : null },
       h('span.tile.small', {}, glyph(r.piece)), h('b', {}, r.name), h('small.muted', {}, r.min ? `${r.min}+` : 'Começo')))),
     next && bar((elo - rank.min) / (next.min - rank.min), { color: 'var(--brand)', label: `Caminho até ${next.name}` }),
     h('p.muted', {}, next ? `Você está em ${rank.name}. Faltam ${next.min - elo} de Elo para ${next.name}.` : 'Você é Rei. Topo da escada.'));
@@ -269,7 +269,7 @@ function drawEditor(x) {
     row('Peça', 'piece', [['p', 'Peão'], ['n', 'Cavalo'], ['b', 'Bispo'], ['r', 'Torre'], ['q', 'Dama'], ['k', 'Rei']]),
     row('Cor da peça', 'tint', of(PARTS.tint)),
     h('h3', {}, 'Cor do fundo'),
-    h('div.swatches', {}, Object.entries(COLORS).map(([c, name]) => h('button', { 'data-k': `c-${c}`, 'aria-label': name, title: name, 'aria-pressed': String(now.color === c), style: { background: c }, onclick: set('color', c) }))),
+    h('div.swatches', {}, Object.entries(COLORS).map(([c, name]) => h('button', { 'data-k': `c-${c}`, 'aria-label': name, title: name, 'aria-pressed': String(now.color === c), style: { background: colorOf(c) }, onclick: set('color', c) }))),
     row('Desenho do fundo', 'back', of(PARTS.back)),
     row('Moldura', 'frame', of(PARTS.frame)),
     row('Acessório', 'extra', of(PARTS.extra)));

@@ -1,31 +1,45 @@
-@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
-@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Rubik; src: url(../fonts/rubik-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Rubik; src: url(../fonts/rubik-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
 
+/* Direção: tabuleiro de praça. Verde-mata no menu, laranja da raposa na ação.
+   Cor cheia no lugar de contorno. --r painel, --rs botão e campo. Losango é a forma da casa. */
 :root {
   color-scheme: light;
-  --bg: #fff; --surface: #fff; --sunk: #F3F7F6; --line: #E1E8E6;
-  --ink: #33413E; --muted: #6B7A77; --off: #E4E9E8; --off-deep: #C5CECC; --off-ink: #9AA8A5;
-  --brand: #00C795; --brand-deep: #009F77; --brand-soft: #DDF6EE; --brand-ink: #007A5B; --on-brand: #fff;
-  --ok: #58CC02; --ok-deep: #46A302; --ok-soft: #DDF9BF; --ok-ink: #3C7F05;
-  --bad: #FF4B4B; --bad-deep: #D33131; --bad-soft: #FFE1E1; --bad-ink: #C22525;
-  --gold: #FFC800; --orange: #FF9600; --orange-ink: #B35F00; --gold-ink: #8A6A00; --blue: #1CB0F6;
-  --r: 16px; --font: Nunito, ui-rounded, system-ui, sans-serif;
+  --bg: #EEF0EA; --surface: #fff; --sunk: #E3E6DD; --line: #D3D8CB; --edge-line: #C3C9BA;
+  --ink: #20281F; --muted: #566053; --off: #D9DDD1; --off-deep: #B3BAA9; --off-ink: #6E7768;
+  --brand: #F58634; --brand-deep: #B9520D; --brand-soft: #FFE2CB; --brand-ink: #9C410A; --on-brand: #2B1204;
+  --ok: #5FA83A; --ok-deep: #39761C; --ok-soft: #DCEFCC; --ok-ink: #2C6413;
+  --bad: #DE4B38; --bad-deep: #B2321F; --bad-soft: #FADCD5; --bad-ink: #A12A18;
+  --gold: #F2B624; --orange: #EE8A1D; --orange-ink: #8F4C00; --gold-ink: #765300; --blue: #2C7FBE;
+  --key: #DDE1D5; --key-deep: #B6BDAA;
+  --side: #1D3A2E; --side-hi: #2F5443; --side-ink: #C6D6CB; --shade: rgb(32 40 31 / .12);
+  --r: 10px; --rs: 8px; --font: Rubik, system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #101C1A; --surface: #162523; --sunk: #1C2E2B; --line: #2B403C;
-    --ink: #EAF3F1; --muted: #97ABA6; --off: #2B3D3A; --off-deep: #1E2C2A; --off-ink: #5F7571;
-    --brand: #14D3A2; --brand-deep: #0B9A76; --brand-soft: #143B32; --brand-ink: #4FE3BD; --on-brand: #06281F;
-    --ok-soft: #23390F; --ok-ink: #8BE34A; --bad-soft: #41201F; --bad-ink: #FF8A8A;
-    --orange-ink: #FFB04D; --gold-ink: #FFD84D;
+    --bg: #171B18; --surface: #232924; --sunk: #2F3730; --line: #39423A; --edge-line: #161A17;
+    --ink: #EEF1E9; --muted: #A9B3A6; --off: #343C35; --off-deep: #222823; --off-ink: #8A9587;
+    --brand-soft: #4A2B17; --brand-ink: #FFA566;
+    --ok-soft: #263B1A; --ok-ink: #A3DB7F; --bad-soft: #48231C; --bad-ink: #FF9F8E;
+    --orange-ink: #FFB45E; --gold-ink: #F7CC5C;
+    --key: #3C463D; --key-deep: #121613; --side: #101411; --side-hi: #263029; --side-ink: #A9B3A6; --shade: rgb(0 0 0 / .3);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101C1A; --surface: #162523; --sunk: #1C2E2B; --line: #2B403C;
-  --ink: #EAF3F1; --muted: #97ABA6; --off: #2B3D3A; --off-deep: #1E2C2A; --off-ink: #5F7571;
-  --brand: #14D3A2; --brand-deep: #0B9A76; --brand-soft: #143B32; --brand-ink: #4FE3BD; --on-brand: #06281F;
-  --ok-soft: #23390F; --ok-ink: #8BE34A; --bad-soft: #41201F; --bad-ink: #FF8A8A;
-  --orange-ink: #FFB04D; --gold-ink: #FFD84D;
+  --bg: #171B18; --surface: #232924; --sunk: #2F3730; --line: #39423A; --edge-line: #161A17;
+  --ink: #EEF1E9; --muted: #A9B3A6; --off: #343C35; --off-deep: #222823; --off-ink: #8A9587;
+  --brand-soft: #4A2B17; --brand-ink: #FFA566;
+  --ok-soft: #263B1A; --ok-ink: #A3DB7F; --bad-soft: #48231C; --bad-ink: #FF9F8E;
+  --orange-ink: #FFB45E; --gold-ink: #F7CC5C;
+  --key: #3C463D; --key-deep: #121613; --side: #101411; --side-hi: #263029; --side-ink: #A9B3A6; --shade: rgb(0 0 0 / .3);
 }
+
+/* Cor de cada faixa, na trilha, na escada e no perfil. --lit: a que está acesa. */
+.k-peao { --c: #35783F; --d: #215029; --lit: #A5DC63; --lit-d: #5D9A2B; --lit-ink: #17330F; }
+.k-cavalo { --c: #1C7480; --d: #104B54; --lit: #6FD8D2; --lit-d: #2B9896; --lit-ink: #06343A; }
+.k-bispo { --c: #75569F; --d: #4D3770; --lit: #CBAEF2; --lit-d: #8C6BBD; --lit-ink: #2B1A47; }
+.k-torre { --c: #A9502F; --d: #73311A; --lit: #FFB48A; --lit-d: #D0713F; --lit-ink: #451B08; }
+.k-dama { --c: #A23F62; --d: #6E2440; --lit: #FF9FBE; --lit-d: #CB5C82; --lit-ink: #48122A; }
+.k-rei { --c: #8A6714; --d: #5C430A; --lit: #FFD96A; --lit-d: #C99A20; --lit-ink: #3E2C02; }

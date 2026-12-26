@@ -3,6 +3,11 @@
 .sagaz g[class^="s-"] { transform-box: fill-box; }
 .s-head { transform-origin: 50% 100%; animation: s-breathe 3.6s ease-in-out infinite; }
 .s-ear { transform-origin: 50% 100%; }
+.s-tail { transform-origin: 90% 100%; animation: s-tail 4.4s ease-in-out infinite; }
+.s-paw { transform-origin: 50% 100%; }
+.m-feliz .s-paw { animation: s-paw .5s ease-in-out 3; }
+@keyframes s-tail { 50% { transform: rotate(-5deg); } }
+@keyframes s-paw { 50% { transform: rotate(10deg); } }
 .s-ear.l { animation: s-ear 5.2s ease-in-out infinite; }
 .s-ear.r { animation: s-ear 6.8s ease-in-out 1.7s infinite reverse; }
 .s-eyes { transform-origin: 50% 50%; animation: s-blink 4.3s linear infinite; }
@@ -21,14 +26,11 @@
 @keyframes s-no { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 1.4s ease-in-out infinite; }
 @keyframes flame { 30% { transform: scale(.95, 1.05) skewX(2deg); } 65% { transform: scale(1.04, .96) skewX(-2deg); } }
-.node.open .ico, .node.open .glyph-ico { transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
-.node.open:hover .ico, .node.open:hover .glyph-ico { transform: scale(1.15) rotate(-8deg); }
 
-/* Menu: a marca verde anda. O item só troca de cor. */
+/* Menu: a marca anda. O item só troca de cor. */
 .side-links, .theme-btn { position: relative; }
 .side-links .side-link { position: relative; z-index: 1; }
-.side-link[aria-current] { background: none; border-color: transparent; }
-.side-mark { position: absolute; top: 0; left: 0; background: var(--brand-soft); border: 2px solid var(--brand); border-radius: 14px; pointer-events: none; transition: transform .38s cubic-bezier(.3, 1.35, .45, 1); }
+.side-mark { position: absolute; top: 0; left: 0; background: var(--side-hi); border-radius: var(--rs); pointer-events: none; transition: transform .38s cubic-bezier(.3, 1.35, .45, 1); }
 .side-mark.still { transition: none; } .side-mark[hidden] { display: none; }
 
 /* Menu: cada ícone com o seu jeito. .tocou = clique. Hover = versão menor. */
@@ -101,8 +103,8 @@
 
 /* Botão com mola, avisos, janelas, brilho da barra. */
 .btn { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
-.btn:active, .node:active, .option:active, .seg button:active { transition-duration: .05s; }
-.node, .option, .seg button { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
+.btn:active, .option:active, .seg button:active { transition-duration: .05s; }
+.option, .seg button { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
 .option:active:enabled, .seg button:active:enabled { transform: scale(.97); }
 .toast { transition: opacity .25s, transform .28s ease-in; } .toast.out { transform: translateY(14px) scale(.94); }
 .dialog.out { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 60; display: grid; gap: 16px; pointer-events: none; box-shadow: 0 0 0 200vmax rgb(8 20 17 / .55); animation: sai .16s ease-in both; }
@@ -110,7 +112,7 @@
 @keyframes sai { to { transform: scale(.94); opacity: 0; } }
 @keyframes clareia { from { opacity: 0; } }
 .bar { position: relative; } .bar i { transition: none; }
-.bar .shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%; opacity: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .85), transparent); }
+.bar .shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%; opacity: 0; background: rgb(255 255 255 / .5); }
 
 /* Menos movimento: nada anima. */
 html.calmo, html.calmo *, html.calmo *::before, html.calmo *::after, html.calmo *::backdrop { animation: none !important; transition: none !important; }

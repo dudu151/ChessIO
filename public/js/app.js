@@ -118,7 +118,7 @@ function drawRail() {
     h('section.card', {},
       h('h3', {}, 'Sua escada'),
       h('div.ladder', {}, RANKS.map((r, i) => h('div.step', {
-        class: r === rank ? 'now' : s.elo.play >= r.min ? 'done' : 'far', style: { '--i': String(i % 2) }, title: `${r.name}: Elo ${r.min}+`,
+        class: `k-${r.id} ${r === rank ? 'now' : s.elo.play >= r.min ? 'done' : 'far'}`, style: { '--i': String(i % 2) }, title: `${r.name}: Elo ${r.min}+`,
       }, h('span.tile', {}, glyph(r.piece)), h('span.sr', {}, `${r.name}, Elo ${r.min}`)))),
       h('p.muted', {}, next ? `${rank.name}. Faltam ${next.min - s.elo.play} de Elo para ${next.name}.` : 'Rei. Topo da escada.')));
   countTo(rail.querySelector('.c-brand b'), seenElo ?? s.elo.play, s.elo.play);
@@ -128,6 +128,7 @@ new ResizeObserver(() => { if (!railKey) drawRail(); }).observe(rail);
 
 let cleanup = null;
 let turn = 0;
+let here = ''; // aba atual, já antes de a página carregar
 const opened = new Set(); // cascata só na primeira vez
 const order = Object.keys(ROUTES);
 
@@ -138,6 +139,7 @@ async function go() {
   const name = ROUTES[id] ? id : HOME;
   const route = ROUTES[name];
   const mine = (turn += 1);
+  here = name;
   cleanup?.();
   cleanup = null;
   app.className = route.focus ? 'focus' : route.wide ? 'wide' : '';
@@ -165,11 +167,11 @@ applyTheme();
 app.append(side, main, rail);
 store.on(() => {
   applyTheme();
-  drawSide(main.dataset.page);
+  drawSide(here);
   drawRail();
 });
 reduced?.addEventListener('change', applyTheme);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawSide(main.dataset.page));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawSide(here));
 addEventListener('hashchange', go);
 addEventListener('chessio:xp', ({ detail }) => {
   toast(`+${detail.amount} XP`, { kind: 'xp' });

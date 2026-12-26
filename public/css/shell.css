@@ -4,41 +4,48 @@
 #app.focus { grid-template-columns: minmax(0, 1060px); } #app.focus .side, #app.focus .rail { display: none; }
 .main { padding: 28px 0 64px; outline: none; }
 
-.side { position: sticky; top: 0; height: 100vh; padding: 24px 16px 20px 0; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
-.logo { display: flex; align-items: center; gap: 10px; padding: 0 12px 18px; text-decoration: none; color: var(--ink); font-size: 27px; font-weight: 900; letter-spacing: -.02em; }
-.logo b { color: var(--brand); font-weight: 900; }
-.logo-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 30px; box-shadow: 0 4px 0 var(--brand-deep); }
-.side-links { display: grid; gap: 4px; }
-.side-link { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 14px; border: 2px solid transparent; border-radius: 14px; background: none; color: var(--muted); font-weight: 800; font-size: 16px; text-decoration: none; text-align: left; }
-.side-link .ico { width: 30px; height: 30px; }
-.side-link:hover { background: var(--sunk); }
-.side-link[aria-current] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
-.theme-btn { margin-top: auto; }
+/* Menu: madeira escura do tabuleiro. A cor vai até a borda da janela, o texto não. */
+.side { position: sticky; top: 0; z-index: 6; height: 100vh; padding: 26px 16px 20px 0; background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; gap: 4px; }
+.side::before { content: ""; position: absolute; inset: 0 100% 0 -100vw; background: var(--side); }
+.logo { display: flex; align-items: center; gap: 8px; padding: 0 0 22px 4px; text-decoration: none; color: #fff; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.logo b { color: var(--brand); font-weight: 700; }
+.logo-mark { width: 52px; height: 44px; flex: none; position: relative; display: grid; place-items: center; padding-bottom: 5px; color: var(--on-brand); font-size: 25px; isolation: isolate; }
+.side-links { display: grid; gap: 2px; overflow-y: auto; }
+.side-link { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 6px 14px; border: 0; border-radius: var(--rs); background: none; color: inherit; font-weight: 500; font-size: 16px; text-decoration: none; text-align: left; }
+.side-link .ico { width: 27px; height: 27px; }
+.side-link:hover { color: #fff; }
+.side-link[aria-current] { color: #fff; }
+.theme-btn { margin-top: auto; } .theme-btn .ico { width: 24px; height: 24px; margin-inline: 1.5px; }
 
-.rail { position: sticky; top: 0; align-self: start; padding: 28px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.stats { display: flex; justify-content: space-between; }
-.stat { display: flex; align-items: center; gap: 6px; font-size: 18px; }
-.stat b { font-weight: 900; }
-.c-orange { color: var(--orange-ink); } .c-gold { color: var(--gold-ink); } .c-brand { color: var(--brand-ink); }
-.goal { display: flex; align-items: center; gap: 10px; }
+/* Trilho: um painel só, com divisões. */
+.rail { position: sticky; top: 28px; align-self: start; margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: var(--r); overflow: hidden; }
+.rail .card { border-radius: 0; background: none; padding: 18px 20px 20px; gap: 10px; border-top: 1px solid var(--line); }
+.rail h3 { font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 8px; }
+.stat { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; color: var(--ink); } .stat + .stat { border-left: 1px solid var(--line); }
+.stat b { font-weight: 600; font-variant-numeric: tabular-nums; } .stat .ico { width: 22px; height: 22px; }
+.c-orange { color: var(--orange-ink); } .c-gold { color: var(--gold-ink); } .c-brand .ico { color: var(--brand); }
+.goal { display: flex; align-items: center; gap: 10px; } .goal b { font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.tile { width: 70px; height: 70px; display: grid; place-items: center; position: relative; color: #fff; font-size: 32px; isolation: isolate; }
-.tile::before, .tile::after { content: ""; position: absolute; inset: 12px; border-radius: 10px; transform: scaleY(.84) rotate(45deg); z-index: -1; background: var(--tile, var(--brand)); }
-.tile::before { translate: 0 6px; background: var(--tile-deep, var(--brand-deep)); }
-.tile.small { width: 48px; height: 48px; font-size: 21px; } .tile.small::before, .tile.small::after { inset: 8px; border-radius: 7px; } .tile.small::before { translate: 0 4px; }
-.ladder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: 118px; align-items: start; justify-items: center; margin-inline: -6px; }
-.ladder .tile { width: 62px; height: 62px; font-size: 27px; } .ladder .tile::before, .ladder .tile::after { inset: 10px; }
-.step { margin-top: calc(var(--i) * 44px); }
-.step.now .tile { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--brand) 75%, transparent)); --tile: #3FE9BE; color: #04523E; }
-.step.far .tile { --tile: var(--off); --tile-deep: var(--off-deep); color: var(--off-ink); }
+/* Losango de casa. Mesmo ângulo das placas da trilha. */
+.tile { width: 76px; height: 54px; padding-bottom: 7px; display: grid; place-items: center; position: relative; color: #fff; font-size: 29px; isolation: isolate; }
+.tile::before, .tile::after, .logo-mark::before, .logo-mark::after { content: ""; position: absolute; left: 50%; top: 0; width: 45px; height: 45px; margin-left: -22.5px; border-radius: 8px; transform: scaleY(.64) rotate(45deg); z-index: -1; background: var(--tile, var(--c, var(--brand))); }
+.tile::before, .logo-mark::before { translate: 0 7px; background: var(--tile-deep, var(--d, var(--brand-deep))); }
+.logo-mark::before, .logo-mark::after { width: 37px; height: 37px; margin-left: -18.5px; border-radius: 7px; transform: scaleY(.76) rotate(45deg); } .logo-mark::before { translate: 0 5px; }
+.tile.small { width: 56px; height: 42px; padding-bottom: 5px; font-size: 21px; } .tile.small::before, .tile.small::after { width: 34px; height: 34px; margin-left: -17px; border-radius: 6px; } .tile.small::before { translate: 0 5px; }
+.ladder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: 88px; align-items: start; justify-items: center; margin-inline: 2px; }
+.ladder .tile { width: 62px; height: 46px; padding-bottom: 5px; font-size: 24px; } .ladder .tile::before, .ladder .tile::after { width: 39px; height: 39px; margin-left: -19.5px; } .ladder .tile::before { translate: 0 6px; }
+.step { margin-top: calc(var(--i) * 34px); }
+.step.now .tile, .ranks .now .tile { --tile: var(--lit); --tile-deep: var(--lit-d); color: var(--lit-ink); }
+.step.far .tile, .ranks .far .tile { --tile: var(--off); --tile-deep: var(--off-deep); color: var(--off-ink); }
 
 @media (max-width: 1240px) { #app { grid-template-columns: 230px minmax(0, 640px); } #app.wide { grid-template-columns: 230px minmax(0, 1fr); } .rail { display: none; } }
 @media (max-width: 760px) {
   .toasts { bottom: 84px; }
   #app, #app.wide, #app.focus { --edge: 14px; grid-template-columns: minmax(0, 1fr); }
   .main { padding: 18px 0 110px; }
-  .side { position: fixed; inset: auto 0 0; z-index: 20; height: auto; flex-direction: row; padding: 6px 8px; background: var(--surface); border: 0; border-top: 2px solid var(--line); overflow-x: auto; }
+  .side { position: fixed; inset: auto 0 0; z-index: 20; height: auto; flex-direction: row; padding: 5px 8px; overflow-x: auto; } .side::before { display: none; }
   .logo, .theme-btn { display: none; }
-  .side-links { display: flex; gap: 2px; margin-inline: auto; }
+  .side-links { display: flex; gap: 2px; margin-inline: auto; overflow: visible; }
   .side-link { padding: 6px 9px; } .side-link span { display: none; }
 }

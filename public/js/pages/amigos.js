@@ -56,7 +56,7 @@ const loadSvg = (markup) => new Promise((ok, bad) => {
 
 function fit(ctx, text, max, size, weight) {
   let px = size;
-  do { ctx.font = `${weight} ${px}px Nunito, sans-serif`; px -= 2; } while (ctx.measureText(text).width > max && px > 18);
+  do { ctx.font = `${weight} ${px}px Rubik, sans-serif`; px -= 2; } while (ctx.measureText(text).width > max && px > 18);
 }
 
 async function paintCard(canvas, s) {
@@ -66,7 +66,7 @@ async function paintCard(canvas, s) {
   const got = BADGES.filter((b) => s.badges?.[b.id]).length;
   const rank = rankFor(s.elo.play).name;
   const days = liveStreak(s.streak);
-  const [ava] = await Promise.all([loadSvg(avatarMarkup(s.profile.avatar)), document.fonts.load('900 60px Nunito')]);
+  const [ava] = await Promise.all([loadSvg(avatarMarkup(s.profile.avatar)), document.fonts.load('900 60px Rubik')]);
   // Pinta fora da tela e troca de uma vez.
   const off = h('canvas', { width: W, height: H });
   const c = off.getContext('2d');
@@ -84,7 +84,7 @@ async function paintCard(canvas, s) {
   fit(c, s.profile.name, 700, 72, 900);
   c.fillText(s.profile.name, 390, 180);
   c.fillStyle = '#007A5B';
-  c.font = '800 36px Nunito, sans-serif';
+  c.font = '800 36px Rubik, sans-serif';
   c.fillText(`Faixa ${rank}, nível ${levelInfo(s.xp).level}`, 390, 240);
   if (s.profile.bio) {
     c.fillStyle = '#6B7A77';
@@ -98,14 +98,14 @@ async function paintCard(canvas, s) {
     c.roundRect(x, 382, 240, 130, 24);
     c.fill();
     c.fillStyle = '#33413E';
-    c.font = '900 54px Nunito, sans-serif';
+    c.font = '900 54px Rubik, sans-serif';
     c.fillText(String(v), x + 24, 446);
     c.fillStyle = '#6B7A77';
-    c.font = '700 26px Nunito, sans-serif';
+    c.font = '700 26px Rubik, sans-serif';
     c.fillText(t, x + 24, 486);
   });
   c.fillStyle = '#33413E';
-  c.font = '900 30px Nunito, sans-serif';
+  c.font = '900 30px Rubik, sans-serif';
   c.textAlign = 'right';
   const io = c.measureText('IO').width;
   c.fillStyle = '#007A5B';
