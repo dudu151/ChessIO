@@ -3,7 +3,7 @@ import { Chess } from '../../vendor/chess.js';
 import { store } from '../core/store.js';
 import { addXp, completeLesson } from '../core/progress.js';
 import { h, svg, fill, bar, dialog } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
 import { getEngine, passTurnFen, scoreValue } from '../core/engine.js';
 import { pieceName } from '../core/pieces.js';
@@ -43,9 +43,9 @@ export default function mount(el, { params, nav }) {
   const unit = UNITS.find((u) => u.id === (jump || node?.unit));
 
   const notice = (body, label = 'Voltar para a trilha') => fill(el, h('div.lesson-note', {}, body, h('button.btn.primary', { onclick: leave }, label)));
-  if (!unit) notice(h('div.empty', {}, galope('triste'), h('h1', {}, 'Lição não existe'), h('p.muted', {}, 'O endereço está errado.')));
+  if (!unit) notice(h('div.empty', {}, sagaz('triste'), h('h1', {}, 'Lição não existe'), h('p.muted', {}, 'O endereço está errado.')));
   else if (!READY.includes(unit.id)) notice(obra(node?.title || unit.title, 'Esta lição ainda não foi escrita. Enquanto isso, refaça uma lição ou jogue uma partida.'));
-  else if (node && !isOpen(id, s)) notice(h('div.empty', {}, galope('pensa'), h('h1', {}, 'Lição fechada'), h('p.muted', {}, 'Faça as lições de antes, ou passe no teste para pular.')));
+  else if (node && !isOpen(id, s.lessons, s)) notice(h('div.empty', {}, sagaz('pensa'), h('h1', {}, 'Lição fechada'), h('p.muted', {}, 'Faça as lições de antes, ou passe no teste para pular.')));
   else {
     (async () => {
       try {
@@ -53,7 +53,7 @@ export default function mount(el, { params, nav }) {
         if (!dead) stop = run(el, { id, node, unit, jump, data, nav, leave });
       } catch (err) {
         console.error(err);
-        if (!dead) notice(h('div.empty', {}, galope('triste'), h('h1', {}, 'A lição não abriu'), h('p.muted', {}, 'Veja a internet e tente de novo.')));
+        if (!dead) notice(h('div.empty', {}, sagaz('triste'), h('h1', {}, 'A lição não abriu'), h('p.muted', {}, 'Veja a internet e tente de novo.')));
       }
     })();
   }
@@ -123,7 +123,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     return board;
   }
 
-  const bubble = (mood, ...kids) => h('div.coach-row', {}, galope(mood), h('div.bubble', {}, kids));
+  const bubble = (mood, ...kids) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', {}, kids));
   // Só quando a pergunta não diz a cor.
   const turnTag = (c, prompt = '') => !/\bde (brancas|pretas)\b/.test(prompt) && h('span.turn-tag', {}, h('i', { class: c === 'w' ? 'w' : 'b' }), `Você joga de ${side(c)}`);
   const againTag = (item) => item.again && h('span.tag', {}, 'De novo');
@@ -538,9 +538,9 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     const xp = redo ? Math.round(data.xp / 2) : data.xp;
     const right = asked ? Math.round(((asked - Math.min(asked, missed)) / asked) * 100) : null;
     completeLesson(id, stars, xp);
-    play('win');
-    const after = currentNode(store.get());
-    fill(panel, party(), h('div.end', {}, galope('feliz'),
+    play('lesson');
+    const after = currentNode(store.get().lessons, store.get());
+    fill(panel, party(), h('div.end', {}, sagaz('feliz'),
       h('h1', {}, stars === 3 ? 'Perfeito' : 'Lição completa'),
       h('div.end-stars', { role: 'img', 'aria-label': `${stars} de 3 estrelas` }, [1, 2, 3].map((n) => star(n <= stars, n))),
       h('p.muted', {}, stars === 3 ? 'Nenhum erro.' : stars === 2 ? 'Quase tudo certo. Refaça sem erro para ganhar 3 estrelas.' : 'Você chegou ao fim. Refaça para ganhar mais estrelas.'),
@@ -557,7 +557,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       addXp(data.xp, 'Teste');
     }
     play(ok ? 'win' : 'wrong');
-    fill(panel, ok && party(), h('div.end', {}, galope(ok ? 'feliz' : 'triste'),
+    fill(panel, ok && party(), h('div.end', {}, sagaz(ok ? 'feliz' : 'triste'),
       h('h1', {}, ok ? 'Você pulou para cá' : 'Ainda não'),
       h('p.big', {}, `${total - errors} de ${total}`),
       h('p.muted', {}, ok ? `A unidade "${unit.title}" está aberta. As de antes também.` : `Precisa de ${total - SKIP_ERRORS} certas. As lições de antes ensinam o que faltou.`)));

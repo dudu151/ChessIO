@@ -44,7 +44,7 @@ export const NODES = UNITS.flatMap((u) => u.nodes.map((n) => ({ ...n, unit: u.id
 // Unidades com conteúdo em data/licoes/. O resto mostra "Em obra".
 export const READY = ['pense', 'graca', 'mates1', 'abrir', 'tatica1', 'gambito1', 'plano', 'tatica2'];
 
-// O que está aberto. s = store.get().
+// O que está aberto. s = store.get(): sem ele, vale só a ordem das lições.
 // Teste de pular guarda em s.unlocked[unidade]. Nivelamento guarda em s.placement.elo.
 function jumpUnit(s) {
   const elo = s.placement?.elo ?? -1;
@@ -55,26 +55,26 @@ const firstUnit = (rank) => SECTIONS.find((x) => x.rank === rank).units[0].id;
 const RANK_MIN = [0, 600, 1000, 1400, 1800, 2200]; // igual a RANKS em progress.js
 
 // Onde o aluno está: primeiro nó não feito a partir da unidade mais alta que ele abriu.
-export function currentNode(s) {
+export function currentNode(lessons, s = {}) {
   const from = Math.max(0, jumpUnit(s));
-  const todo = (n) => !s.lessons[n.id];
+  const todo = (n) => !lessons[n.id];
   return NODES.find((n) => todo(n) && UNITS.findIndex((u) => u.id === n.unit) >= from) || NODES.find(todo) || null;
 }
-export function isOpen(id, s) {
-  if (s.lessons[id]) return true;
+export function isOpen(id, lessons, s = {}) {
+  if (lessons[id]) return true;
   const i = NODES.findIndex((n) => n.id === id);
   if (i < 0) return false;
   const u = UNITS.findIndex((x) => x.id === NODES[i].unit);
   const min = RANK_MIN[SECTIONS.findIndex((x) => x.rank === UNITS[u].rank)];
   if (min <= (s.placement?.elo ?? -1) || u < jumpUnit(s) || i === 0) return true;
   if (s.unlocked?.[UNITS[u].id] && NODES[i].id === UNITS[u].nodes[0].id) return true;
-  return !!s.lessons[NODES[i - 1].id];
+  return !!lessons[NODES[i - 1].id];
 }
 
 // Teste de pular. Só para unidade fechada e pronta, que não é a primeira.
 export function canSkip(unitId, s) {
   const i = UNITS.findIndex((u) => u.id === unitId);
-  return i > 0 && READY.includes(unitId) && !isOpen(UNITS[i].nodes[0].id, s);
+  return i > 0 && READY.includes(unitId) && !isOpen(UNITS[i].nodes[0].id, s.lessons, s);
 }
 // De onde saem as perguntas: o que fica para trás e a seção de chegada.
 export function skipPool(unitId) {

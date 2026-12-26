@@ -13,7 +13,7 @@ const face = { licao: () => icon('estrela'), treino: () => icon('halter'), puzzl
 export default function mount(el, { nav }) {
   const s = store.get();
   const { lessons } = s;
-  const cur = currentNode(s);
+  const cur = currentNode(lessons, s);
   let n = 0;
   for (const [i, sec] of SECTIONS.entries()) {
     const rank = RANKS.find((r) => r.id === sec.rank);
@@ -26,7 +26,7 @@ export default function mount(el, { nav }) {
           !READY.includes(u.id) && h('span.tag', {}, 'Em obra')),
         h('div.path', {},
           u.nodes.map((node, k) => {
-            const open = isOpen(node.id, s);
+            const open = isOpen(node.id, lessons, s);
             const stars = lessons[node.id]?.stars || 0;
             const now = cur?.id === node.id;
             return h('div.node-wrap', { class: now ? 'now' : '', style: { '--x': `${SWING[k % SWING.length] * flip}px` } },

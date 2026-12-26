@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine, passTurnFen, scoreValue } from '../public/js/core/engine.js';
-import { NODES, READY, UNITS } from '../public/js/data/trilha.js';
+import { NODES, READY, UNITS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
 import { nodePort } from './node-port.mjs';
 
 const TYPES = ['texto', 'lance', 'escolha', 'ameaca', 'video', 'partida'];
@@ -43,6 +43,19 @@ test('toda lição da trilha existe e tem tamanho certo', () => {
     }
   }
   assert.equal(NODES.length, new Set(NODES.map((n) => n.id)).size);
+});
+
+test('o que está aberto: ordem, pulo e nivelamento', () => {
+  assert.equal(currentNode({}).id, 'pense-1');
+  assert.equal(currentNode({ 'pense-1': {} }).id, 'pense-2');
+  assert.ok(isOpen('pense-1', {}) && !isOpen('pense-2', {}) && isOpen('pense-2', { 'pense-1': {} }));
+  const jump = { lessons: {}, unlocked: { abrir: 'x' } };
+  assert.equal(currentNode({}, jump).id, 'abrir-1');
+  assert.ok(isOpen('mates1-5', {}, jump) && isOpen('abrir-1', {}, jump) && !isOpen('abrir-2', {}, jump));
+  assert.ok(canSkip('tatica1', jump) && !canSkip('abrir', jump) && !canSkip('pense', { lessons: {} }) && !canSkip('ataque', jump));
+  const placed = { lessons: {}, placement: { elo: 700 } };
+  assert.equal(currentNode({}, placed).id, 'gambito1-1');
+  assert.ok(isOpen('tatica2-5', {}, placed) && !isOpen('ataque-1', {}, placed));
 });
 
 test('posição legal, linha jogável, alvo real, texto completo', () => {
