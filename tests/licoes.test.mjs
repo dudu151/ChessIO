@@ -1,0 +1,176 @@
+// Confere toda lição: posição, linha, casa-alvo e lance certo (Stockfish).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
+import { Chess } from '../public/vendor/chess.js';
+import { Engine, passTurnFen, scoreValue } from '../public/js/core/engine.js';
+import { NODES, READY, UNITS } from '../public/js/data/trilha.js';
+import { nodePort } from './node-port.mjs';
+
+const TYPES = ['texto', 'lance', 'escolha', 'ameaca', 'video', 'partida'];
+const GOALS = ['mate', 'vencer', 'limpa'];
+const KINDS = ['ok', 'bad', 'hint', 'threat'];
+const SQ = /^[a-h][1-8]$/;
+const cap = (l) => Math.max(-1500, Math.min(1500, scoreValue(l)));
+const go = (c, uci) => c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+
+const steps = [];
+const units = {};
+for (const id of READY) {
+  units[id] = (await import(`../public/js/data/licoes/${id}.js`)).default;
+  for (const [lesson, { steps: list }] of Object.entries(units[id])) list.forEach((s, i) => steps.push({ s, at: `${lesson} passo ${i + 1}` }));
+}
+
+// Vez do rival na mesma posição.
+function rival(fen) {
+  const pass = passTurnFen(new Chess(fen));
+  assert.ok(pass, 'quem joga está em xeque: não serve para ameaça');
+  return pass;
+}
+
+test('toda lição da trilha existe e tem tamanho certo', () => {
+  for (const u of UNITS.filter((x) => READY.includes(x.id))) {
+    assert.deepEqual(Object.keys(units[u.id]).sort(), u.nodes.map((n) => n.id).sort());
+    for (const n of u.nodes) {
+      const { xp, steps: list } = units[u.id][n.id];
+      assert.ok(xp >= 10 && xp <= 40, `${n.id} xp`);
+      if (n.type === 'partida') assert.equal(list.at(-1).type, 'partida', n.id);
+      else assert.ok(list.length >= 6 && list.length <= 10, `${n.id} tem ${list.length} passos`);
+    }
+  }
+  assert.equal(NODES.length, new Set(NODES.map((n) => n.id)).size);
+});
+
+test('posição legal, linha jogável, alvo real, texto completo', () => {
+  for (const { s, at } of steps) {
+    try {
+      assert.ok(TYPES.includes(s.type), 'tipo');
+      assert.doesNotMatch(JSON.stringify(s), /\p{Extended_Pictographic}/u, 'sem emoji');
+      if (s.fen) {
+        const c = new Chess(s.fen);
+        const [king] = c.findPiece({ type: 'k', color: c.turn() === 'w' ? 'b' : 'w' });
+        assert.ok(!c.isAttacked(king, c.turn()), 'rei de quem não joga está em xeque');
+        if (s.last) assert.equal(c.get(s.last.slice(2, 4))?.color, c.turn() === 'w' ? 'b' : 'w', 'último lance é do rival');
+      }
+      for (const m of s.marks || []) assert.ok(SQ.test(m.sq) && KINDS.includes(m.kind));
+      for (const a of s.arrows || []) assert.ok(SQ.test(a.from) && SQ.test(a.to) && KINDS.includes(a.kind));
+      if (s.type === 'texto') assert.ok(s.title && s.text);
+      else if (!['video', 'partida'].includes(s.type)) assert.ok(s.prompt?.length > 9, 'pergunta');
+      if (s.type === 'lance') {
+        assert.ok(s.hint && s.why?.length > 15 && s.line.length % 2 === 1, 'dica, porquê, linha ímpar');
+        const c = new Chess(s.fen);
+        s.line.forEach((m, i) => {
+          if (i % 2 === 0) for (const a of s.alt?.[i / 2] || []) go(new Chess(c.fen()), a);
+          assert.equal(go(c, m).lan, m);
+        });
+      }
+      if (s.type === 'escolha') {
+        assert.ok(s.options.length >= 2 && s.options.length <= 4);
+        assert.equal(s.options.filter((o) => o.ok).length, 1, 'uma certa');
+        for (const o of s.options) {
+          assert.ok(o.text && o.why?.length > 10, 'opção com porquê');
+          if (o.move) go(new Chess(s.fen), o.move);
+          if (o.illegal) assert.throws(() => go(new Chess(s.fen), o.illegal), `${o.illegal} devia ser proibido`);
+          if (o.stalemate) { const c = new Chess(s.fen); go(c, o.stalemate); assert.ok(c.isStalemate()); }
+          if (o.loses) { const c = new Chess(s.fen); go(c, o.loses); assert.ok(c.moves().some((m) => m.endsWith('#')), 'devia levar mate em 1'); }
+        }
+        if (s.count) assert.equal(new Chess(s.fen).attackers(s.count.sq, s.count.by).length, s.count.n, 'conta de atacantes');
+      }
+      if (s.type === 'ameaca') {
+        assert.ok(s.why?.length > 15 && s.targets.length);
+        assert.deepEqual([...new Set(s.threat.map((m) => m.slice(2, 4)))].sort(), [...s.targets].sort());
+        for (const m of s.threat) go(new Chess(rival(s.fen)), m);
+      }
+      if (s.type === 'video') assert.match(s.id, /^[\w-]{11}$/);
+      if (s.type === 'partida') {
+        assert.ok(GOALS.includes(s.goal) && 'wb'.includes(s.me) && s.botElo >= 200);
+        if (s.goal === 'limpa') assert.ok(s.moves > 0 && s.erros >= 0);
+      }
+    } catch (err) {
+      err.message = `${at}: ${err.message}`;
+      throw err;
+    }
+  }
+});
+
+async function lance(e, s) {
+  const c = new Chess(s.fen);
+  const end = new Chess(s.fen);
+  s.line.forEach((m) => go(end, m));
+  const mate = end.isCheckmate();
+  for (const [i, m] of s.line.entries()) {
+    if (i % 2 === 0) {
+      const good = [m, ...(s.alt?.[i / 2] || [])];
+      const { lines } = await e.analyse(c.fen(), { depth: 13, multipv: good.length + 1 });
+      const n = (s.line.length - i + 1) / 2;
+      if (mate) {
+        assert.equal(lines.find((l) => l.move === m)?.mate, n, `${m} devia dar mate em ${n}`);
+        for (const l of lines) if (!good.includes(l.move)) assert.ok(l.mate == null || l.mate < 0 || l.mate > n, `${l.move} também dá mate em ${l.mate}`);
+      } else {
+        const best = cap(lines[0]);
+        assert.ok(good.includes(lines[0].move), `${m}: motor prefere ${lines[0].move}`);
+        for (const g of good) {
+          const l = lines.find((x) => x.move === g);
+          assert.ok(l && best - cap(l) <= 120, `${g} é pior: ${l && cap(l)} contra ${best}`);
+        }
+        const other = lines.find((l) => !good.includes(l.move));
+        if (other) assert.ok(best - cap(other) >= 100, `${other.move} também serve: ${cap(other)} contra ${best}`);
+      }
+    }
+    go(c, m);
+  }
+}
+
+async function escolha(e, s) {
+  const moves = s.options.filter((o) => o.move);
+  if (!moves.length) return;
+  const gap = s.soft ? 25 : 100;
+  const val = async (o) => {
+    const c = new Chess(s.fen);
+    go(c, o.move);
+    if (c.isCheckmate()) return 1500;
+    if (c.isDraw()) return 0;
+    return -cap((await e.analyse(c.fen(), { depth: 13 })).lines[0]);
+  };
+  const ok = moves.find((o) => o.ok);
+  const top = ok ? await val(ok) : cap((await e.analyse(s.fen, { depth: 13 })).lines[0]);
+  if (ok) {
+    const best = cap((await e.analyse(s.fen, { depth: 13 })).lines[0]);
+    assert.ok(best - top <= 120, `certa ${ok.move} vale ${top}, melhor vale ${best}`);
+  }
+  for (const o of moves.filter((x) => !x.ok)) {
+    const v = await val(o);
+    assert.ok(top - v >= gap, `errada ${o.move} vale ${v}, certa vale ${top}`);
+  }
+}
+
+async function ameaca(e, s) {
+  const pass = rival(s.fen);
+  const { lines } = await e.analyse(pass, { depth: 12, multipv: s.threat.length + 1 });
+  assert.ok(s.threat.includes(lines[0].move), `rival prefere ${lines[0].move}`);
+  const now = cap((await e.analyse(s.fen, { depth: 12 })).lines[0]);
+  assert.ok(cap(lines[0]) + now >= 120, `ameaça fraca: ${cap(lines[0])} e ${now}`);
+  const other = lines.find((l) => !s.targets.includes(l.move.slice(2, 4)));
+  if (other) assert.ok(cap(lines[0]) - cap(other) >= 80 || (lines[0].mate === 1 && other.mate !== 1), `outra ameaça: ${other.move}`);
+}
+
+async function partida(e, s) {
+  if (s.goal !== 'mate') return;
+  const l = (await e.analyse(s.fen, { depth: 14 })).lines[0];
+  const mine = s.fen.split(' ')[1] === s.me ? 1 : -1;
+  assert.ok(cap(l) * mine > 400, 'posição não está ganha');
+}
+
+test('lance certo confere com o Stockfish', { timeout: 300000 }, async () => {
+  const jobs = steps.filter(({ s }) => ({ lance, escolha, ameaca, partida })[s.type]);
+  const bad = [];
+  await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
+    const e = new Engine(nodePort);
+    while (jobs.length) {
+      const { s, at } = jobs.shift();
+      try { await ({ lance, escolha, ameaca, partida })[s.type](e, s); } catch (err) { bad.push(`${at}: ${err.message}`); }
+    }
+    e.destroy();
+  }));
+  assert.deepEqual(bad.sort(), []);
+});
