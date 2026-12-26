@@ -5,6 +5,7 @@ import { h, fill, bar, toast } from './core/ui.js';
 import { icon } from './core/icons.js';
 import { glyph, mountDefs } from './core/pieces.js';
 import { play } from './core/sound.js';
+import { updateIfOld } from './core/update.js';
 
 // focus: página cheia, sem menu e sem trilho.
 const ROUTES = {
@@ -118,5 +119,5 @@ addEventListener('chessio:xp', ({ detail }) => {
   toast(`+${detail.amount} XP`, { kind: 'xp' });
   if (detail.levelUp) { toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 }); play('win'); }
 });
-go();
+if (!(await updateIfOld())) go();
 import('./core/badges.js').then((m) => m.watchBadges());
