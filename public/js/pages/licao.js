@@ -572,7 +572,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       };
       // Só conta ao tocar em Continuar: quem recomeça joga por nota nova.
       const pass = (penalty, title, text) => {
-        play(lostGame ? 'move' : 'win');
+        play(lostGame ? 'move' : won ? 'win' : 'solved');
         coachSay(lostGame ? 'normal' : 'feliz', title);
         const btn = mainButton('Continuar', () => {
           solved += 1;

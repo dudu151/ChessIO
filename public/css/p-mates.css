@@ -16,7 +16,7 @@
 [data-page="mates"] .mt-ok .ico { width: 18px; height: 18px; }
 
 /* Mate aberto usa a tela larga, sem o trilho da direita. */
-#app:has(.mate-open) { grid-template-columns: 248px minmax(0, 1060px); }
+#app:has(.mate-open) { grid-template-columns: 236px minmax(0, 1000px); }
 #app:has(.mate-open) .rail { display: none; }
 [data-page="mates"] .mt-head { display: grid; gap: 4px; margin-bottom: 20px; }
 [data-page="mates"] .mt-head p { font-size: 18px; }
@@ -38,10 +38,10 @@
 [data-page="mates"] .mt-pick button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
 [data-page="mates"] .mt-pick .ico { width: 16px; height: 16px; color: var(--ok-ink); }
 
-@media (max-width: 1240px) { #app:has(.mate-open) { grid-template-columns: 230px minmax(0, 1fr); padding-right: 24px; } }
+@media (max-width: 1240px) { #app:has(.mate-open) { grid-template-columns: 230px minmax(0, 1fr); } }
 @media (max-width: 980px) { [data-page="mates"] .play { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  #app:has(.mate-open) { grid-template-columns: minmax(0, 1fr); padding: 0 14px; }
+  #app:has(.mate-open) { grid-template-columns: minmax(0, 1fr); }
   [data-page="mates"] .mt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   [data-page="mates"] .coach-row .galope { width: 64px; }
   [data-page="mates"] .play { gap: 18px; }

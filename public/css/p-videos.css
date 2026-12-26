@@ -1,7 +1,7 @@
 /* Só a página videos. Comece cada regra com [data-page="videos"]. */
 /* Tela larga: tabuleiro de cartões e perguntas ao lado do vídeo. */
-@media (min-width: 1241px) { #app:has(> [data-page="videos"]) { grid-template-columns: 248px minmax(0, 1060px); } #app:has(> [data-page="videos"]) .rail { display: none; } }
-@media (min-width: 761px) and (max-width: 1240px) { #app:has(> [data-page="videos"]) { grid-template-columns: 230px minmax(0, 1fr); padding-right: 24px; } }
+@media (min-width: 1241px) { #app:has(> [data-page="videos"]) { grid-template-columns: 236px minmax(0, 1000px); } #app:has(> [data-page="videos"]) .rail { display: none; } }
+@media (min-width: 761px) and (max-width: 1240px) { #app:has(> [data-page="videos"]) { grid-template-columns: 230px minmax(0, 1fr); } }
 
 [data-page="videos"] section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; }
 [data-page="videos"] .v-now { background: var(--brand-soft); border-radius: 22px; padding: 20px; }

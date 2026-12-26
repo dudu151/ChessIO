@@ -29,7 +29,7 @@
 [data-page="licao"] .option.good { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); } [data-page="licao"] .option.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
 
 [data-page="licao"] .lesson-foot { margin-inline: calc(50% - 50vw); border-top: 2px solid var(--line); background: var(--bg); }
-[data-page="licao"] .lesson-foot-in { width: min(1060px, 100vw - 28px); margin-inline: auto; min-height: 100px; padding: 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+[data-page="licao"] .lesson-foot-in { width: min(1060px, 100vw - 2 * var(--edge)); margin-inline: auto; min-height: 100px; padding: 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 [data-page="licao"] .lesson-go { min-width: 190px; margin-left: auto; flex: none; font-size: 17px; }
 [data-page="licao"] .say { display: grid; gap: 4px; min-width: 0; max-width: 760px; } [data-page="licao"] .say p { font-weight: 700; }
 [data-page="licao"] .say-title { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; } [data-page="licao"] .refute:empty { display: none; }
@@ -69,4 +69,8 @@
 [data-page="aprender"] .node-wrap.now::before, [data-page="aprender"] .start { pointer-events: none; }
 
 /* Aviso no topo: embaixo ele tapa a faixa de certo e errado. */
-body:has([data-page="licao"]) .toasts { bottom: auto; top: 68px; }
+body:has([data-page="licao"]) .toasts { bottom: auto; top: 68px; width: max-content; max-width: 94vw; }
+/* Fim da lição: avisos têm lugar só deles, sem tapar a Sagaz. */
+body:has([data-page="licao"] .end) .toasts { grid-auto-flow: column; }
+[data-page="licao"] .end { padding-top: 56px; }
+@media (max-width: 760px) { body:has([data-page="licao"] .end) .toasts { grid-auto-flow: row; gap: 6px; } [data-page="licao"] .end { padding-top: 150px; } }
