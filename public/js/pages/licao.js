@@ -421,7 +421,9 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
         const value = reply ? -cap(reply) : 0;
         now.busy = false;
         now.n += 1;
-        if (was - value >= 200 && value < 600) {
+        // Ganho por muito, a nota do motor balança. Só é erro se ele toma algo ou se a vantagem some.
+        const takes = !!reply && !!go(new Chess(now.chess.fen()), reply.move).captured;
+        if (was - value >= 200 && (value < 300 || (takes && value < 600))) {
           now.bad += 1;
           draw();
           if (coach) { warn(now, before, reply); return; }

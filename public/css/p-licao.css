@@ -62,3 +62,6 @@
   [data-page="licao"] .say { max-height: 34dvh; overflow-y: auto; }
 }
 [data-page="aprender"] .node-wrap.now::before, [data-page="aprender"] .start { pointer-events: none; }
+
+/* Aviso no topo: embaixo ele tapa a faixa de certo e errado. */
+body:has([data-page="licao"]) .toasts { bottom: auto; top: 68px; }
