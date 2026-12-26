@@ -47,6 +47,15 @@ async function open(id, step, { theme = 'light', width = 1440, height = 900 } = 
       await page.screenshot({ path: `${OUT}chefe-${n}.png` });
     },
   };
+  // Anota o nome de cada som pedido.
+  await page.route('**/core/sound.js', async (r) => {
+    const res = await r.fetch();
+    const from = 'if (!Object.hasOwn(SOUNDS, name)) return;';
+    const body = (await res.text()).replace(from, `${from} (window.sons ??= []).push(name);`);
+    assert.ok(body.includes('window.sons'), 'play() mudou: ajuste o teste');
+    await r.fulfill({ response: res, body });
+  });
+  t.heard = async (name) => assert.equal((await page.evaluate(() => window.sons || [])).filter((n) => ['win', 'solved', 'end', 'lesson'].includes(n)).at(-1), name, `${id}: som`);
   await t.go();
   return t;
 }
@@ -99,6 +108,15 @@ const list = (...moves) => (_, n) => moves[(n - 1) % moves.length];
 async function ended(t, { stars, xp, next = 'Próxima lição' }) {
   await t.main();
   await t.page.getByRole('img', { name: `${stars} de 3 estrelas` }).waitFor();
+  await t.heard('lesson');
+  // Aviso de XP e de conquista não tapa nada da tela de fim.
+  await t.page.locator('.toast.xp').waitFor();
+  await t.page.waitForTimeout(400);
+  const hit = await t.page.evaluate(() => {
+    const boxes = (q) => [...document.querySelectorAll(q)].map((e) => [e.className?.baseVal ?? e.className, e.getBoundingClientRect()]).filter(([, r]) => r.width);
+    return boxes('.toast').flatMap(([, a]) => boxes('.end > *, .lesson-foot, .lesson-x, .lesson-prog').filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([n]) => n));
+  });
+  assert.deepEqual(hit, [], `${t.id}: aviso tapa a tela de fim`);
   const s = await t.state();
   assert.equal(s.lessons[t.id].stars, stars, t.id);
   assert.equal(s.xp, xp, `${t.id}: XP`);
@@ -123,8 +141,11 @@ short.perdeEGanha = async () => {
   await play(t, DUEL, list('a1a8'));
   await t.has('Xeque-mate. Você ganhou');
   await t.has('Em 1 lance.');
+  assert.equal(await t.page.locator('.piece.fallen').count(), 1, 'rei caído');
+  await t.heard('win');
   await t.shot('vitoria-claro-1440');
   await ended(t, { stars: 3, xp: 20 });
+  await t.shot('fim-claro-1440');
   await t.main();
   await t.page.waitForFunction(() => location.hash === '#/licao/gambito1-1');
   await t.page.waitForSelector('.lesson .coach-row');
@@ -141,6 +162,7 @@ short.perdeEGanha = async () => {
 short.perdeChefe = async () => {
   const t = await open('tatica2-5', { fen: DUEL, goal: 'vencer', coach: false }, { theme: 'dark', width: 390, height: 844 });
   await play(t, DUEL, list('a1a3'));
+  await t.heard('end');
   await t.shot('derrota-escuro-390');
   // Unidade seguinte ainda em obra: volta para a trilha.
   await ended(t, { stars: 1, xp: 20, next: 'Voltar para a trilha' });
@@ -154,18 +176,20 @@ short.afogaChefe = async () => {
   const t = await open('tatica1-5', { fen: STALE, goal: 'vencer', coach: false }, { width: 390, height: 844 });
   await play(t, STALE, list('f1f7'));
   await t.has('Rei afogado: sem lance e sem xeque.');
+  await t.heard('end');
   await t.shot('empate-claro-390');
   await ended(t, { stars: 2, xp: 20 });
   await t.ctx.close();
 };
 
 short.repete = async () => {
-  const t = await open('tatica1-5', { fen: LOOP, goal: 'vencer', coach: false }, { theme: 'dark' });
+  const t = await open('tatica1-5', { fen: LOOP, goal: 'vencer', coach: false }, { theme: 'dark', width: 1024, height: 768 });
   const { chess } = await play(t, LOOP, list('b1b2', 'b2b1'));
   assert.equal(chess.history().length, 8);
   await t.has('A mesma posição apareceu três vezes.');
-  await t.shot('empate-escuro-1440');
+  await t.shot('empate-escuro-1024');
   await ended(t, { stars: 2, xp: 20 });
+  await t.shot('fim-escuro-1024');
   await t.ctx.close();
 };
 
@@ -243,6 +267,7 @@ short.limpaFalha = async () => {
   await t.main();
   await play(t, fen, async (c) => (await brain.analyse(c.fen(), { depth: 10 })).bestmove);
   await t.has('Nenhum erro feio');
+  await t.heard('solved');
   await t.shot('meta-escuro-390');
   await ended(t, { stars: 2, xp: 20 });
   await t.ctx.close();

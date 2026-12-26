@@ -68,5 +68,13 @@
 }
 [data-page="aprender"] .node-wrap.now::before, [data-page="aprender"] .start { pointer-events: none; }
 
-/* Aviso no topo: embaixo ele tapa a faixa de certo e errado. */
-body:has([data-page="licao"]) .toasts { bottom: auto; top: 68px; }
+/* Aviso no topo: embaixo ele tapa a faixa. No fim, fica ao lado, ou num vão só dele. */
+body:has([data-page="licao"]) .toasts { bottom: auto; top: 12px; width: max-content; max-width: calc(100vw - 120px); gap: 6px; }
+body:has([data-page="licao"]) .toast { padding: 7px 14px; font-size: 15px; line-height: 20px; }
+body:has([data-page="licao"] .ended) .toasts { top: 72px; }
+body:has([data-page="licao"] .ended) .toast:nth-last-child(n+4) { display: none; }
+[data-page="licao"] .ended .lesson-in { padding-top: 124px; align-content: start; }
+@media (min-width: 1200px) {
+  body:has([data-page="licao"] .ended) .toasts { left: auto; right: 24px; translate: none; justify-items: end; max-width: 260px; }
+  [data-page="licao"] .ended .lesson-in { padding-top: 6px; align-content: center; }
+}
