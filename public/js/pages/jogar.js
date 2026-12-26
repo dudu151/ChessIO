@@ -3,7 +3,7 @@ import { Chess } from '../../vendor/chess.js';
 import { store } from '../core/store.js';
 import { applyElo, addXp } from '../core/progress.js';
 import { h, fill, dialog } from '../core/ui.js';
-import { icon, galope } from '../core/icons.js';
+import { icon, sagaz } from '../core/icons.js';
 import { Board } from '../core/board.js';
 import { getEngine } from '../core/engine.js';
 import { pieceSvg } from '../core/pieces.js';
@@ -41,7 +41,7 @@ export default function mount(el) {
       h('button', { 'aria-pressed': String(color === c), onclick: () => { color = c; board.setOrientation(c === 'b' ? 'b' : 'w'); drawColors(); } }, c === 'r' ? icon('girar') : pieceSvg(`${c}k`, store.get().prefs.pieces), h('span', {}, t))));
     drawColors();
     fill(panel,
-      h('div.coach-row', {}, galope('normal'), h('div.bubble', {}, h('b', {}, 'Jogue contra o Galope'), h('p', {}, `Seu Elo é ${mine}. Ganhar de alguém mais forte dá mais Elo.`))),
+      h('div.coach-row', {}, sagaz('normal'), h('div.bubble', {}, h('b', {}, 'Jogue contra a Sagaz'), h('p', {}, `Seu Elo é ${mine}. Ganhar de alguém mais forte dá mais Elo.`))),
       h('div.field', {}, h('span', {}, 'Força da IA'), label, range,
         h('div.row', {}, quick.map(([t, d]) => h('button.btn.small', { onclick: () => { botElo = round50(mine + d); range.value = String(botElo); label.textContent = botElo; } }, t)))),
       h('div.field', {}, h('span', {}, 'Sua cor'), colors),
@@ -65,7 +65,7 @@ export default function mount(el) {
     const list = h('ol.moves', { 'aria-label': 'Lances' }, rows);
     const mine = game.chess.turn() === game.me;
     fill(panel,
-      h('div.coach-row', {}, galope(game.over ? 'feliz' : mine ? 'normal' : 'pensa'), h('div.bubble', {}, h('b', {}, `Galope, Elo ${game.elo}`), h('p', { class: 'turn' }, mine ? 'Sua vez. O que o rival quer?' : 'Pensando…'))),
+      h('div.coach-row', {}, sagaz(game.over ? 'feliz' : mine ? 'normal' : 'pensa'), h('div.bubble', {}, h('b', {}, `Sagaz, Elo ${game.elo}`), h('p', { class: 'turn' }, mine ? 'Sua vez. O que o rival quer?' : 'Pensando…'))),
       list,
       h('button.btn', { onclick: resign }, icon('bandeira'), 'Desistir'));
     list.scrollTop = list.scrollHeight;
@@ -126,7 +126,7 @@ export default function mount(el) {
     const diff = elo.after - elo.before;
     const again = await dialog({
       title: score === 1 ? 'Você ganhou' : score ? 'Empate' : 'Você perdeu',
-      body: h('div.center', {}, galope(score === 1 ? 'feliz' : score ? 'normal' : 'triste'), h('p', {}, why), h('p.big', {}, `Elo ${elo.after} `, h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`))),
+      body: h('div.center', {}, sagaz(score === 1 ? 'feliz' : score ? 'normal' : 'triste'), h('p', {}, why), h('p.big', {}, `Elo ${elo.after} `, h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`))),
       actions: [{ label: 'Ver tabuleiro', value: false }, { label: 'Jogar de novo', value: true, primary: true }],
     });
     if (g !== game) return;
