@@ -72,6 +72,7 @@ export function mountPartida(el, nav) {
       id: crypto.randomUUID(), at: new Date().toISOString(), me, rival: pick.rival, elo: pick.elo, mode: store.get().prefs.coach, time: pick.time,
       helps: 0, habit: { asked: 0, right: 0 }, moves: [], clock: t.base ? { w: t.base, b: t.base } : null,
     });
+    play('start');
   }
 
   function resume() {
@@ -381,7 +382,7 @@ export function mountPartida(el, nav) {
     const rec = record(g, score, why);
     g.rec = rec;
     g.say = { mood: score === 1 ? 'feliz' : score ? 'normal' : 'triste', title: why, text: 'Agora veja a revisão da partida.' };
-    play(score === 1 ? 'win' : 'wrong');
+    play(score === 1 ? 'win' : 'end');
     draw();
     const diff = rec.eloAfter - rec.eloBefore;
     const v = await dialog({
@@ -416,6 +417,7 @@ export function mountPartida(el, nav) {
       t.textContent = mostra(ms);
       t.classList.toggle('on', game.clock.turn === c);
       t.classList.toggle('low', ms < 20000);
+      if (c === game.me && ms < 20000 && ms > 0 && !game.lowSaid) { game.lowSaid = true; play('lowtime'); }
     }
   }
 

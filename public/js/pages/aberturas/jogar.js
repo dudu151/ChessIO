@@ -124,7 +124,7 @@ export function jogar(el, a) {
     const longa = g.c.history().length >= 20 || (pontos === 1 && !g.livro);
     const xp = pontos === null || !longa ? 0 : pontos === 1 ? 20 : 10;
     if (xp) addXp(xp, 'Partida de abertura');
-    if (pontos !== null) play(pontos === 1 ? 'win' : 'wrong');
+    if (pontos !== null) play(pontos === 1 ? 'win' : 'end');
     fill(painel,
       fala(pontos === 1 ? 'feliz' : pontos ? 'normal' : 'triste', h('b', {}, pontos === 1 ? 'Você ganhou' : pontos === 0.5 ? 'Empate' : pontos === 0 ? 'Não foi desta vez' : 'Partida parada'), h('p', {}, `${frase}${xp ? ` +${xp} XP.` : ''}`)),
       lances(g.c.history()),

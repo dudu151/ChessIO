@@ -296,7 +296,7 @@ function mountDuel(el, params, nav) {
     board.setInteractive(null);
     const r = { id: crypto.randomUUID(), at: new Date().toISOString(), ...duel, score, moves: game.moves, pgn: game.chess.pgn() };
     store.update((s) => { s.duels = [r, ...(Array.isArray(s.duels) ? s.duels : [])].slice(0, 50); });
-    play(score === 1 ? 'win' : 'wrong');
+    play(score === 1 ? 'win' : 'end');
     say(score === 1 ? 'feliz' : score ? 'normal' : 'triste', `${score === 1 ? 'Você ganhou' : score ? 'Empate' : 'Você perdeu'}`, h('p', {}, `${resultText(r)}. Mande para seu amigo e comparem.`));
     panel.append(h('div.row', {},
       h('button.btn.primary', { onclick: () => copy(`${resultText(r)} de ${colorName(duel.color)} contra a IA de Elo ${duel.elo} no ChessIO. Agora você: ${linkOf(duel)}`) }, 'Copiar resultado'),

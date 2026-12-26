@@ -307,7 +307,8 @@ export class Board {
     d.el.classList.remove('drag');
     if (!d.on) { if (d.was) this.#select(null); return; }
     const to = this.#hit(e);
-    if (!to || to === d.sq || !(await this.#try(d.sq, to))) this.#put(d.el, d.sq);
+    if (!to || to === d.sq) this.#put(d.el, d.sq);
+    else if (!(await this.#try(d.sq, to))) { this.#put(d.el, d.sq); play('illegal'); }
   }
 
   #cancelDrag() {

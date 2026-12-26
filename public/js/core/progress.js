@@ -60,6 +60,7 @@ export const rankFor = (elo) => RANKS.findLast((r) => elo >= r.min) || RANKS[0];
 export function addXp(amount, reason = '') {
   const before = levelInfo(store.get().xp).level;
   const today = dayKey();
+  const newDay = store.get().streak.last !== today;
   store.update((s) => {
     s.xp += amount;
     s.goal.today = goalToday(s.goal, today) + amount;
@@ -67,7 +68,7 @@ export function addXp(amount, reason = '') {
     s.streak = nextStreak(s.streak, today);
   });
   const after = levelInfo(store.get().xp).level;
-  globalThis.dispatchEvent?.(new CustomEvent('chessio:xp', { detail: { amount, reason, levelUp: after > before ? after : null } }));
+  globalThis.dispatchEvent?.(new CustomEvent('chessio:xp', { detail: { amount, reason, levelUp: after > before ? after : null, streak: newDay ? store.get().streak.count : 0 } }));
 }
 
 // kind: 'play' | 'puzzle'. Volta { before, after }.

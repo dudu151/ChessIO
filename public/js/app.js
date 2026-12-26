@@ -117,8 +117,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw
 addEventListener('hashchange', go);
 addEventListener('chessio:xp', ({ detail }) => {
   toast(`+${detail.amount} XP`, { kind: 'xp' });
-  play(detail.levelUp ? 'level' : 'xp');
+  play(detail.levelUp ? 'level' : detail.streak > 1 ? 'streak' : 'xp');
+  if (detail.streak > 1) toast(`${detail.streak} dias seguidos!`, { kind: 'level' });
   if (detail.levelUp) toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 });
 });
+addEventListener('click', (e) => { if (e.target.closest?.('.btn, .node, .side-link') && !e.target.closest('.sound-card')) play('tap'); });
 if (!(await updateIfOld())) go();
 import('./core/badges.js').then((m) => m.watchBadges());
