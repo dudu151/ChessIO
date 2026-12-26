@@ -8,6 +8,7 @@ import { Board } from '../core/board.js';
 import { getEngine, passTurnFen, scoreValue, takeValue } from '../core/engine.js';
 import { pieceName } from '../core/pieces.js';
 import { play } from '../core/sound.js';
+import { calm } from '../core/anim.js';
 import { obra } from '../core/obra.js';
 import { cover, player, markSeen, ytLink } from './videos.js';
 import { VIDEOS } from '../data/videos.js';
@@ -554,11 +555,17 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       draw();
     }
 
-    function end(now) {
+    async function end(now) {
       now.over = true;
       b.setInteractive(null);
       draw();
       const c = now.chess;
+      // Mate: deixa ver o rei cair antes da faixa.
+      if (c.isCheckmate() && !calm()) {
+        coachSay('normal', 'Xeque-mate!');
+        await wait(1000);
+      }
+      if (now !== g || mine !== token) return;
       const won = c.isCheckmate() && c.turn() !== step.me;
       const lostGame = c.isCheckmate() && !won;
       const retry = (title, text) => {
@@ -572,7 +579,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       };
       // Só conta ao tocar em Continuar: quem recomeça joga por nota nova.
       const pass = (penalty, title, text) => {
-        play(lostGame ? 'move' : won ? 'win' : 'solved');
+        play(won && step.goal !== 'limpa' ? 'win' : step.goal === 'limpa' ? 'solved' : 'end'); // 'win' é só partida ganha
         coachSay(lostGame ? 'normal' : 'feliz', title);
         const btn = mainButton('Continuar', () => {
           solved += 1;
