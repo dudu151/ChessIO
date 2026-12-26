@@ -117,7 +117,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw
 addEventListener('hashchange', go);
 addEventListener('chessio:xp', ({ detail }) => {
   toast(`+${detail.amount} XP`, { kind: 'xp' });
-  if (detail.levelUp) { toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 }); play('win'); }
+  play(detail.levelUp ? 'level' : 'xp');
+  if (detail.levelUp) toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 });
 });
 if (!(await updateIfOld())) go();
 import('./core/badges.js').then((m) => m.watchBadges());

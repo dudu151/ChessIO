@@ -123,7 +123,7 @@ export function watchBadges() {
       // Cópia aberta ou primeiro uso pode dar muitas de uma vez.
       if (got.length > 3) toast(`${got.length} conquistas novas. Veja no perfil.`, { kind: 'level', ms: 4500 });
       else got.forEach((b) => toast(`Conquista: ${b.name}`, { kind: 'level', ms: 4500 }));
-      play('win');
+      play('badge');
     }
     const now = openItems(store.get());
     const fresh = now.filter((x) => !open.has(x));
