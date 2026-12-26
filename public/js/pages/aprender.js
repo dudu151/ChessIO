@@ -57,8 +57,11 @@ export default function mount(el, { nav }) {
     const rank = RANKS.find((r) => r.id === sec.rank);
     const box = h('section.sec', { class: `k-${sec.rank}`, style: { '--par': String(z % 2) }, 'aria-label': `Seção ${i + 1}, ${sec.title}` });
     if (i === 0) {
+      const conta = h('b.porta-conta');
+      // Módulo à parte: a trilha não espera por ele.
+      import('../data/basico.js').then(({ LICOES }) => { conta.textContent = `${LICOES.filter((l) => s.basico?.[l.id]?.doneAt).length} de ${LICOES.length}`; });
       box.append(h('a.basico-porta', { href: '#/basico' }, enfeite('p'),
-        h('span', {}, h('b', {}, 'Básico: como as peças andam'), h('small', {}, 'Nunca jogou, ou quer relembrar? Entre por aqui.')), h('i', { 'aria-hidden': 'true' })));
+        h('span', {}, h('b', {}, 'Básico: como as peças andam'), h('small', {}, 'Nunca jogou, ou quer relembrar? Entre por aqui.')), conta, h('i', { 'aria-hidden': 'true' })));
     }
     box.append(h('div.sec-head', {}, pedestal(rank.piece),
       h('div', {}, h('small', {}, i ? 'Próxima seção' : 'Primeira seção'), h('h2', {}, sec.title), h('p', {}, rank.min ? `Elo ${rank.min} em diante` : 'Do zero até 600 de Elo'))));

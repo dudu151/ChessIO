@@ -13,7 +13,7 @@ async function open(width) {
   const page = await browser.newPage({ viewport: { width, height: 860 } });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((ids) => {
-    if (!localStorage.getItem('chessio:v1')) localStorage.setItem('chessio:v1', JSON.stringify({ v: 1, xp: 60, lessons: Object.fromEntries(ids.map((x) => [x, { stars: 2 }])), prefs: { motion: 'off' } }));
+    if (!localStorage.getItem('chessio:v1')) localStorage.setItem('chessio:v1', JSON.stringify({ v: 1, xp: 60, lessons: Object.fromEntries(ids.map((x) => [x, { stars: 2 }])), basico: { torre: { niveis: [3], stars: 3, doneAt: 'x' }, bispo: { niveis: [3] } }, prefs: { motion: 'off' } }));
   }, DONE);
   await page.goto(`${url}#/aprender`);
   await page.waitForSelector('.barra');
@@ -71,6 +71,13 @@ try {
   await page.waitForSelector('main[data-page="licao"]');
   assert.match(page.url(), /licao\/pense-roque/);
   assert.equal(await page.locator('dialog').count(), 0);
+  // Entrada do básico: diz quanto falta e abre a página, com o menu em Aprender.
+  await page.goBack();
+  await page.waitForSelector('.barra');
+  await page.waitForFunction(() => document.querySelector('.porta-conta').textContent === '1 de 20');
+  await page.locator('.basico-porta').click();
+  await page.waitForSelector('main[data-page="basico"] .bs-card');
+  assert.equal(await page.locator('.side-link[aria-current]').innerText(), 'Aprender');
   // Teclado e barra.
   await page.goBack();
   await page.waitForSelector('.barra');

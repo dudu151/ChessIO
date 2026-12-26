@@ -9,6 +9,7 @@
 .basico-porta { position: relative; top: 20px; height: 78px; margin-bottom: calc(var(--b) * 2 - 78px); display: flex; align-items: center; gap: 14px; padding: 0 20px 0 14px; background: var(--surface); color: var(--ink); text-decoration: none; border-radius: var(--r); box-shadow: 0 4px 0 var(--line); }
 .basico-porta .enfeite { width: 44px; margin: -14px 0 4px; } .basico-porta .ef-chao { display: none; }
 .basico-porta span { flex: 1; min-width: 0; display: grid; line-height: 1.3; } .basico-porta b { font-weight: 600; font-size: 17px; } .basico-porta small { font-size: 14px; color: var(--muted); }
+.basico-porta .porta-conta { flex: none; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 .basico-porta i { width: 11px; height: 11px; border: solid var(--muted); border-width: 3px 3px 0 0; rotate: 45deg; }
 .basico-porta:hover { background: var(--sunk); } .basico-porta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 
@@ -52,6 +53,8 @@
 .now { z-index: 2; }
 
 .fala { height: calc(var(--b) * 4); display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding-bottom: calc(var(--b) * .62); }
+/* Primeira da unidade: sobe para o vão, e a placa aparece sem rolar. */
+@media (min-width: 941px) { .path > .fala:first-child { height: calc(var(--b) * 2); } }
 .fala .sagaz { width: 112px; flex: none; } .fala .bubble { flex: 0 1 340px; } .fala b { font-weight: 600; }
 .solta { position: absolute; left: calc(50% + var(--x) * var(--a)); bottom: calc(var(--b) * .3); width: 116px; min-height: 160px; margin-left: -58px; pointer-events: none; }
 .solta .enfeite { position: absolute; bottom: 0; }
@@ -82,6 +85,7 @@ body:has(> #app > [data-page="aprender"]) .toasts { bottom: 104px; }
   .solta { display: none; }
   .barra { min-height: 60px; gap: 8px; padding: 8px 8px 12px; } .barra-ir { min-width: 0; padding-inline: 16px; font-size: 16px; } .barra-onde b { font-size: 17px; }
 }
+@media (max-width: 560px) { .basico-porta small { display: none; } .basico-porta b { line-height: 1.25; } }
 @media (max-width: 760px) { .barra { bottom: 74px; } body:has(> #app > [data-page="aprender"]) .toasts { bottom: 150px; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sec { --forca: 14%; } }
 :root[data-theme="dark"] .sec { --forca: 14%; }

@@ -3,6 +3,7 @@ import { store } from '../core/store.js';
 import { addXp } from '../core/progress.js';
 import { h, svg, fill, bar } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
+import { cena } from '../core/cenario.js';
 import { glyph } from '../core/pieces.js';
 import { Board } from '../core/board.js';
 import { play } from '../core/sound.js';
@@ -48,16 +49,16 @@ function lista(el) {
     const e = estado(l, s[l.id]);
     const agora = l === prox;
     return h('a.bs-card', { href: `#/basico/${l.id}`, class: `${e.nome}${agora ? ' prox' : ''}`, 'data-id': l.id },
-      h('span.bs-ico', {}, desenho(l.id)),
+      h('span.bs-ico.tile.k-peao', {}, desenho(l.id)),
       h('span.bs-txt', {}, h('b', {}, l.nome), h('span', {}, l.linha)),
       h('span.bs-est', {}, e.nome === 'feita' ? tres(e.stars)
         : e.nome === 'andamento' ? h('span.bs-tag', {}, `${e.feitos} de ${l.niveis.length}`)
           : agora ? h('span.bs-tag', {}, feitas ? 'Próxima' : 'Comece aqui') : h('span.bs-nova', {}, 'Nova')));
   };
   el.append(h('div.bs-lista', {},
-    h('header.bs-topo', {}, h('h1', {}, 'O básico'),
+    h('header.bs-topo.capa', {}, h('div', {}, h('h1', {}, 'O básico'),
       h('p.muted', {}, 'Lições curtas. Em todas, quem mexe a peça é você.'),
-      h('div.bs-total', {}, bar(feitas / LICOES.length, { label: 'Lições do básico' }), h('b', {}, `${feitas}/${LICOES.length}`))),
+      h('div.bs-total', {}, bar(feitas / LICOES.length, { label: 'Lições do básico' }), h('b', {}, `${feitas}/${LICOES.length}`))), cena('escola')),
     SECOES.map((x) => h('section', {}, h('div.bs-sec', {}, h('h2', {}, x.nome), h('p.muted', {}, x.texto)), h('div.bs-grid', {}, x.licoes.map(cartao))))));
 }
 
