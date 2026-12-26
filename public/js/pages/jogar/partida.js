@@ -7,6 +7,7 @@ import { Board } from '../../core/board.js';
 import { getEngine, scoreValue, VALUE } from '../../core/engine.js';
 import { study, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, moveName } from '../../core/coach.js';
 import { pieceSvg } from '../../core/pieces.js';
+import { avatarSvg } from '../../core/avatar.js';
 import { play } from '../../core/sound.js';
 import { rivalById, rosto } from './rivais.js';
 import { TEMPOS, Relogio, mostra } from './relogio.js';
@@ -119,7 +120,7 @@ export function mountPartida(el, nav) {
     g.study = study(getEngine(), g.chess.fen(), { wantThreat: g.mode === 'guiado' });
     g.study.catch(() => {});
     if (g.mode === 'aviso') {
-      g.say = { mood: 'normal', title: 'Sua vez', text: 'Fico quieto. Só aviso erro grande.' };
+      g.say = { mood: 'normal', title: 'Sua vez', text: 'Fico quieta. Só aviso erro grande.' };
       draw();
       return;
     }
@@ -429,7 +430,7 @@ export function mountPartida(el, nav) {
       const took = hist.filter((m) => m.color === c && m.captured).map((m) => m.captured).sort((a, b) => VALUE[a] - VALUE[b]);
       const up = sum(c) - sum(other(c));
       fill(bar,
-        mine ? h('span.me-face', { style: { background: profile.avatar.color } }, pieceSvg(`w${profile.avatar.piece}`, prefs.pieces)) : rosto(r),
+        mine ? h('span.me-face', {}, avatarSvg(profile.avatar)) : rosto(r),
         h('div.grow', {}, h('b', {}, mine ? profile.name : r.nome, h('span.muted', {}, ` ${mine ? g.rec?.eloAfter ?? elo.play : g.elo}`)),
           h('div.took', { 'aria-label': took.length ? `Capturou ${took.length}` : null }, took.map((t) => pieceSvg(other(c) + t, prefs.pieces)), up > 0 && h('small', {}, `+${up}`))),
         g.clock && h('span.clock', { role: 'timer', 'aria-label': mine ? 'Seu tempo' : 'Tempo do rival' }));
