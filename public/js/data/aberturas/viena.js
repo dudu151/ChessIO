@@ -82,7 +82,7 @@ export default abertura({
       d6? | Ataca e5, mas deixa a casa d5. | d6e5
       Nd5 | Ataca a dama e c7 ao mesmo tempo. | d5e7 d5c7
       Qd8 | Volta para defender c7.
-      Nxc7+ | Pega mesmo assim! Se a dama sair de d8, o rei abre. | c7e8 c7a8
+      Nxc7+ | Pega mesmo assim! Se a dama pegar, a coluna do rei abre contra ele. | c7e8 c7a8
       Qxc7 | Pega o cavalo.
       exd6+ | Xeque da dama e ataque do peão à dama. A dama dele cai. | e2e8 d6c7` },
   ],

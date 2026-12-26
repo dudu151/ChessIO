@@ -45,7 +45,7 @@ export default abertura({
       O-O | Ele também.
       Re1 | Mais defesa em e4. Agora d4 vem um dia.
       d6 | Firma o peão de e5.
-      c3 | Prepara d4. Abre a casa c2 para o bispo. | d2d4
+      c3 | Prepara d4. Abre a casa c2 para o bispo. | d3d4
       h6 | Tira a casa g5 do seu cavalo.
       Nbd2 | Cavalo a caminho de f1 e g3. | d2f1 f1g3` },
     { id: 'h6', nome: 'Peão medroso em h6', resumo: 'Ele gasta um tempo. Você abre o centro.', lances: `
@@ -71,7 +71,7 @@ export default abertura({
       Bc5? | Defende d4, mas esquece o bispo solto e f7. | c5d4
       Bxf7+ | Dá o bispo para puxar o rei. | d1h5
       Kxf7? | Pega. Agora a dama entra com xeque.
-      Qh5+ | Xeque e ataque ao bispo de c5 ao mesmo tempo. | h5e8 h5c5
+      Qh5+ | Xeque e ataque ao bispo de c5 ao mesmo tempo. | h5f7 h5c5
       g6 | Tampa o xeque e ataca sua dama. | g6h5
       Qxc5 | Pega o bispo de volta. Você tem um peão a mais e o rei dele está aberto.` },
     { id: 'legal', nome: 'Mate de Légal', tag: 'erro', resumo: 'Ele pega sua dama e leva mate.', lances: `

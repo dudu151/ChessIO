@@ -44,12 +44,12 @@ export default abertura({
       g4? | Quer g5 para tirar o defensor e dar mate. | g4g5
       Nd4 | Ataca a dama e c2 antes. | d4f3 d4c2
       Qd1 | Volta para casa e defende c2.
-      d5 | Bate no centro e no bispo. Ele não tirou nada. | d5c4 d5e4` },
+      d5 | Bate no centro e no bispo. Só um bispo dele saiu. | d5c4 d5e4` },
     { id: 'd3', nome: 'Peão em d3', resumo: 'Ele se desenvolve devagar. Ataque a dama.', lances: `
       = principal 8
       d3 | Defende e4 e abre o bispo.
       Nd4 | Ataca a dama e c2. | d4f3 d4c2
-      Qd1 | A dama volta. Cinco lances e nada fora.
+      Qd1 | A dama volta. Três lances de dama para nada.
       d5 | O centro é seu. | d5c4 d5e4` },
     { id: 'bc4', nome: 'Bispo primeiro', resumo: 'Mesma ideia. Cavalo em f6 na hora certa.', lances: `
       = principal 2
