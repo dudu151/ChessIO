@@ -68,7 +68,7 @@ try {
 
   // Guiado: pergunta, erro, acerto
   await openGame({ moves: PASTOR });
-  await bubble('O que o rival quer?');
+  await page.locator('.coach-row.pergunta').waitFor();
   await shots('jogar-pergunta');
   await tap('a8');
   await bubble('Não é aí. Olhe a dama em h5.');
@@ -130,7 +130,7 @@ try {
   // Relógio
   const before = (await state()).elo.play;
   await openGame({ moves: PASTOR, time: 'm5', clock: { w: 200000, b: 4000 } });
-  await bubble('O que o rival quer?');
+  await page.locator('.coach-row.pergunta').waitFor();
   await shots('jogar-relogio');
   await page.locator('dialog').getByText('Seu tempo acabou.').waitFor({ timeout: 8000 });
   assert.ok((await state()).elo.play < before);
