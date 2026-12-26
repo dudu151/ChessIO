@@ -2,7 +2,7 @@
 // Tudo cai na malha: --a e --b são meia largura e meia altura da casa. Ver .trilha em css/pages.css.
 import { store } from '../core/store.js';
 import { dialog, h, svg, toast } from '../core/ui.js';
-import { calm } from '../core/anim.js';
+import { anim, calm } from '../core/anim.js';
 import { icon, sagaz } from '../core/icons.js';
 import { RANKS } from '../core/progress.js';
 import { whenNear } from '../core/perto.js';
@@ -13,7 +13,7 @@ import { placa } from './aprender/desenho.js';
 
 // Casa de cada placa, contando do meio. Vai e volta de um em um.
 const ZIG = [0, -1, 0, 1];
-// O lugar de cada seção: cenas grandes ao lado da trilha, no PC. Desenho em core/cenario.js.
+// O lugar de cada seção: uma cena por vez, presa debaixo do painel da direita. Desenho em core/cenario.js.
 const LUGAR = {
   peao: ['barraca', 'caramelo', 'caixote'], cavalo: ['praia', 'siri', 'castelo'],
   bispo: ['junina'], torre: ['obra'], dama: ['espelho'], rei: ['poltrona'],
@@ -67,7 +67,6 @@ export default function mount(el, { nav }) {
       h('div', {}, h('small', {}, i ? 'Próxima seção' : 'Primeira seção'), h('h2', {}, sec.title), h('p', {}, rank.min ? `Elo ${rank.min} em diante` : 'Do zero até 600 de Elo'))));
     for (const [j, u] of sec.units.entries()) {
       const g = UNITS.findIndex((x) => x.id === u.id);
-      const base = z;
       const path = h('div.path', {}, u.nodes.map((node) => [
         cur?.id === node.id && h('div.fala', {}, sagaz(Object.keys(lessons).length ? 'normal' : 'feliz'),
           h('div.bubble', {}, h('b', {}, node.title), h('p', {}, FALAS[node.id] || u.desc))),
@@ -75,11 +74,8 @@ export default function mount(el, { nav }) {
       // No fim da unidade sobra chão: a peça fica do lado contrário do nome.
       const solta = h('div.solta', { 'aria-hidden': 'true', style: { '--x': ZIG[z % ZIG.length] > ZIG[(z - 1) % ZIG.length] ? '2' : '-2' } });
       whenNear(solta, () => solta.append(enfeite(SOLTAS[g % SOLTAS.length])));
-      const nome = LUGAR[sec.rank][j % LUGAR[sec.rank].length];
-      const canto = h('div.canto', { 'aria-hidden': 'true', class: `n-${nome}`, style: { '--par2': String(base % 2) } });
-      whenNear(canto, () => canto.append(cena(nome), enfeite(SOLTAS[(g + 2) % SOLTAS.length])));
-      path.append(solta, canto);
-      box.append(h('section.unit', { 'aria-label': u.title },
+      path.append(solta);
+      box.append(h('section.unit', { 'aria-label': u.title, 'data-cena': LUGAR[sec.rank][j % LUGAR[sec.rank].length] },
         h('header.unit-head', {}, h('div', {}, h('small', {}, `Seção ${i + 1}, unidade ${j + 1}`), h('h3', {}, u.title), h('p', {}, u.desc)),
           canSkip(u.id, s) && h('button.btn.small.skip', { onclick: () => nav(`licao/pular-${u.id}`) }, 'Pular para cá'),
           !READY.includes(u.id) && h('span.tag', {}, 'Em obra')), path));
@@ -98,6 +94,30 @@ export default function mount(el, { nav }) {
     h('div.barra-onde', {}, h('small', {}, 'Seção'), lugar),
     seta,
     cur && h('button.btn.primary.barra-ir', { onclick: () => nav(`licao/${cur.id}`) }, 'Próxima lição'));
+  const canto = h('div.canto', { 'aria-hidden': 'true' });
+  const coluna = h('div.canto-coluna', { 'aria-hidden': 'true' }, canto);
+  const trilho = document.querySelector('.rail');
+  const units = [...trilha.querySelectorAll('.unit')];
+  let naTela = '';
+  // Cabe inteira no vão livre, ou não aparece. Nunca atrás do painel.
+  const mede = () => {
+    const vao = trilho?.offsetWidth ? innerHeight - parseFloat(getComputedStyle(trilho).top) - trilho.offsetHeight : 0;
+    canto.hidden = vao < 230;
+    canto.style.setProperty('--vao', `${vao - 52}px`);
+  };
+  const troca = (nome) => {
+    if (nome === naTela) return;
+    naTela = nome;
+    const nova = cena(nome);
+    const velha = canto.lastElementChild;
+    canto.append(nova);
+    if (!velha) return;
+    if (calm()) { canto.replaceChildren(nova); return; }
+    for (const x of canto.children) if (x !== nova) anim(x, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(.96)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove();
+    anim(nova, [{ opacity: 0, transform: 'translateY(14px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 140, easing: 'cubic-bezier(.2, 1.4, .4, 1)', fill: 'backwards' });
+  };
+  const vigia = new ResizeObserver(() => muda());
+  if (trilho) vigia.observe(trilho);
   const secs = [...trilha.querySelectorAll('.sec')];
   let id = 0;
   const olha = () => {
@@ -106,6 +126,7 @@ export default function mount(el, { nav }) {
     const i = Math.max(0, secs.findLastIndex((x) => x.getBoundingClientRect().top < meio));
     lugar.textContent = SECTIONS[i].title;
     barra.className = `barra k-${SECTIONS[i].rank}`;
+    if (!canto.hidden) troca((units.findLast((x) => x.getBoundingClientRect().top < meio) || units[0]).dataset.cena);
     if (!alvo) return;
     const r = alvo.getBoundingClientRect();
     seta.hidden = r.bottom > 90 && r.top < innerHeight - 150;
@@ -113,7 +134,8 @@ export default function mount(el, { nav }) {
   };
   const rola = () => { id ||= requestAnimationFrame(olha); };
   addEventListener('scroll', rola, { passive: true });
-  addEventListener('resize', rola);
+  const muda = () => { mede(); rola(); };
+  addEventListener('resize', muda);
 
   function lista() {
     const fecha = (e) => e.currentTarget.closest('dialog').dispatchEvent(new Event('cancel'));
@@ -126,8 +148,9 @@ export default function mount(el, { nav }) {
         }))))))) });
   }
 
-  el.append(trilha, barra);
+  el.append(trilha, barra, coluna);
+  mede();
   if (cur && cur !== NODES[0]) alvo?.scrollIntoView({ block: 'center' });
   olha();
-  return () => { cancelAnimationFrame(id); removeEventListener('scroll', rola); removeEventListener('resize', rola); };
+  return () => { cancelAnimationFrame(id); removeEventListener('scroll', rola); removeEventListener('resize', muda); vigia.disconnect(); };
 }

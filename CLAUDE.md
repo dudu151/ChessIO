@@ -65,7 +65,7 @@ Tabuleiro de praça: verde-mata no menu, laranja da raposa só na ação princip
 - Sem brilho, sem degradê, sem peso 800 ou 900. Texto 400, rótulo 500, título 600 ou 700.
 - Bicho: silhueta, ângulo e olhar próprios, nunca de frente e simétrico. Paleta curta, uma sombra chapada. Olhe grande e em 44px.
 - Trilha cai na malha `--a` por `--b` (meia casa). No PC a placa encosta na próxima; até 940px ela anda 3 `--b` e o nome vai embaixo. `tests/e2e/trilha.mjs` acusa placa fora da casa.
-- Cada seção é um lugar (feira, praia, festa junina, obra...). Cena nova: entrada em `CENAS` e nome em `LUGAR` de `pages/aprender.js`. Humor de xadrez, sem copiar ninguém.
+- Cada seção é um lugar (feira, praia, festa junina, obra...). No PC a cena fica presa no vão debaixo do painel da direita, uma por vez. Cena nova: entrada em `CENAS` e nome em `LUGAR` de `pages/aprender.js`. Humor de xadrez, sem copiar ninguém.
 
 ## Uma sessão por função
 

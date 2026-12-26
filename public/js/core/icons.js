@@ -22,6 +22,7 @@ const I = {
   bau: '<path d="M3 11V9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2Z" fill="currentColor"/><path d="M3 12.5h18V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="currentColor"/>',
   cadeado: '<rect x="4.5" y="10" width="15" height="11" rx="3" fill="currentColor"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.4"/>',
   certo: '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  mais: '<g class="i-mais" fill="currentColor"><path d="M5 8.2 8.8 12 5 15.8 1.2 12ZM12 8.2 15.8 12 12 15.8 8.2 12ZM19 8.2 22.8 12 19 15.8 15.2 12Z"/></g>',
   fechar: '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
   bandeira: '<path d="M6 21V4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6Z" fill="currentColor"/>',
   girar: '<path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M20 3.5v5h-5M4 20.5v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',

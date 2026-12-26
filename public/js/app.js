@@ -46,11 +46,22 @@ function applyTheme() {
 // Menu nasce uma vez. Depois só muda no lugar, senão a animação morre.
 const links = new Map(Object.entries(ROUTES).filter(([, r]) => r.label).map(([id, r]) =>
   [id, h('a.side-link', { href: `#/${id}` }, icon(r.icon), h('span', {}, r.label))]));
+// Celular: cinco na barra. O resto abre numa segunda fileira.
+const EXTRA = ['aberturas', 'videos', 'amigos', 'perfil', 'ajustes'];
+EXTRA.forEach((id) => links.get(id).classList.add('extra'));
+const mais = h('button.side-link.mais', { 'aria-expanded': 'false', onclick: () => abreMais(!side.classList.contains('aberto')) }, icon('mais'), h('span', {}, 'Mais'));
+function abreMais(on) {
+  side.classList.toggle('aberto', on);
+  mais.setAttribute('aria-expanded', String(on));
+  moveMark(false);
+}
+addEventListener('pointerdown', (e) => { if (side.classList.contains('aberto') && !side.contains(e.target)) abreMais(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('aberto')) { abreMais(false); mais.focus(); } });
 const mark = h('span.side-mark', { 'aria-hidden': 'true' });
 const themeBtn = h('button.side-link.theme-btn', { onclick: () => store.update((s) => { s.prefs.theme = isDark() ? 'light' : 'dark'; }) });
 fill(side,
   h('a.logo', { href: `#/${HOME}`, 'aria-label': 'ChessIO, início' }, h('span.logo-mark', {}, glyph('n')), h('span.logo-word', {}, 'Chess', h('b', {}, 'IO'))),
-  h('div.side-links', {}, mark, [...links.values()]),
+  h('div.side-links', {}, mark, [...links.values()], mais),
   themeBtn);
 
 // Anima só com clique. Clicar de novo recomeça.
@@ -67,7 +78,8 @@ side.addEventListener('click', (e) => {
 
 let marked = '';
 function moveMark(slide = true) {
-  const el = side.querySelector('.side-link[aria-current]');
+  const now = side.querySelector('.side-link[aria-current]');
+  const el = now && !now.offsetWidth && mais.offsetWidth ? mais : now; // aba guardada no Mais
   if (!el || !el.offsetWidth) { marked = ''; mark.hidden = true; return; }
   const at = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight].join();
   if (at === marked) return;
@@ -141,6 +153,7 @@ async function go() {
   const route = ROUTES[name];
   const mine = (turn += 1);
   here = name;
+  abreMais(false);
   cleanup?.();
   cleanup = null;
   app.className = route.focus ? 'focus' : route.wide ? 'wide' : '';

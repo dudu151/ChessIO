@@ -171,9 +171,11 @@ try {
       const t = await open({ placement: { elo: 700 } }, { theme, width, height });
       const { page } = t;
       const tag = `${theme === 'dark' ? 'escuro' : 'claro'}-${width}`;
-      for (const [name, route] of [['licao', 'licao/pense-0'], ['pense', 'licao/pense-1'], ['mates', 'mates/corredor'], ['gambito', 'aberturas/evans'], ['puzzles', 'puzzles/tema/garfo'], ['aprender', 'aberturas/evans/aprender/a5']]) {
+      for (const [name, route] of [['licao', 'licao/pense-0'], ['pense', 'licao/pense-1'], ['mates', 'mates/corredor'], ['gambito', 'aberturas/evans'], ['puzzles', 'puzzles/tema/mate2'], ['aprender', 'aberturas/evans/aprender/a5']]) {
         await t.go(route);
         if (name === 'pense') { await next(page); }
+        // Sorteado: só o tema de mate garante termo. Espera sair do "Abrindo".
+        if (name === 'puzzles') await page.waitForSelector('main .pz-actions');
         const first = page.locator('main .termo').first();
         if (name !== 'licao') {
           await first.waitFor();
