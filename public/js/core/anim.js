@@ -68,7 +68,7 @@ export function sway(body) {
   let [tilt, tv, up, uv, pull, id] = [0, 0, 0, 0, 0, 0];
   const pose = () => `translateY(${(-9 * up).toFixed(2)}%) scale(${(1 + 0.2 * up).toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
   const step = () => {
-    tv = (tv + (Math.max(-24, Math.min(24, pull)) - tilt) * 0.16) * 0.8;
+    tv = (tv + (Math.max(-15, Math.min(15, pull)) - tilt) * 0.16) * 0.74;
     tilt += tv;
     uv = (uv + (1 - up) * 0.22) * 0.72;
     up += uv;
