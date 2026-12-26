@@ -1,0 +1,53 @@
+# ChessIO
+
+Site que ensina xadrez. Jeito de Duolingo, tela de computador. Em português do Brasil.
+Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival quer. Tudo no site treina essa pergunta.
+
+## Base
+
+- Site puro em `public/`. Módulos ES. Sem build, sem framework, sem CDN. Roda no GitHub Pages, em subpasta: use caminho relativo.
+- `npm run dev` abre em http://127.0.0.1:5173. `npm test` testa contas e motor. `npm run e2e` abre navegador e tira foto em `tests/e2e/out/`.
+- Sem conta por agora. Tudo salva no navegador por `core/store.js`. Conta entra depois por `useAdapter()`. Página nunca chama `localStorage`.
+
+## O que já existe (use, não refaça)
+
+| Arquivo | Dá |
+|---|---|
+| `core/store.js` | `store.get()`, `store.update(fn)`, `store.on(cb)` |
+| `core/progress.js` | `addXp`, `applyElo(kind, opp, score)`, `completeLesson(id, stars, xp)`, `levelInfo`, `rankFor`, `RANKS` |
+| `core/board.js` | `new Board(host, { fen, orientation, interactive, onMove })`, `.move(uci)`, `.setFen`, `.mark`, `.arrows`, `.shake`, `.destroy` |
+| `core/engine.js` | `getEngine().analyse(fen, { depth, movetime, multipv })`, `.botMove(fen, elo)`, `passTurnFen(chess)` para achar ameaça do rival |
+| `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
+| `core/icons.js` | `icon(nome)`, `galope('normal' / 'feliz' / 'pensa' / 'triste')` |
+| `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
+| `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
+| `data/trilha.js` | Seções, unidades e nós da trilha |
+
+Página: `export default function mount(el, { params, nav })`. Volta função de limpeza. Sempre `board.destroy()` nela.
+
+## Passo de lição
+
+`data/licoes/<unidade>.js` exporta `{ 'pense-1': { xp, steps: [...] } }`. Tipos:
+
+- `{ type: 'texto', title, text, fen?, arrows?, marks? }`
+- `{ type: 'lance', prompt, fen, line: ['e1e8', ...], hint, why }`. Aluno faz os lances pares, o site responde os ímpares.
+- `{ type: 'escolha', prompt, fen?, options: [{ text, ok, why }] }`
+- `{ type: 'ameaca', prompt, fen, targets: ['f7'], why }`. Aluno toca a casa que o rival quer.
+- `{ type: 'video', id, title, channel, lang, start? }`
+- `{ type: 'partida', fen, me, botElo, goal: 'mate' }`
+
+## Regras
+
+- Texto de usuário entra por `h()`. `svg()` só com desenho fixo do código.
+- Sem emoji no app. Desenho em SVG.
+- Personagem é o Galope. Nada de personagem, logo ou arte do Duolingo ou do Chess.com.
+- Testar tema claro e escuro, 1440px e 390px. Nada passa da largura da tela.
+- Toda posição e toda linha de lance passa em teste com `chess.js`. Lance "certo" confere com o Stockfish.
+- Vídeo: nunca inventar ID. Conferir cada um em `https://www.youtube.com/oembed?url=...`. Tocar por `youtube-nocookie.com`. Português primeiro. Inglês só se for bem melhor, com aviso.
+- Parte não pronta mostra `obra()`. Nunca dado falso.
+- Comentário curto. Texto do site curto e direto.
+
+## Uma sessão por função
+
+Cada sessão mexe só nos seus arquivos, em ramo próprio, e não publica. A sessão Main-ChessIO junta, testa e publica.
+Precisa mudar `core/`? Mudança pequena, e avise no fim. CSS de página vai em `public/css/p-<página>.css`.

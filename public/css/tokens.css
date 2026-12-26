@@ -1,0 +1,31 @@
+@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+
+:root {
+  color-scheme: light;
+  --bg: #fff; --surface: #fff; --sunk: #F3F7F6; --line: #E1E8E6;
+  --ink: #33413E; --muted: #6B7A77; --off: #E4E9E8; --off-deep: #C5CECC; --off-ink: #9AA8A5;
+  --brand: #00C795; --brand-deep: #009F77; --brand-soft: #DDF6EE; --brand-ink: #007A5B; --on-brand: #fff;
+  --ok: #58CC02; --ok-deep: #46A302; --ok-soft: #DDF9BF; --ok-ink: #3C7F05;
+  --bad: #FF4B4B; --bad-deep: #D33131; --bad-soft: #FFE1E1; --bad-ink: #C22525;
+  --gold: #FFC800; --orange: #FF9600; --orange-ink: #B35F00; --gold-ink: #8A6A00; --blue: #1CB0F6;
+  --r: 16px; --font: Nunito, ui-rounded, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101C1A; --surface: #162523; --sunk: #1C2E2B; --line: #2B403C;
+    --ink: #EAF3F1; --muted: #97ABA6; --off: #2B3D3A; --off-deep: #1E2C2A; --off-ink: #5F7571;
+    --brand: #14D3A2; --brand-deep: #0B9A76; --brand-soft: #143B32; --brand-ink: #4FE3BD; --on-brand: #06281F;
+    --ok-soft: #23390F; --ok-ink: #8BE34A; --bad-soft: #41201F; --bad-ink: #FF8A8A;
+    --orange-ink: #FFB04D; --gold-ink: #FFD84D;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101C1A; --surface: #162523; --sunk: #1C2E2B; --line: #2B403C;
+  --ink: #EAF3F1; --muted: #97ABA6; --off: #2B3D3A; --off-deep: #1E2C2A; --off-ink: #5F7571;
+  --brand: #14D3A2; --brand-deep: #0B9A76; --brand-soft: #143B32; --brand-ink: #4FE3BD; --on-brand: #06281F;
+  --ok-soft: #23390F; --ok-ink: #8BE34A; --bad-soft: #41201F; --bad-ink: #FF8A8A;
+  --orange-ink: #FFB04D; --gold-ink: #FFD84D;
+}
