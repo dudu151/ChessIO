@@ -1,8 +1,9 @@
 // Treinador. Lê a posição e fala em português simples.
 // Regra: só diz o que o motor e as regras confirmam.
 import { Chess } from '../../vendor/chess.js';
-import { scoreValue, passTurnFen, takeValue, VALUE } from './engine.js';
+import { scoreValue, passTurnFen, takeValue, see, VALUE } from './engine.js';
 import { pieceName } from './pieces.js';
+import { noLivro } from '../data/livro.js';
 
 const DEPTH = 10;
 const other = (c) => (c === 'w' ? 'b' : 'w');
@@ -328,6 +329,120 @@ export function canMate(chess, color) {
 // Quanto a partida vale no Elo. Ajuda = dica ou lance voltado.
 export const eloWeight = (helps) => (helps === 0 ? 1 : helps < 3 ? 0.5 : 0);
 
+// ---- selos ---- desenho e nome em selos.js. tag continua mandando em hábito, treino e gráfico.
+
+const GIFT = 0.2; // chance que o lance anterior jogou fora para ser presente
+const HOLDS = -30; // depois de dar a peça, o jogo tem de seguir ao menos igual
+const EASY = 300; // sem o lance já estava ganho
+
+// Come de volta na casa da última captura.
+const isRecapture = (m, prev) => !!(m.captured && prev?.captured && prev.to === m.to);
+// O próprio tabuleiro mostra: come de volta ou ganha peça na hora.
+const isObvious = (m, prev) => isRecapture(m, prev) || !!(m.captured && takeValue(load(m.before), m) >= 90);
+
+// A peça podia ir para casa segura?
+const canEscape = (c, from) => c.moves({ square: from, verbose: true })
+  .some((y) => { const n = load(y.after); return !n.moves({ verbose: true }).some((x) => x.to === y.to && x.captured && takeValue(n, x) >= 90); });
+
+// O lance oferece peça? Volta a captura do rival que mais ganha (2 pontos ou mais, já descontado o que o lance comeu), ou null.
+function offered(m) {
+  const before = load(m.before);
+  const pass = passTurnFen(before);
+  if (!pass) return null; // em xeque ninguém dá peça por gosto
+  const after = load(m.after);
+  const own = (m.captured ? VALUE[m.captured] : 0) + (m.promotion ? VALUE[m.promotion] - 100 : 0);
+  let top = null;
+  let was = null;
+  for (const x of after.moves({ verbose: true })) {
+    if (!x.captured || x.promotion || VALUE[x.captured] - own < 200) continue;
+    const net = takeValue(after, x) - own;
+    if (net < 200 || net <= (top?.net || 0)) continue;
+    // Peça que já estava perdida não é presente.
+    was ??= loose(load(pass));
+    if (x.to === m.to ? was.has(m.from) && !canEscape(before, m.from) : was.has(x.to)) continue;
+    top = { net, san: x.san };
+  }
+  return top;
+}
+
+// Sacrifício de verdade: aceito, o jogo segue bom e a resposta seguinte não pega a peça de volta (aí era só troca).
+async function realGift(engine, m, x, depth) {
+  const c = load(m.after);
+  c.move(x.san);
+  if (c.isStalemate() || c.isInsufficientMaterial()) return true;
+  const line = (await engine.analyse(c.fen(), { depth })).lines[0];
+  if (scoreValue(line) < HOLDS) return false;
+  if (line.mate > 0) return true;
+  const back = c.move(uciMove(line.move));
+  return material(c, m.color) - see(c, back.to) - material(load(m.before), m.color) <= -200;
+}
+
+// Quanto o segundo melhor lance perde. Conta rápida primeiro: quase sempre já basta para dizer não.
+async function gapToNext(engine, m, depth, min) {
+  let r = null;
+  for (const d of [Math.min(8, depth), depth]) {
+    const { lines } = await engine.analyse(m.before, { depth: d, multipv: 2 });
+    const mine = lines.find((l) => l.move === m.lan);
+    const next = lines.find((l) => l.move !== m.lan);
+    if (!mine || !next) return null;
+    r = { gap: chance(scoreValue(mine)) - chance(scoreValue(next)), next: scoreValue(next) };
+    if (r.gap < (d === depth ? min : min / 2)) return null;
+  }
+  return r;
+}
+
+// Selo do lance i. null = só havia esse lance: não é mérito nem erro.
+async function sealOf(engine, hist, lines, i, tag, depth) {
+  const m = hist[i];
+  const best = lines[i].line;
+  const value = -lines[i + 1].value; // de quem jogou, depois do lance
+  if (m.san.endsWith('#')) return 'mate';
+  if (load(m.before).moves().length === 1) return null;
+  // Livro: está em data/livro.js e não perde muito.
+  if (tag !== 'erro' && tag !== 'grave' && noLivro(m.before, m.lan)) return 'livro';
+  // Presente: o lance anterior perdeu muito.
+  const old = i > 0 ? chance(-lines[i - 1].value) : 1; // chance de quem joga, antes do presente
+  const gift = chance(lines[i].value) - old >= GIFT;
+  if (tag !== 'otimo' && tag !== 'bom') {
+    // Chance perdida: tinha mate, captura ou garfo para pegar, e o jogo só voltou ao que era antes.
+    const missed = gift && chance(value) >= old - 0.1 && why({ fen: m.before, line: best, threat: null }, m, lines[i + 1].line).cause === 'perdeu';
+    return missed ? 'chance' : tag;
+  }
+  const isBest = m.lan === best.move;
+  const x = value >= HOLDS && (isBest || lines[i].value < EASY) ? offered(m) : null;
+  if (!isBest) {
+    // Interessante: dá peça de verdade, não é o melhor, e o jogo não piora.
+    // Se até o melhor lance perde uma peça, ela já estava perdida.
+    return x && lineGain(m.before, best.pv) > -200 && (await realGift(engine, m, x, depth)) ? 'interessante' : 'bom';
+  }
+  // Brilhante: dá peça de verdade, é o melhor, faz diferença, e sem ele não estava ganho.
+  if (x) {
+    const r = await gapToNext(engine, m, depth, 0.1);
+    if (r && r.next < EASY && (await realGift(engine, m, x, depth))) return 'brilhante';
+  }
+  const prev = hist[i - 1];
+  // Muito bom: castiga o erro que o rival acabou de fazer, com algo concreto. Comer de volta é óbvio, não conta.
+  if (gift && !isRecapture(m, prev) && explain(m.before, best).kind !== 'forte') return 'muitobom';
+  // Único: o segundo melhor já era erro, e este mantém o jogo vivo. Captura óbvia não conta.
+  if (chance(value) >= -0.3 && !isObvious(m, prev) && (await gapToNext(engine, m, depth, 0.2))) return 'unico';
+  return 'melhor';
+}
+
+// Revisão antiga, sem selo guardado: só o que dá para saber sem motor.
+export function sealsOffline(rev, hist) {
+  return hist.map((m, i) => {
+    const r = rev.moves[i];
+    if (r.selo !== undefined) return r.selo;
+    if (m.san.endsWith('#')) return 'mate';
+    if (load(m.before).moves().length === 1) return null;
+    const bad = r.tag === 'erro' || r.tag === 'grave';
+    if (!bad && noLivro(m.before, m.lan)) return 'livro';
+    const mine = (k) => chance(rev.evals[k] * (m.color === 'w' ? 1 : -1));
+    if (r.cause === 'perdeu' && i > 0 && mine(i) - mine(i - 1) >= GIFT && mine(i + 1) >= mine(i - 1) - 0.1) return 'chance';
+    return bad || r.tag === 'impreciso' ? r.tag : 'bom';
+  });
+}
+
 // Revisão da partida toda. Volta { evals, moves }.
 // evals: valor para as brancas antes de cada lance, e o final. moves: um por lance.
 export async function review(engine, pgn, me, { depth = 12, onProgress = () => {}, stopped = () => false } = {}) {
@@ -368,6 +483,11 @@ export async function review(engine, pgn, me, { depth = 12, onProgress = () => {
       if (w.cause === 'ameaca' || w.cause === 'abriu') out.reply = w.punish.uci;
     }
     moves.push(out);
+  }
+  // Selos por último: a conta extra não mexe no resto da revisão.
+  for (const [i, r] of moves.entries()) {
+    if (stopped()) return null;
+    r.selo = await sealOf(engine, hist, lines, i, r.tag, depth);
   }
   return { evals, moves };
 }

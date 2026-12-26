@@ -68,3 +68,9 @@ export function lanceDoLivro(fen, elo, rnd = Math.random) {
   for (const m of list) if ((r -= m.peso) <= 0) return m.uci;
   return list.at(-1).uci;
 }
+
+// O lance está no livro nesta posição? Sem limite de Elo.
+export function noLivro(fen, uci) {
+  if (!tree) build();
+  return !!tree.get(key(fen))?.some((m) => m.uci === uci);
+}

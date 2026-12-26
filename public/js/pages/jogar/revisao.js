@@ -2,15 +2,22 @@
 import { Chess } from '../../../vendor/chess.js';
 import { store } from '../../core/store.js';
 import { addXp } from '../../core/progress.js';
-import { h, svg, fill, bar } from '../../core/ui.js';
+import { h, svg, fill, bar, dialog } from '../../core/ui.js';
 import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { Engine } from '../../core/engine.js';
-import { review, habitOf, worst, judge, chance, moveName, whyText, compare, TAGS } from '../../core/coach.js';
+import { review, habitOf, worst, judge, chance, moveName, whyGood, whyText, compare, sealsOffline } from '../../core/coach.js';
+import { SELOS, seloSvg } from '../../core/selos.js';
+import { anim, sparkle } from '../../core/anim.js';
 import { play } from '../../core/sound.js';
 import { marca } from '../../core/glossario.js';
 import { rivalById } from './rivais.js';
 import { copyPgn } from './registro.js';
+
+// Elogio que merece dizer o motivo do próprio lance.
+const PRAISE = ['brilhante', 'muitobom', 'unico', 'melhor'];
+
+const explica = (id) => dialog({ title: SELOS[id].nome, body: h('div.center', {}, seloSvg(id, 'selo-grande'), h('p', {}, SELOS[id].frase)), actions: [{ label: 'Entendi', value: true, primary: true }] });
 
 const arrow = (uci, kind) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), kind });
 
@@ -33,14 +40,18 @@ export function mountRevisao(el, id, nav) {
   const top = h('div');
   const note = h('div.why', { 'aria-live': 'polite' });
   const movesEl = h('ol.moves.tagged', { 'aria-label': 'Lances' });
-  const panel = h('div.panel', {}, top, note, movesEl, h('div.row.acts', {},
-    h('button.btn.small', { onclick: () => board.setOrientation(board.orientation === 'w' ? 'b' : 'w') }, icon('girar'), 'Girar'),
+  const sum = h('div');
+  const panel = h('div.panel', {}, top, note, movesEl, sum, h('div.row.acts', {},
+    h('button.btn.small', { onclick: () => { board.setOrientation(board.orientation === 'w' ? 'b' : 'w'); drawSeal(false); } }, icon('girar'), 'Girar'),
     h('button.btn.small', { onclick: () => copyPgn(rec.pgn) }, 'Copiar PGN'),
     h('button.btn.small', { onclick: () => nav('jogar') }, 'Nova partida')));
   el.append(h('div.play.review', {}, h('div.board-col', {}, boardBox, navRow, graph), panel));
   const board = new Board(boardBox, { orientation: rec.me, onMove: (m) => tried(m) });
+  const sealBox = h('div.selo-camada'); // por cima do tabuleiro
+  boardBox.append(sealBox);
 
   let rev = rec.review || null;
+  let seals = []; // um por lance. null = só havia esse lance
   let at = hist.length;
   let drill = null; // { list, k, solved, first, busy }
   let gone = false;
@@ -72,6 +83,7 @@ export function mountRevisao(el, id, nav) {
   }
 
   function ready() {
+    seals = sealsOffline(rev, hist);
     const hab = habitOf(rev, rec.me);
     const bad = worst(rev, rec.me);
     const n = hab.errors;
@@ -82,10 +94,21 @@ export function mountRevisao(el, id, nav) {
       n - hab.missed - hab.opened > 0 && `Em ${n - hab.missed - hab.opened}, você tinha lance melhor.`,
     ];
     fill(top,
-      h('div.coach-row', {}, sagaz(n ? 'normal' : 'feliz'), marca(h('div.bubble', {}, h('b', {}, `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?'))))),
-      h('div.tally', {}, Object.entries(TAGS).map(([t, name]) => h('div', { class: `t-${t}` }, h('b', {}, hab.count[t]), h('span', {}, name)))),
+      h('div.coach-row', {}, sagaz(n ? 'normal' : 'feliz'), marca(h('div.bubble', {}, h('b', {}, rec.score === 1 && [seloSvg('vitoria'), ' '], `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?'))))),
       bad.length > 0 && h('button.btn.primary.wide', { onclick: () => startDrill(bad) }, `Tente de novo: ${bad.length} ${bad.length === 1 ? 'posição' : 'posições'}`));
+    fill(sum, drawTally());
     drawGraph();
+  }
+
+  // Quantos de cada selo, do aluno e do rival. Linha sem nenhum não aparece.
+  function drawTally() {
+    const n = (id, mine) => seals.filter((s, i) => s === id && mineAt(i) === mine).length;
+    const num = (v) => h('b', { class: v ? '' : 'zero' }, v);
+    return h('div.tally.selos', {}, h('div.linha.topo', {}, h('span', {}, 'Você'), h('span', {}, 'Toque para saber mais'), h('span', {}, 'Rival')),
+      Object.entries(SELOS).map(([id, { nome: name }]) => {
+        const [me, he] = [n(id, true), n(id, false)];
+        return me + he > 0 && h('button.linha', { 'data-selo': id, 'aria-label': `${name}. Você: ${me}. Rival: ${he}.`, onclick: () => explica(id) }, num(me), h('span.meio', {}, seloSvg(id), name), num(he));
+      }));
   }
 
   // ---- navegar ----
@@ -112,16 +135,39 @@ export function mountRevisao(el, id, nav) {
     navRow.querySelector('span').textContent = `${at} de ${hist.length}`;
     drawMoves();
     drawNote(m, rev?.moves[at - 1]);
+    drawSeal();
     graph.querySelector('.cursor')?.style.setProperty('left', `${(at / Math.max(1, hist.length)) * 100}%`);
+  }
+
+  // Selo no canto da casa do lance. Entra depois que a peça pousa.
+  function drawSeal(enter = true) {
+    const m = hist[at - 1];
+    const id = seals[at - 1];
+    fill(sealBox);
+    if (drill || !m || !id) return;
+    const white = board.orientation === 'w';
+    const f = m.to.charCodeAt(0) - 97;
+    const x = white ? f : 7 - f;
+    const y = white ? 8 - m.to[1] : m.to[1] - 1;
+    // Na borda entra um pouco, para não sair da tela.
+    const el = h('button.selo-casa', { 'data-selo': id, 'aria-label': `${SELOS[id].nome}. O que é?`, style: { left: `${Math.min(97, (x + 0.9) * 12.5)}%`, top: `${Math.max(3, (y + 0.1) * 12.5)}%` }, onclick: () => explica(id) }, seloSvg(id));
+    sealBox.append(el);
+    if (!enter) return;
+    anim(el.firstElementChild, [{ transform: 'scale(.2) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 240, fill: 'backwards', easing: 'ease-out' });
+    if (id === 'brilhante') sparkle(sealBox, x + 0.4, y - 0.4, 420);
   }
 
   function drawNote(m, r) {
     if (!m) { fill(note, h('p.muted', {}, 'Começo da partida.')); return; }
     const who = mineAt(at - 1) ? 'Você' : nome;
-    const kids = [h('p', {}, `${who}: ${moveName(m)}. `, r && h('span.badge', { class: `t-${r.tag}` }, TAGS[r.tag]))];
+    const id = r && seals[at - 1];
+    const kids = [h('p', {}, `${who}: ${moveName(m)}. `, id && h('button.selo-nome', { 'data-selo': id, onclick: () => explica(id) }, seloSvg(id), SELOS[id].nome))];
+    if (r && !id) kids.push(h('p', {}, 'Só havia esse lance.'));
+    // Erro com castigo na frase de baixo não repete.
+    if (id && (!r.text || id === 'chance')) kids.push(h('p', {}, SELOS[id].frase, PRAISE.includes(id) && whyGood(m.before, m.lan).length > 0 && ` ${whyText(m.before, m.lan)}`));
     // Resposta calma do rival não explica nada: o porquê do melhor lance basta.
     if (r?.text && !/^A melhor resposta do rival é (?!.* come )/.test(r.text)) kids.push(h('p', {}, r.text, r.cause === 'ameaca' && ' Essa ameaça já estava lá.'));
-    if (r?.best && r.drop >= 0.1) {
+    if (r?.best && r.drop >= 0.1 && id !== 'livro') {
       const best = new Chess(m.before).move({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), promotion: r.best[4] });
       const s = m.color === 'w' ? 1 : -1;
       kids.push(h('p', {}, h('b', {}, `Melhor: ${moveName(best)}. `), whyText(m.before, r.best)));
@@ -137,7 +183,8 @@ export function mountRevisao(el, id, nav) {
     const cell = (i) => {
       if (!hist[i]) return h('span');
       const t = rev?.moves[i].tag;
-      return h('button', { class: t ? `t-${t}` : '', 'aria-current': at === i + 1 ? 'true' : null, 'aria-label': t ? `${hist[i].san}, ${TAGS[t]}` : hist[i].san, onclick: () => { stopDrill(); show(i + 1); } }, hist[i].san);
+      const id = seals[i];
+      return h('button', { class: t ? `t-${t}` : '', 'aria-current': at === i + 1 ? 'true' : null, 'aria-label': id ? `${hist[i].san}, ${SELOS[id].nome}` : hist[i].san, onclick: () => { stopDrill(); show(i + 1); } }, t && (id ? seloSvg(id) : h('span.sem-selo')), hist[i].san);
     };
     const rows = [];
     for (let i = 0; i < hist.length; i += 2) rows.push(h('li', {}, cell(i), cell(i + 1)));
@@ -177,6 +224,7 @@ export function mountRevisao(el, id, nav) {
     const i = drill.list[drill.k];
     drill.first = true;
     drill.done = false;
+    fill(sealBox);
     board.clear();
     board.setOrientation(rec.me);
     const prev = hist[i - 1];

@@ -22,6 +22,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `pages/aprender/icones.js` | `desenhoTema(id da lição)`, `icone(nome)`. Lição nova ganha desenho em `TEMA` e fala em `falas.js` |
 | `core/anim.js` | `anim(el, frames, opts)`, `calm()` (pediu menos movimento), `countTo(el, de, até)`. Só transform e opacity |
 | `core/perto.js` | `whenNear(el, desenha)`: desenho pesado só quando chega perto da tela |
+| `core/selos.js` | `SELOS` (nome e frase), `seloSvg(id)`: selo de lance. A regra está em `core/coach.js`, `sealOf()`; vai em `review.moves[i].selo` (`null` = só havia esse lance). Partida ao vivo só mostra Vitória e Mate |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
 | `core/glossario.js` | `marca(el, { menos })`: sublinha os termos do texto e abre a janelinha. `TERMOS`: frase, posição, setas |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
