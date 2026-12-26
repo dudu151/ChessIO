@@ -4,6 +4,7 @@ import { icon, sagaz } from '../../core/icons.js';
 import { glyph, pieceSvg } from '../../core/pieces.js';
 import { Board } from '../../core/board.js';
 import { store } from '../../core/store.js';
+import { whenNear } from '../../core/perto.js';
 import { faixa } from '../../data/aberturas/index.js';
 import { porExtenso } from './linhas.js';
 
@@ -20,11 +21,22 @@ export function lanceEl(san) {
 
 // Tabuleiro parado e leve, só para ver.
 export function mini(chess, lado = 'w') {
-  const { board, pieces } = store.get().prefs;
+  const el = h('div.mini-board.ab-mini', { 'data-board': store.get().prefs.board, 'aria-hidden': 'true' });
+  desenhaMini(el, chess, lado);
+  return el;
+}
+
+// Igual, mas só desenha ao chegar perto da tela. posicao: função, para nem fazer a conta antes.
+export function miniPerto(posicao, lado) {
+  const el = h('div.mini-board.ab-mini', { 'data-board': store.get().prefs.board, 'aria-hidden': 'true' });
+  return whenNear(el, () => desenhaMini(el, posicao(), lado));
+}
+
+function desenhaMini(el, chess, lado) {
+  const { pieces } = store.get().prefs;
   let casas = chess.board().flat();
   if (lado === 'b') casas = casas.reverse();
-  return h('div.mini-board.ab-mini', { 'data-board': board, 'aria-hidden': 'true' },
-    casas.map((p, i) => h('i', { class: (Math.floor(i / 8) + i) % 2 ? 'dark' : '' }, p && pieceSvg(p.color + p.type, pieces))));
+  fill(el, casas.map((p, i) => h('i', { class: (Math.floor(i / 8) + i) % 2 ? 'dark' : '' }, p && pieceSvg(p.color + p.type, pieces))));
 }
 
 export const riscoNome = ({ tipo, ate }) => ({ sempre: 'Bom em qualquer nível', ate: `Bom até uns ${ate} de Elo`, armadilha: 'Armadilha: perde se o rival souber' })[tipo];
