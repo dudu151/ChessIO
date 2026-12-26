@@ -27,6 +27,7 @@ const I = {
   casal: `${p('q', -6, 1, 0.42)}${p('k', 21, 13, 0.32)}`,
   corredor: `${p('k', 12, -3, 0.24)}${p('p', -3, 19, 0.28)}${p('p', 10, 19, 0.28)}${p('p', 23, 19, 0.28)}${l('M3 13H11M37 13h8', 4)}`,
   mate1: JOGO + l(UM, 5),
+  mate2: JOGO + l('M30 17q0-7 6-7 7 0 7 6 0 5-13 17h14', 4.6),
   mate3: JOGO + l(TRES, 4.6),
   corre: `${p('k', 7, 3, 0.42)}${l('M2 16h8M0 26h9M4 36h6', 3.6)}`,
   centro: `${f('M3 3h42v42H3ZM8 8v32h32V8Z', 'v')}${f('M14 14h10v10H14ZM24 24h10v10H24Z')}${l('M24 14h10v10M14 24v10h10', 3)}`,
@@ -84,6 +85,6 @@ const TEMA = {
   'profilaxia-1': 'escudo', 'profilaxia-2': 'olho', 'profilaxia-3': 'solta', 'profilaxia-4': 'boia', 'profilaxia-5': 'chefeq',
   'mestre-1': 'livro', 'mestre-2': 'ponte', 'mestre-3': 'lupa', 'mestre-4': 'galhos', 'mestre-5': 'chefek',
 };
-export const temTema = (id) => !!I[TEMA[id]];
 export const desenhoTema = (id) => I[TEMA[id]] || I.centro;
-export const iconeTema = (id) => svg(`<svg class="tema" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${desenhoTema(id)}</svg>`);
+// Pelo nome do desenho, para outras páginas.
+export const icone = (nome) => svg(`<svg class="tema" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${I[nome] || I.centro}</svg>`);

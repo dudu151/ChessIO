@@ -1,18 +1,18 @@
 /* Só a página mates. Comece cada regra com [data-page="mates"]. */
 [data-page="mates"] .mt-list, [data-page="mates"] .mt-list section { display: grid; gap: 6px; }
 [data-page="mates"] .mt-list { gap: 30px; }
-[data-page="mates"] .mt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
-[data-page="mates"] .mt-card { display: grid; align-content: start; gap: 6px; padding: 12px; border: 2px solid var(--line); border-bottom-width: 5px; border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; }
-[data-page="mates"] .mt-card:hover { background: var(--sunk); }
-[data-page="mates"] .mt-card b { font-weight: 900; line-height: 1.25; margin-top: 6px; }
+[data-page="mates"] .mt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; margin-top: 10px; }
+[data-page="mates"] .mt-card { display: grid; align-content: start; gap: 4px; color: var(--ink); text-decoration: none; }
+[data-page="mates"] .mt-card:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+[data-page="mates"] .mt-card b { font-weight: 600; line-height: 1.25; margin-top: 10px; }
 [data-page="mates"] .mt-card small { color: var(--muted); font-size: 14px; line-height: 1.4; }
 /* Ainda sem peças: só as casas, no mesmo tamanho. */
-:where(.mt-mini) { --lt: #fff; --dk: #CDEFE5; }
-[data-page="mates"] .mt-mini:empty { aspect-ratio: 1; border-radius: 8px; box-shadow: 0 0 0 2px var(--line); background: conic-gradient(var(--dk) 25%, var(--lt) 0 50%, var(--dk) 0 75%, var(--lt) 0) 0 0 / 25% 25%; }
+:where(.mt-mini) { --lt: #F2F6EC; --dk: #86BFA6; }
+[data-page="mates"] .mt-mini:empty { aspect-ratio: 1; border-radius: 4px; box-shadow: 0 4px 0 var(--key-deep); background: conic-gradient(var(--dk) 25%, var(--lt) 0 50%, var(--dk) 0 75%, var(--lt) 0) 0 0 / 25% 25%; }
 [data-page="mates"] .mt-mini .sq { min-height: 0; } /* .check do base.css pede 40px */
 [data-page="mates"] .mt-mini .sq span { display: none; }
-[data-page="mates"] .mt-mini .board { border-radius: 8px; box-shadow: 0 0 0 2px var(--line); }
-[data-page="mates"] .mt-ok { display: flex; align-items: center; gap: 6px; color: var(--ok-ink); font-weight: 800; }
+[data-page="mates"] .mt-mini .board { border-radius: 4px; box-shadow: 0 4px 0 var(--key-deep); }
+[data-page="mates"] .mt-ok { display: flex; align-items: center; gap: 6px; color: var(--ok-ink); font-weight: 500; }
 [data-page="mates"] .mt-ok .ico { width: 18px; height: 18px; }
 
 /* Mate aberto usa a tela larga, sem o trilho da direita. */
@@ -20,7 +20,7 @@
 #app:has(.mate-open) .rail { display: none; }
 [data-page="mates"] .mt-head { display: grid; gap: 4px; margin-bottom: 20px; }
 [data-page="mates"] .mt-head p { font-size: 18px; }
-[data-page="mates"] .back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; width: fit-content; color: var(--muted); font-weight: 800; text-decoration: none; }
+[data-page="mates"] .back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; width: fit-content; color: var(--muted); font-weight: 500; text-decoration: none; }
 [data-page="mates"] .back .ico { width: 18px; height: 18px; }
 [data-page="mates"] .play { grid-template-columns: minmax(0, min(600px, calc(100vh - 200px))) minmax(280px, 380px); justify-content: start; }
 [data-page="mates"] .mt-body { display: grid; gap: 16px; }
@@ -31,11 +31,11 @@
 [data-page="mates"] .mt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
 [data-page="mates"] .mt-legend span { display: flex; align-items: center; gap: 6px; }
 [data-page="mates"] .mt-legend span::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--dot); }
-[data-page="mates"] .mt-legend .bad { --dot: #FF4B4B; } [data-page="mates"] .mt-legend .ok { --dot: #58CC02; }
-[data-page="mates"] .mt-legend .hint { --dot: #1CB0F6; } [data-page="mates"] .mt-legend .threat { --dot: #FF9600; }
+[data-page="mates"] .mt-legend .bad { --dot: #E2503C; } [data-page="mates"] .mt-legend .ok { --dot: #63B036; }
+[data-page="mates"] .mt-legend .hint { --dot: #3C93CE; } [data-page="mates"] .mt-legend .threat { --dot: #F08C1E; }
 [data-page="mates"] .mt-pick { display: flex; flex-wrap: wrap; gap: 8px; }
-[data-page="mates"] .mt-pick button { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 800; }
-[data-page="mates"] .mt-pick button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+[data-page="mates"] .mt-pick button { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border: 0; border-radius: 6px; background: var(--key); font-size: 14px; font-weight: 500; }
+[data-page="mates"] .mt-pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 [data-page="mates"] .mt-pick .ico { width: 16px; height: 16px; color: var(--ok-ink); }
 
 @media (max-width: 1240px) { #app:has(.mate-open) { grid-template-columns: 230px minmax(0, 1fr); } }

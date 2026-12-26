@@ -18,7 +18,8 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/board.js` | `new Board(host, { fen, orientation, interactive, onMove })`, `.move(uci)`, `.setFen`, `.mark`, `.arrows`, `.shake`, `.destroy` |
 | `core/engine.js` | `getEngine().analyse(fen, { depth, movetime, multipv })`, `.botMove(fen, elo)`, `passTurnFen(chess)` para achar ameaça do rival |
 | `core/pieces.js` | `pieceSvg('wn', set)`, `glyph('n')`, `SETS` |
-| `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` |
+| `core/icons.js` | `icon(nome)`, `sagaz('normal' / 'feliz' / 'pensa' / 'triste')` (desenho em `core/sagaz.js`) |
+| `pages/aprender/icones.js` | `desenhoTema(id da lição)`, `icone(nome)`. Lição nova ganha desenho em `TEMA` e fala em `falas.js` |
 | `core/anim.js` | `anim(el, frames, opts)`, `calm()` (pediu menos movimento), `countTo(el, de, até)`. Só transform e opacity |
 | `core/perto.js` | `whenNear(el, desenha)`: desenho pesado só quando chega perto da tela |
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
@@ -51,6 +52,17 @@ Página: `export default function mount(el, { params, nav })`. Volta função de
 - Termo de xadrez: ensine antes de usar. `tests/palavras.test.mjs` guarda a lição de cada termo e acusa uso cedo. Termo novo entra em `core/glossario.js`.
 - Tela com tempo correndo (corrida, teste de nível) não usa `marca()`. Id de nó da trilha nunca muda: está no salvo do aluno.
 - Comentário curto. Texto do site curto e direto.
+
+## Visual
+
+Tabuleiro de praça: verde-mata no menu, laranja da raposa só na ação principal, Rubik na letra.
+- Cor só por variável de `tokens.css`. Cada faixa (Peão a Rei) tem a sua: classe `.k-<faixa>` dá `--c`, `--d`, `--lit`.
+- Losango é a forma da casa: `.tile` e placa da trilha. Botão é tecla: cor cheia e degrau embaixo, afunda.
+- Sem contorno em volta de tudo. Separe por tom de fundo, linha fina ou espaço. Caixa branca só quando junta coisas. Lista não vira grade de cartões.
+- Escolhido em grupo: tinta escura cheia. Figurinha escolhida: aro laranja.
+- Sem brilho, sem degradê, sem peso 800 ou 900. Texto 400, rótulo 500, título 600 ou 700.
+- Bicho: silhueta, ângulo e olhar próprios, nunca de frente e simétrico. Paleta curta, uma sombra chapada. Olhe grande e em 44px.
+- Trilha cai na malha `--a` por `--b` (meia casa). Altura de bloco é sempre múltiplo de `--b`, com número par no total, senão a placa sai da casa.
 
 ## Uma sessão por função
 

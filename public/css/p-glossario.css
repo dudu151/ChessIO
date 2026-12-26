@@ -2,12 +2,12 @@
 .termo { display: inline; margin: -4px 0; padding: 4px 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; line-height: inherit; text-align: inherit; text-decoration: underline dotted 2px color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
 .termo:hover { text-decoration-color: currentColor; background: color-mix(in srgb, var(--brand) 16%, transparent); }
 
-.termo-box { width: min(300px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 16px; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 18px; font-weight: 700; line-height: 1.4; }
+.termo-box { width: min(300px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 16px; background: var(--surface); color: var(--ink); border: 0; box-shadow: 0 5px 0 var(--line), 0 0 0 1px var(--line); border-radius: var(--r); font-weight: 400; line-height: 1.4; }
 .termo-box[open] { display: grid; gap: 10px; animation: pop .18s cubic-bezier(.2, 1.3, .4, 1); }
 .termo-box.perto { position: fixed; margin: 0; }
 .termo-box::backdrop { background: rgb(8 20 17 / .28); }
-.termo-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 19px; line-height: 1.2; } .termo-topo b { font-weight: 900; color: var(--brand-ink); }
-.termo-x { width: 44px; height: 44px; margin: -8px -8px -8px 0; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--muted); } .termo-x:hover { background: var(--sunk); }
+.termo-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 19px; line-height: 1.2; } .termo-topo b { font-weight: 600; color: var(--brand-ink); }
+.termo-x { width: 44px; height: 44px; margin: -8px -8px -8px 0; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--rs); background: none; color: var(--muted); } .termo-x:hover { background: var(--sunk); }
 .termo-board { width: min(100%, 38dvh); margin: 2px auto 6px; }
 .termo-box .muted { font-size: 15px; }
 

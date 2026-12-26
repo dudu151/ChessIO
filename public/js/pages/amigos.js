@@ -66,52 +66,52 @@ async function paintCard(canvas, s) {
   const got = BADGES.filter((b) => s.badges?.[b.id]).length;
   const rank = rankFor(s.elo.play).name;
   const days = liveStreak(s.streak);
-  const [ava] = await Promise.all([loadSvg(avatarMarkup(s.profile.avatar)), document.fonts.load('900 60px Rubik')]);
+  const [ava] = await Promise.all([loadSvg(avatarMarkup(s.profile.avatar)), document.fonts.load('700 60px Rubik')]);
   // Pinta fora da tela e troca de uma vez.
   const off = h('canvas', { width: W, height: H });
   const c = off.getContext('2d');
-  c.fillStyle = '#009F77';
+  // Chão de losangos, como o da trilha. O mesmo verde do menu.
+  c.fillStyle = '#1D3A2E';
   c.fillRect(0, 0, W, H);
-  c.fillStyle = 'rgb(255 255 255 / .07)';
-  for (let y = 0; y < 5; y += 1) for (let x = 0; x < 9; x += 1) if ((x + y) % 2) c.fillRect(x * 135, y * 135, 135, 135);
-  c.fillStyle = '#fff';
-  c.beginPath();
-  c.roundRect(48, 48, W - 96, H - 96, 44);
-  c.fill();
-  c.drawImage(ava, 96, 96, 250, 250);
+  c.fillStyle = '#234636';
+  for (let y = 0; y < 5; y += 1) {
+    for (let x = 0; x < 5; x += 1) {
+      const [cx, cy] = [x * 300, y * 180];
+      c.beginPath();
+      [[-150, 0], [0, -90], [150, 0], [0, 90]].forEach(([a, b]) => c.lineTo(cx + a, cy + b));
+      c.fill();
+    }
+  }
+  c.drawImage(ava, 72, 72, 300, 300);
   c.textBaseline = 'alphabetic';
-  c.fillStyle = '#33413E';
-  fit(c, s.profile.name, 700, 72, 900);
-  c.fillText(s.profile.name, 390, 180);
-  c.fillStyle = '#007A5B';
-  c.font = '800 36px Rubik, sans-serif';
-  c.fillText(`Faixa ${rank}, nível ${levelInfo(s.xp).level}`, 390, 240);
+  c.fillStyle = '#fff';
+  fit(c, s.profile.name, 700, 84, 700);
+  c.fillText(s.profile.name, 424, 182);
+  c.fillStyle = '#FFB27A';
+  c.font = '500 36px Rubik, sans-serif';
+  c.fillText(`Faixa ${rank}, nível ${levelInfo(s.xp).level}`, 424, 244);
   if (s.profile.bio) {
-    c.fillStyle = '#6B7A77';
-    fit(c, s.profile.bio, 700, 32, 700);
-    c.fillText(s.profile.bio, 390, 300);
+    c.fillStyle = '#D5E2D9';
+    fit(c, s.profile.bio, 700, 32, 400);
+    c.fillText(s.profile.bio, 424, 306);
   }
   [[s.elo.play, 'Elo de partida'], [wins, wins === 1 ? 'vitória' : 'vitórias'], [days, days === 1 ? 'dia seguido' : 'dias seguidos'], [got, got === 1 ? 'conquista' : 'conquistas']].forEach(([v, t], i) => {
-    const x = 96 + i * 256;
-    c.fillStyle = '#F3F7F6';
-    c.beginPath();
-    c.roundRect(x, 382, 240, 130, 24);
-    c.fill();
-    c.fillStyle = '#33413E';
-    c.font = '900 54px Rubik, sans-serif';
-    c.fillText(String(v), x + 24, 446);
-    c.fillStyle = '#6B7A77';
-    c.font = '700 26px Rubik, sans-serif';
-    c.fillText(t, x + 24, 486);
+    const x = 72 + i * 232;
+    if (i) { c.fillStyle = '#3F6351'; c.fillRect(x - 28, 452, 2, 92); }
+    c.fillStyle = '#fff';
+    c.font = '700 60px Rubik, sans-serif';
+    c.fillText(String(v), x, 502);
+    c.fillStyle = '#C6D6CB';
+    c.font = '400 25px Rubik, sans-serif';
+    c.fillText(t, x, 542);
   });
-  c.fillStyle = '#33413E';
-  c.font = '900 30px Rubik, sans-serif';
+  c.font = '700 32px Rubik, sans-serif';
   c.textAlign = 'right';
   const io = c.measureText('IO').width;
-  c.fillStyle = '#007A5B';
-  c.fillText('IO', 1104, 558);
-  c.fillStyle = '#33413E';
-  c.fillText('Chess', 1104 - io, 558);
+  c.fillStyle = '#F58634';
+  c.fillText('IO', 1140, 582);
+  c.fillStyle = '#fff';
+  c.fillText('Chess', 1140 - io, 582);
   canvas.width = W;
   canvas.height = H;
   canvas.getContext('2d').drawImage(off, 0, 0);

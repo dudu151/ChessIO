@@ -93,7 +93,7 @@ const ART = {
   livro: '<path d="M47 28Q30 16 10 22V76Q30 70 47 82ZM53 28Q70 16 90 22V76Q70 70 53 82Z"/>',
   estrela: '<path d="M50 10L62 36L90 40L69 59L75 87L50 73L25 87L31 59L10 40L38 36Z"/>',
 };
-const METAL = [null, ['#E39A5F', '#A85F2A', '#F6C79E', '#5E2F0E'], ['#C3D0D8', '#80929E', '#EEF4F7', '#35454F'], ['#FFCF33', '#C98F00', '#FFF0A8', '#6B4A00']];
+const METAL = [null, ['#D89560', '#9C5727', '#F0C6A0', '#5E2F0E'], ['#C2CBC4', '#7F8C83', '#EBEFE8', '#38443C'], ['#F2BC34', '#B57F08', '#FBE7A6', '#634300']];
 const scallop = `M${Array.from({ length: 24 }, (_, i) => {
   const r = i % 2 ? 37 : 42;
   const a = (i * Math.PI) / 12;
@@ -102,7 +102,7 @@ const scallop = `M${Array.from({ length: 24 }, (_, i) => {
 
 export function medal(b, done = true) {
   const [f, deep, light, ink] = done ? METAL[b.tier] : ['var(--off)', 'var(--off-deep)', 'var(--off)', 'var(--off-ink)'];
-  const ribbon = done ? ['#00A57B', '#007A5B'] : ['var(--off-deep)', 'var(--off-deep)'];
+  const ribbon = done ? ['#2F7A59', '#1D4A36'] : ['var(--off-deep)', 'var(--off-deep)'];
   return svg(`<svg class="medal" viewBox="0 0 100 112" aria-hidden="true">
     <path d="M30 74L22 108L37 100L46 110L52 78Z" fill="${ribbon[0]}"/><path d="M70 74L78 108L63 100L54 110L48 78Z" fill="${ribbon[1]}"/>
     <path d="${scallop}" transform="translate(0 5)" fill="${deep}" stroke="${deep}" stroke-width="5" stroke-linejoin="round"/>

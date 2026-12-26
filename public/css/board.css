@@ -1,4 +1,4 @@
-.board, .mini-board { --lt: #fff; --dk: #CDEFE5; --co: #3E8F7A; }
+.board, .mini-board { --lt: #F2F6EC; --dk: #86BFA6; --co: #1F5A45; }
 [data-board="madeira"] { --lt: #F3E0C2; --dk: #C58F5C; --co: #6E4320; }
 [data-board="oceano"] { --lt: #EAF4FB; --dk: #7FB4D6; --co: #1F5577; }
 [data-board="ameixa"] { --lt: #F4ECF8; --dk: #B493C9; --co: #57356B; }
@@ -10,19 +10,19 @@
 [data-board="noite"] { --lt: #B9C6E2; --dk: #6F84B4; --co: #17233F; }
 
 .board-box { width: 100%; }
-.board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px var(--line), 0 8px 0 -2px var(--line); touch-action: none; user-select: none; -webkit-user-select: none; }
+.board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 5px; overflow: hidden; box-shadow: 0 6px 0 var(--key-deep); touch-action: none; user-select: none; -webkit-user-select: none; }
 .sqs { position: absolute; inset: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
 .sq { position: relative; background: var(--ltx, none) var(--lt); color: var(--co); }
 .sq.dark { background: var(--dkx, none) var(--dk); }
 .sq:focus-visible { outline-offset: -4px; z-index: 1; }
-.sq span { position: absolute; font-size: clamp(9px, 1.5cqw, 13px); font-weight: 800; line-height: 1; }
+.sq span { position: absolute; font-size: clamp(9px, 1.5cqw, 13px); font-weight: 500; line-height: 1; }
 .sq .rank { top: 5%; left: 5%; } .sq .file { bottom: 5%; right: 6%; }
 .no-coords .sq span { display: none; }
-.sq.last { background: color-mix(in srgb, #FFD43B 55%, var(--lt)); } .sq.dark.last { background: color-mix(in srgb, #FFC800 60%, var(--dk)); }
-.sq.sel { background: color-mix(in srgb, #1CB0F6 50%, var(--lt)); }
-.sq.check { background: radial-gradient(circle, #FF4B4B 20%, color-mix(in srgb, #FF4B4B 45%, var(--lt)) 75%); }
-.sq.ok { background: color-mix(in srgb, #58CC02 60%, var(--lt)); } .sq.bad { background: color-mix(in srgb, #FF4B4B 55%, var(--lt)); }
-.sq.hint { background: color-mix(in srgb, #1CB0F6 45%, var(--lt)); } .sq.threat { background: color-mix(in srgb, #FF9600 60%, var(--lt)); }
+.sq.last { background: color-mix(in srgb, #F4C73A 55%, var(--lt)); } .sq.dark.last { background: color-mix(in srgb, #F2C43C 74%, var(--dk)); }
+.sq.sel { background: color-mix(in srgb, #3C93CE 50%, var(--lt)); }
+.sq.check { background: radial-gradient(circle, #E2503C 20%, color-mix(in srgb, #E2503C 45%, var(--lt)) 75%); }
+.sq.ok { background: color-mix(in srgb, #63B036 60%, var(--lt)); } .sq.bad { background: color-mix(in srgb, #E2503C 55%, var(--lt)); }
+.sq.hint { background: color-mix(in srgb, #3C93CE 45%, var(--lt)); } .sq.threat { background: color-mix(in srgb, #F08C1E 60%, var(--lt)); }
 .sq.dest::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: rgb(10 60 48 / .32); }
 .sq.take::after { content: ""; position: absolute; inset: 5%; border-radius: 50%; border: 5px solid rgb(10 60 48 / .32); }
 
@@ -40,12 +40,12 @@
 .spark { border-radius: 0; box-shadow: none; background: #FFC800; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 4%; height: 4%; margin: 4.25%; }
 
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.arrow { --a: #1CB0F6; opacity: .82; } .arrow.ok { --a: #58CC02; } .arrow.bad { --a: #FF4B4B; } .arrow.threat { --a: #FF9600; }
+.arrow { --a: #3C93CE; opacity: .82; } .arrow.ok { --a: #63B036; } .arrow.bad { --a: #E2503C; } .arrow.threat { --a: #F08C1E; }
 .arrow line { stroke: var(--a); stroke-width: .17; stroke-linecap: round; } .arrow polygon { fill: var(--a); }
 
 .promo { position: absolute; inset: 0; background: rgb(8 20 17 / .45); z-index: 5; }
-.promo-list { position: absolute; top: 0; width: 12.5%; display: flex; flex-direction: column; background: var(--surface); border-radius: 0 0 12px 12px; }
-.promo-list.up { top: auto; bottom: 0; flex-direction: column-reverse; border-radius: 12px 12px 0 0; }
+.promo-list { position: absolute; top: 0; width: 12.5%; display: flex; flex-direction: column; background: var(--surface); border-radius: 0 0 5px 5px; }
+.promo-list.up { top: auto; bottom: 0; flex-direction: column-reverse; border-radius: var(--rs) 12px 0 0; }
 .promo-list button { aspect-ratio: 1; padding: 0; border: 0; background: none; border-radius: 10px; } .promo-list button:hover { background: var(--brand-soft); }
 
 /* Peças. --f cor, --s sombra, --o linha */

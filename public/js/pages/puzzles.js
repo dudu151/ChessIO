@@ -2,6 +2,7 @@
 import { store } from '../core/store.js';
 import { addXp, applyElo, dayKey } from '../core/progress.js';
 import { h, fill, bar } from '../core/ui.js';
+import { icone } from './aprender/icones.js';
 import { icon, sagaz } from '../core/icons.js';
 import { play } from '../core/sound.js';
 import { marca } from '../core/glossario.js';
@@ -15,6 +16,7 @@ const setExtra = (fn) => store.update((s) => { s.puzzleExtra ??= {}; fn(s.puzzle
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const link = (path, cls, ...kids) => h(`a.${cls}`, { href: `#/${path}` }, ...kids);
 const back = () => link('puzzles', 'back', icon('fechar'), h('span', {}, 'Sair'));
+const DESENHO = { cravada: 'alfinete', descoberto: 'cortina', defesa: 'escudo', final: 'coroa' };
 const plain = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
 const say = (...a) => marca(plain(...a));
 // plain: sem palavra tocável. É para a corrida e o teste, onde parar custa tempo.
@@ -50,7 +52,7 @@ function home(el) {
       mode('corrida', 'fogo', 'Corrida de 3 minutos', best ? `Seu recorde: ${best}` : 'Quantos você acha?'),
       mode('erros', 'girar', 'Repetir erros', due ? `${plural(due, 'puzzle', 'puzzles')} para hoje` : waiting ? 'Nada para hoje' : 'O que você errar volta aqui', due ? 'due' : '')),
     h('h2', {}, 'Treino por tema'),
-    h('div.pz-themes', {}, bank.THEMES.map((t) => h('a', { href: `#/puzzles/tema/${t.id}` }, h('b', {}, t.name), h('small', {}, t.tip)))),
+    h('div.pz-themes', {}, bank.THEMES.map((t) => h('a', { href: `#/puzzles/tema/${t.id}` }, h('span.tile.small', {}, icone(DESENHO[t.id] || t.id)), h('b', {}, t.name), h('small', {}, t.tip)))),
     h('p.muted.pz-credit', {}, 'Puzzles do banco aberto do ', h('a', { href: 'https://database.lichess.org/#puzzles', target: '_blank', rel: 'noopener' }, 'Lichess'), ', feito de partidas reais. Licença CC0.',
       s.placement && [' ', link('puzzles/nivel', 'redo', 'Refazer o teste de nível')])));
   return null;

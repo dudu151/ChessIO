@@ -27,6 +27,7 @@ a { color: var(--brand-ink); text-underline-offset: 3px; }
 .btn:hover { background: color-mix(in srgb, var(--k) 88%, #fff); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--kd); }
 .btn.primary { --k: var(--brand); --kd: var(--brand-deep); color: var(--on-brand); font-weight: 600; }
+.btn.primary .ico { filter: brightness(0) opacity(.8); }
 .btn.danger { color: var(--bad-ink); }
 .btn.small { min-height: 38px; padding: 4px 14px; font-size: 15px; }
 .btn.wide { width: 100%; }

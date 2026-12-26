@@ -77,4 +77,4 @@ export const RIVAIS = [
 
 export const rivalFor = (elo) => RIVAIS.find((r) => elo < r.max) || RIVAIS.at(-1);
 export const rivalById = (id, elo = 500) => RIVAIS.find((r) => r.id === id) || rivalFor(elo);
-export const rosto = (r) => svg(`<svg class="rival-face" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${r.cor}"/>${r.art}</svg>`);
+export const rosto = (r) => svg(`<svg class="rival-face" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="120" fill="${r.cor}"/>${r.art}</svg>`);
