@@ -2,6 +2,8 @@
 import { store } from '../core/store.js';
 import { h, fill } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
+import { cena } from '../core/cenario.js';
+import { icone } from './aprender/icones.js';
 import { addXp } from '../core/progress.js';
 import { play } from '../core/sound.js';
 import { UNITS, NODES, currentNode, isOpen } from '../data/trilha.js';
@@ -45,6 +47,9 @@ export const player = (v, extra = '') => h('iframe', {
   title: v.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin',
 });
 
+// Desenho de cada tema, os mesmos da trilha.
+const DESENHO = { '': 'galhos', pensar: 'olho', pecas: 'solta', mates: 'mate1', abertura: 'centro', tatica: 'garfo', gambito: 'presente', plano: 'bandeira', ataque: 'espadas', finais: 'coroa', calculo: 'dez', peoes: 'ilha', profilaxia: 'escudo', estudo: 'livro' };
+
 export function cover(v) {
   const img = h('img', { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: '', loading: 'lazy', width: '320', height: '180' });
   img.addEventListener('error', () => img.remove()); // Sem capa, fica o desenho de trás.
@@ -83,7 +88,7 @@ function mountList(el) {
   const level = pick('level', 'Nível', LEVELS);
   const lang = pick('lang', 'Língua', LANGS);
   for (const [id, name] of [['', 'Todos'], ...Object.entries(TOPICS)]) {
-    chips.append(h('button.v-chip', { 'data-topic': id, onclick: () => { filter.topic = id; draw(); } }, name));
+    chips.append(h('button.v-chip', { 'data-topic': id, onclick: () => { filter.topic = id; draw(); } }, h('span.tile.small', {}, icone(DESENHO[id])), h('span', {}, name)));
   }
   const clear = () => {
     filter = { ...EMPTY };
@@ -100,7 +105,7 @@ function mountList(el) {
   }
 
   el.append(
-    h('header.v-head', {}, h('h1', {}, 'Vídeos'), h('p.muted', {}, 'Veja, pense, responda. Depois treine o tema.')),
+    h('header.v-head.capa', {}, h('div', {}, h('h1', {}, 'Vídeos'), h('p.muted', {}, 'Veja, pense, responda. Depois treine o tema.')), cena('tv')),
     h('section.v-now', { 'aria-label': 'Para você agora' },
       h('div', {}, h('h2', {}, 'Para você agora'), h('p.muted', {}, `Sua unidade: ${now.unit.title}`)),
       h('div.v-grid', {}, now.list.map((v) => card(v, s.videos)))),

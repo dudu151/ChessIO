@@ -1,19 +1,25 @@
 // Trilha de lições: placas em losango sobre um chão de tabuleiro.
 // Tudo cai na malha: --a e --b são meia largura e meia altura da casa. Ver .trilha em css/pages.css.
 import { store } from '../core/store.js';
-import { h, svg, toast } from '../core/ui.js';
+import { dialog, h, svg, toast } from '../core/ui.js';
 import { calm } from '../core/anim.js';
 import { icon, sagaz } from '../core/icons.js';
 import { RANKS } from '../core/progress.js';
 import { whenNear } from '../core/perto.js';
 import { SECTIONS, UNITS, NODES, READY, LATE, started, currentNode, isOpen, canSkip } from '../data/trilha.js';
 import { FALAS } from './aprender/falas.js';
-import { placa, enfeite, pedestal } from './aprender/desenho.js';
+import { cena, enfeite, pedestal } from '../core/cenario.js';
+import { placa } from './aprender/desenho.js';
 
 // Casa de cada placa, contando do meio. Vai e volta de um em um.
-const ZIG = [0, -1, -2, -1, 0, 1, 2, 1];
-// Peças soltas no chão: em que placa da unidade ficam. O resto da malha escolhe o lado.
-const SOLTAS = [['r', 'p'], ['n', 'b'], ['q', 'p'], ['b', 'n'], ['k', 'r'], ['p', 'q']];
+const ZIG = [0, -1, 0, 1];
+// O lugar de cada seção: cenas grandes ao lado da trilha, no PC. Desenho em core/cenario.js.
+const LUGAR = {
+  peao: ['barraca', 'caramelo', 'caixote'], cavalo: ['praia', 'siri', 'castelo'],
+  bispo: ['junina'], torre: ['obra'], dama: ['espelho'], rei: ['poltrona'],
+};
+// Peças soltas no chão, uma por unidade.
+const SOLTAS = ['r', 'n', 'q', 'b', 'k', 'p'];
 
 const estrela = (on) => svg(`<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}"><path d="M12 2.5c.7 0 1.1.5 1.4 1.1l2.1 4.7 5 .6c1.4.2 1.8 1.6.8 2.5l-3.7 3.5 1 5.1c.2 1.3-1 2.1-2.1 1.5L12 19l-4.5 2.5c-1.1.6-2.3-.2-2.1-1.5l1-5.1-3.7-3.5c-1-.9-.6-2.3.8-2.5l5-.6 2.1-4.7c.3-.6.7-1.1 1.4-1.1Z"/></svg>`);
 
@@ -32,7 +38,9 @@ export default function mount(el, { nav }) {
     const state = stars ? 'done' : open ? 'open' : 'locked';
     const x = ZIG[z % ZIG.length];
     z += 1;
-    return h('div.node-wrap', { class: now ? 'now' : '', style: { '--x': String(x) } },
+    // Nome no lado livre: a próxima placa vai para o outro.
+    const lado = ZIG[z % ZIG.length] > x ? 'esq' : 'dir';
+    return h('div.node-wrap', { class: `${lado} ${now ? 'now' : ''}`, style: { '--x': String(x) } },
       now && h('span.start', {}, 'Começar'),
       LATE.includes(node.id) && !stars && later && h('span.start.new', {}, 'Nova'),
       h('button.node', {
@@ -56,52 +64,66 @@ export default function mount(el, { nav }) {
       h('div', {}, h('small', {}, i ? 'Próxima seção' : 'Primeira seção'), h('h2', {}, sec.title), h('p', {}, rank.min ? `Elo ${rank.min} em diante` : 'Do zero até 600 de Elo'))));
     for (const [j, u] of sec.units.entries()) {
       const g = UNITS.findIndex((x) => x.id === u.id);
-      const [e1, e2] = SOLTAS[g % SOLTAS.length];
+      const base = z;
+      const path = h('div.path', {}, u.nodes.map((node) => [
+        cur?.id === node.id && h('div.fala', {}, sagaz(Object.keys(lessons).length ? 'normal' : 'feliz'),
+          h('div.bubble', {}, h('b', {}, node.title), h('p', {}, FALAS[node.id] || u.desc))),
+        no(node, u.id)]));
+      // No fim da unidade sobra chão: a peça fica do lado contrário do nome.
+      const solta = h('div.solta', { 'aria-hidden': 'true', style: { '--x': ZIG[z % ZIG.length] > ZIG[(z - 1) % ZIG.length] ? '2' : '-2' } });
+      whenNear(solta, () => solta.append(enfeite(SOLTAS[g % SOLTAS.length])));
+      const nome = LUGAR[sec.rank][j % LUGAR[sec.rank].length];
+      const canto = h('div.canto', { 'aria-hidden': 'true', class: `n-${nome}`, style: { '--par2': String(base % 2) } });
+      whenNear(canto, () => canto.append(cena(nome), enfeite(SOLTAS[(g + 2) % SOLTAS.length])));
+      path.append(solta, canto);
       box.append(h('section.unit', { 'aria-label': u.title },
         h('header.unit-head', {}, h('div', {}, h('small', {}, `Seção ${i + 1}, unidade ${j + 1}`), h('h3', {}, u.title), h('p', {}, u.desc)),
           canSkip(u.id, s) && h('button.btn.small.skip', { onclick: () => nav(`licao/pular-${u.id}`) }, 'Pular para cá'),
-          !READY.includes(u.id) && h('span.tag', {}, 'Em obra')),
-        h('div.path', {}, u.nodes.map((node, k) => {
-          const at = ZIG[z % ZIG.length];
-          const lugar = at <= 0 ? 1 : -1;
-          const solta = k === 1 ? e1 : k === u.nodes.length - 1 ? e2 : null;
-          const fala = cur?.id === node.id && h('div.fala', {}, sagaz(Object.keys(lessons).length ? 'normal' : 'feliz'),
-            h('div.bubble', {}, h('b', {}, node.title), h('p', {}, FALAS[node.id] || u.desc)));
-          const par = [fala, no(node, u.id)];
-          const longe = at === 0 ? 3 * lugar : Math.abs(at) === 1 ? 2 * lugar : lugar;
-          if (solta) {
-            const vaga = h('div.solta', { 'aria-hidden': 'true', style: { '--x': String(longe) } });
-            whenNear(vaga, () => vaga.append(enfeite(solta)));
-            par[1].append(vaga);
-          }
-          return par;
-        }))));
+          !READY.includes(u.id) && h('span.tag', {}, 'Em obra')), path));
     }
     trilha.append(box);
   }
 
-  // Seta que flutua: volta para a lição atual, ou desce para a próxima seção.
+  // Barra fixa: onde você está, lista de lições, seta para voltar e a próxima lição.
   const alvo = trilha.querySelector('.node-wrap.now');
-  const seta = h('button.seta', { onclick: () => {
-    const to = perto() ? proxima() : alvo;
-    to?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: to === alvo ? 'center' : 'start' });
-  } }, svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12.5l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
-  const perto = () => { if (!alvo) return true; const r = alvo.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 60; };
-  const proxima = () => [...trilha.querySelectorAll('.sec-head')].find((x) => x.getBoundingClientRect().top > innerHeight * 0.5);
+  const lugar = h('b');
+  const seta = h('button.barra-b.seta', { hidden: true, 'aria-label': 'Ir para a lição atual', title: 'Ir para a lição atual', onclick: () => alvo.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }) },
+    svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12.5l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
+  const barra = h('div.barra', { role: 'group', 'aria-label': 'Atalhos da trilha' },
+    h('button.barra-b', { 'aria-label': 'Lista de lições', title: 'Lista de lições', onclick: lista },
+      svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M4 3.2 6.8 6 4 8.8 1.2 6ZM4 9.2 6.8 12 4 14.8 1.2 12ZM4 15.2 6.8 18 4 20.8 1.2 18Z" fill="currentColor"/></svg>')),
+    h('div.barra-onde', {}, h('small', {}, 'Seção'), lugar),
+    seta,
+    cur && h('button.btn.primary.barra-ir', { onclick: () => nav(`licao/${cur.id}`) }, 'Próxima lição'));
+  const secs = [...trilha.querySelectorAll('.sec')];
   let id = 0;
   const olha = () => {
     id = 0;
-    const aqui = perto();
-    const cima = !aqui && alvo.getBoundingClientRect().top < 0;
-    seta.classList.toggle('cima', cima);
-    seta.hidden = aqui && !proxima();
-    seta.setAttribute('aria-label', aqui ? 'Descer para a próxima seção' : 'Ir para a lição atual');
+    const meio = innerHeight * 0.45;
+    const i = Math.max(0, secs.findLastIndex((x) => x.getBoundingClientRect().top < meio));
+    lugar.textContent = SECTIONS[i].title;
+    barra.className = `barra k-${SECTIONS[i].rank}`;
+    if (!alvo) return;
+    const r = alvo.getBoundingClientRect();
+    seta.hidden = r.bottom > 90 && r.top < innerHeight - 150;
+    seta.classList.toggle('cima', r.top < 0);
   };
   const rola = () => { id ||= requestAnimationFrame(olha); };
   addEventListener('scroll', rola, { passive: true });
   addEventListener('resize', rola);
 
-  el.append(trilha, seta);
+  function lista() {
+    const fecha = (e) => e.currentTarget.closest('dialog').dispatchEvent(new Event('cancel'));
+    dialog({ title: 'Lições', actions: [{ label: 'Fechar', value: null }], body: h('div.lista', {}, SECTIONS.map((sec) => h('section', { class: `k-${sec.rank}` }, h('h3', {}, sec.title),
+      sec.units.map((u) => h('details', { open: u.id === cur?.unit }, h('summary', {}, u.title, h('span', {}, READY.includes(u.id) ? `${u.nodes.filter((x) => lessons[x.id]).length}/${u.nodes.length}` : 'Em obra')),
+        h('ul', {}, u.nodes.map((x) => {
+          const open = isOpen(x.id, lessons, s);
+          return h('li', {}, h('button', { disabled: !open, class: x.id === cur?.id ? 'now' : '', onclick: (e) => { fecha(e); nav(`licao/${x.id}`); } }, x.title,
+            lessons[x.id] ? h('span.stars', { 'aria-label': `${lessons[x.id].stars} de 3 estrelas` }, [1, 2, 3].map((k) => estrela(k <= lessons[x.id].stars))) : !open && icon('cadeado')));
+        }))))))) });
+  }
+
+  el.append(trilha, barra);
   if (cur && cur !== NODES[0]) alvo?.scrollIntoView({ block: 'center' });
   olha();
   return () => { cancelAnimationFrame(id); removeEventListener('scroll', rola); removeEventListener('resize', rola); };

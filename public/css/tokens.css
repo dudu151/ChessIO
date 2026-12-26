@@ -5,7 +5,7 @@
    Cor cheia no lugar de contorno. --r painel, --rs botão e campo. Losango é a forma da casa. */
 :root {
   color-scheme: light;
-  --bg: #EEF0EA; --surface: #fff; --sunk: #E3E6DD; --line: #D3D8CB; --edge-line: #C3C9BA;
+  --bg: #EEF0EA; --surface: #fff; --sunk: #E3E6DD; --line: #D3D8CB;
   --ink: #20281F; --muted: #566053; --off: #D9DDD1; --off-deep: #B3BAA9; --off-ink: #6E7768;
   --brand: #F58634; --brand-deep: #B9520D; --brand-soft: #FFE2CB; --brand-ink: #9C410A; --on-brand: #2B1204;
   --ok: #5FA83A; --ok-deep: #39761C; --ok-soft: #DCEFCC; --ok-ink: #2C6413;
@@ -18,22 +18,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #171B18; --surface: #232924; --sunk: #2F3730; --line: #39423A; --edge-line: #161A17;
-    --ink: #EEF1E9; --muted: #A9B3A6; --off: #343C35; --off-deep: #222823; --off-ink: #8A9587;
+    --bg: #1D1B18; --surface: #2A2723; --sunk: #37332E; --line: #433E38;
+    --ink: #F3F0E9; --muted: #B4ADA2; --off: #3B3732; --off-deep: #141210; --off-ink: #968E82;
     --brand-soft: #4A2B17; --brand-ink: #FFA566;
     --ok-soft: #263B1A; --ok-ink: #A3DB7F; --bad-soft: #48231C; --bad-ink: #FF9F8E;
     --orange-ink: #FFB45E; --gold-ink: #F7CC5C;
-    --key: #3C463D; --key-deep: #121613; --side: #101411; --side-hi: #263029; --side-ink: #A9B3A6; --shade: rgb(0 0 0 / .3);
+    --key: #454039; --key-deep: #13110F; --side: #131210; --side-hi: #2C2925; --side-ink: #B4ADA2; --shade: rgb(0 0 0 / .3);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171B18; --surface: #232924; --sunk: #2F3730; --line: #39423A; --edge-line: #161A17;
-  --ink: #EEF1E9; --muted: #A9B3A6; --off: #343C35; --off-deep: #222823; --off-ink: #8A9587;
+  --bg: #1D1B18; --surface: #2A2723; --sunk: #37332E; --line: #433E38;
+  --ink: #F3F0E9; --muted: #B4ADA2; --off: #3B3732; --off-deep: #141210; --off-ink: #968E82;
   --brand-soft: #4A2B17; --brand-ink: #FFA566;
   --ok-soft: #263B1A; --ok-ink: #A3DB7F; --bad-soft: #48231C; --bad-ink: #FF9F8E;
   --orange-ink: #FFB45E; --gold-ink: #F7CC5C;
-  --key: #3C463D; --key-deep: #121613; --side: #101411; --side-hi: #263029; --side-ink: #A9B3A6; --shade: rgb(0 0 0 / .3);
+  --key: #454039; --key-deep: #13110F; --side: #131210; --side-hi: #2C2925; --side-ink: #B4ADA2; --shade: rgb(0 0 0 / .3);
 }
 
 /* Cor de cada faixa, na trilha, na escada e no perfil. --lit: a que está acesa. */

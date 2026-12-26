@@ -4,6 +4,7 @@ import { addXp, applyElo, dayKey } from '../core/progress.js';
 import { h, fill, bar } from '../core/ui.js';
 import { icone } from './aprender/icones.js';
 import { icon, sagaz } from '../core/icons.js';
+import { cena } from '../core/cenario.js';
 import { play } from '../core/sound.js';
 import { marca } from '../core/glossario.js';
 import * as bank from '../data/puzzles/bank.js';
@@ -47,7 +48,7 @@ function home(el) {
       h('div', {}, h('h2', {}, 'Qual é o seu nível?'), h('p', {}, 'Uns 5 minutos, de 12 a 15 puzzles. Eles sobem e descem até achar o seu Elo.')),
       link('puzzles/nivel', 'btn.primary', 'Fazer o teste')),
     h('div.pz-modes', {},
-      mode('treino', 'puzzle', 'Treino no seu Elo', `Seu Elo de puzzle: ${s.elo.puzzle}`, 'main'),
+      h('a.pz-mode.main', { href: '#/puzzles/treino' }, cena('quebra'), h('span', {}, h('b', {}, 'Treino no seu Elo'), h('small', {}, `Seu Elo de puzzle: ${s.elo.puzzle}`))),
       mode('dia', 'sol', 'Puzzle do dia', didDaily ? 'Feito. Amanhã tem outro.' : 'Um por dia, vale 10 XP', didDaily ? 'did' : ''),
       mode('corrida', 'fogo', 'Corrida de 3 minutos', best ? `Seu recorde: ${best}` : 'Quantos você acha?'),
       mode('erros', 'girar', 'Repetir erros', due ? `${plural(due, 'puzzle', 'puzzles')} para hoje` : waiting ? 'Nada para hoje' : 'O que você errar volta aqui', due ? 'due' : '')),

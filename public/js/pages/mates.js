@@ -4,6 +4,7 @@ import { store } from '../core/store.js';
 import { addXp } from '../core/progress.js';
 import { h, fill } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
+import { cena } from '../core/cenario.js';
 import { Board } from '../core/board.js';
 import { whenNear } from '../core/perto.js';
 import { getEngine } from '../core/engine.js';
@@ -50,7 +51,7 @@ function list(el) {
       isDone(m) ? h('span.mt-ok', {}, icon('certo'), 'Feito') : n > 0 && h('span.muted', {}, `${n} de ${NEED(m)}`));
   };
   el.append(h('div.mt-list', {},
-    h('header', {}, h('h1', {}, 'Como dar mate'), h('p.muted', {}, got ? `${got} de ${MATES.length} mates feitos.` : 'Do fácil ao difícil. Veja o desenho, siga os passos, treine.')),
+    h('header.capa', {}, h('div', {}, h('h1', {}, 'Como dar mate'), h('p.muted', {}, got ? `${got} de ${MATES.length} mates feitos.` : 'Do fácil ao difícil. Veja o desenho, siga os passos, treine.')), cena('tombado')),
     LEVELS.map((l) => h('section', {}, h('h2', {}, l.name), h('p.muted', {}, l.desc), h('div.mt-grid', {}, MATES.filter((m) => m.level === l.id).map(card))))));
   return () => boards.forEach((b) => b.destroy());
 }

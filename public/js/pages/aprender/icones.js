@@ -16,7 +16,7 @@ const I = {
   tres: `${l('M12 6v14M5 13h14', 5)}${l('M30 7l11 11M41 7L30 18', 5)}${l('M24 27v9', 6)}<circle cx="24" cy="44" r="3.2"/>`,
   olho: `${f('M2 25Q24-3 46 25 24 51 2 25ZM24 14a11 11 0 1 0 .1 0Z')}<circle cx="25" cy="24" r="6"/>`,
   escudo: f('M24 2 43 9v13C43 34 35 42 24 47 13 42 5 34 5 22V9ZM21 34 36 18l-4-4-11 12-5-5-4 4Z'),
-  armadilha: `${f('M4 30 8 18l5 6 4-9 6 8 6-8 4 9 6-6 4 12Z')}${l('M3 36Q24 46 45 36', 4.5)}${p('p', 14, -5, 0.2)}`,
+  armadilha: `${l('M30 9V29q0 13-12 13T6 30V24', 6)}${f('M1 27 6 13 16 24Z')}<circle cx="30" cy="7" r="3.6" fill="none" stroke="currentColor" stroke-width="4"/>${p('p', 21, 14, 0.3)}`,
   relogio: `${f('M4 16h40a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3ZM14 21a8 8 0 1 0 .1 0ZM34 21a8 8 0 1 0 .1 0Z')}${l('M14 24v5l3 2M34 24v5h-4', 2.6)}${f('M9 7h10v6H9ZM29 10h10v3H29Z')}`,
   solta: `${p('n', 7, 7, 0.34)}<circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="7 8"/>`,
   mira: `<rect x="17" y="17" width="14" height="14" rx="2"/>${l('M4 4l9 9M13 5v8H5M44 4l-9 9M35 5v8h8M24 46V36M18 40l6-5 6 5', 3.8)}`,
@@ -69,7 +69,7 @@ const I = {
   chefep: chefe('p'), chefen: chefe('n'), chefeb: chefe('b'), chefer: chefe('r'), chefeq: chefe('q'), chefek: chefe('k'),
 };
 
-const TEMA = {
+export const TEMA = {
   'pense-0': 'letras', 'pense-roque': 'roque', 'pense-1': 'tres', 'pense-2': 'olho', 'pense-3': 'escudo', 'pense-4': 'armadilha', 'pense-5': 'relogio',
   'graca-1': 'solta', 'graca-2': 'mira', 'graca-3': 'balanca', 'graca-4': 'mao', 'graca-5': 'guarda',
   'mates1-1': 'escada', 'mates1-2': 'casal', 'mates1-3': 'corredor', 'mates1-4': 'mate1', 'mates1-5': 'corre',
@@ -85,6 +85,7 @@ const TEMA = {
   'profilaxia-1': 'escudo', 'profilaxia-2': 'olho', 'profilaxia-3': 'solta', 'profilaxia-4': 'boia', 'profilaxia-5': 'chefeq',
   'mestre-1': 'livro', 'mestre-2': 'ponte', 'mestre-3': 'lupa', 'mestre-4': 'galhos', 'mestre-5': 'chefek',
 };
+export const DESENHOS = Object.keys(I);
 export const desenhoTema = (id) => I[TEMA[id]] || I.centro;
 // Pelo nome do desenho, para outras páginas.
 export const icone = (nome) => svg(`<svg class="tema" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${I[nome] || I.centro}</svg>`);
