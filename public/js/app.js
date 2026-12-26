@@ -117,3 +117,4 @@ addEventListener('chessio:xp', ({ detail }) => {
   if (detail.levelUp) { toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 }); play('win'); }
 });
 go();
+import('./core/badges.js').then((m) => m.watchBadges());
