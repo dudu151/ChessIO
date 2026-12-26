@@ -1,5 +1,8 @@
-// Instrumentos do ChessIO: madeira, marimba, sino e sopro. Tudo sintetizado aqui.
+// Instrumentos do ChessIO: madeira gravada, tecla, sino e sopro. O resto é sintetizado aqui.
+// 'win' usa marimba, bell, whoosh, brass, choir, cymbal e pop: não mexa neles, o dono aprovou.
 // Toque (k): { ctx, out, t, rnd, end }. Tempo "at" conta em segundos a partir de k.t.
+
+import { woodTake } from './madeira.js';
 
 const ZERO = 0.0001;
 const cache = new WeakMap(); // ctx -> { ruido, sala }
@@ -86,25 +89,65 @@ function noise(k, { f, to = null, q = 1, at = 0, dur, vol, attack = 0.001, type 
 
 const wobble = (k, by) => 1 + (k.rnd() * 2 - 1) * by;
 
-// Aperta o pico da batida como a madeira faz. Fica mais cheia sem estourar.
-const PRESS = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.6) / Math.tanh(2.6));
+// Peça na madeira. kind: move, rival ou bate (peça em peça). rate: maior é peça menor. low: abafa acima daqui, em Hz.
+// Usa a gravação; enquanto ela não chega, usa a síntese.
+export function wood(k, at, { kind = 'move', rate = 1, vol = 1, low = 0 } = {}) {
+  const speed = rate * wobble(k, 0.018);
+  const v = vol * wobble(k, 0.07);
+  const take = woodTake(kind, k.rnd());
+  let bus = k.bus;
+  if (low) {
+    bus = k.ctx.createBiquadFilter();
+    bus.type = 'lowpass';
+    bus.frequency.value = low;
+    bus.connect(k.bus);
+  }
+  if (!take) { knock({ ...k, bus }, at, kind, speed, v); k.end = Math.max(k.end, at + 0.18); return; }
+  const src = k.ctx.createBufferSource();
+  const g = k.ctx.createGain();
+  src.buffer = take;
+  src.playbackRate.value = speed;
+  g.gain.value = v;
+  src.connect(g).connect(bus);
+  src.start(k.t + at);
+  k.end = Math.max(k.end, at + take.duration / speed);
+}
 
-// Peça batendo na madeira: estalo do contato, corpo da tábua, modos da madeira.
-// f: tom do corpo. hard: 0 feltro, 1 madeira seca.
-export function wood(toque, at, { f = 175, vol = 1, hard = 0.7 } = {}) {
+// Reserva sintetizada: ruído do contato, corpo da tábua e modos da madeira fora de harmonia. [Hz, força, segundos]
+const MODES = {
+  move: [[218, 0.17, 0.12], [347, 0.17, 0.11], [803, 0.22, 0.085], [1290, 0.18, 0.07], [1830, 0.12, 0.055], [2610, 0.05, 0.04]],
+  rival: [[166, 0.17, 0.13], [262, 0.2, 0.12], [610, 0.24, 0.095], [985, 0.16, 0.075], [1400, 0.09, 0.06], [1960, 0.04, 0.045]],
+  bate: [[640, 0.12, 0.06], [1130, 0.24, 0.055], [1470, 0.18, 0.05], [2430, 0.18, 0.045], [3510, 0.06, 0.03]],
+};
+// Aperta o pico: a batida fica cheia sem estourar.
+const PRESS = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.4) / Math.tanh(2.4));
+function knock(toque, at, kind, speed, v) {
   const press = toque.ctx.createWaveShaper();
+  const g = toque.ctx.createGain();
   press.curve = PRESS;
-  press.connect(toque.bus);
+  g.gain.value = 0.74 * v;
+  press.connect(g).connect(toque.bus);
   const k = { ...toque, bus: press };
-  const p = f * wobble(k, 0.045);
-  const v = vol * wobble(k, 0.09);
-  tone(k, { f: p, from: p * 1.45, at, dur: 0.17, vol: 0.62 * v, attack: 0.0015 });
-  tone(k, { f: p * 2.42 * wobble(k, 0.02), at, dur: 0.115, vol: 0.4 * v });
-  tone(k, { f: p * 4.35 * wobble(k, 0.03), at, dur: 0.07, vol: 0.2 * hard * v });
-  tone(k, { f: p * 6.9 * wobble(k, 0.03), at, dur: 0.045, vol: 0.1 * hard * v });
-  noise(k, { f: p * 3.4, q: 1.6, at, dur: 0.075, vol: 0.75 * v });
-  noise(k, { f: 2600 * wobble(k, 0.12), q: 0.8, at, dur: 0.022, vol: 0.55 * hard * v });
-  toque.end = Math.max(toque.end, k.end);
+  for (const [f, a, dur] of MODES[kind]) tone(k, { f: f * speed * wobble(k, 0.03), at, dur, vol: a * 1.25, attack: 0.0008 });
+  const mid = { move: 900, rival: 650, bate: 1900 }[kind] * speed;
+  noise(k, { f: mid, q: 0.8, at, dur: 0.06, vol: 1.2 });
+  noise(k, { f: mid * 2.4, q: 1, at, dur: 0.01, vol: 0.25 });
+}
+
+// Tecla de madeira macia, entre marimba e kalimba. Base de todos os prêmios.
+export function tecla(k, f, at, { vol = 1, dur = 0.5 } = {}) {
+  tone(k, { f, at, dur, vol: 0.46 * vol, attack: 0.005 });
+  tone(k, { f: f * 1.002, at, dur: dur * 0.7, vol: 0.12 * vol, attack: 0.005, type: 'triangle' });
+  // Nota grave ganha mais oitava: alto-falante de celular quase não toca abaixo de 400 Hz.
+  tone(k, { f: f * 2.001, at, dur: dur * (f < 400 ? 0.7 : 0.45), vol: (f < 400 ? 0.32 : 0.1) * vol, attack: 0.004 });
+  if (f * 3.93 < 5200) tone(k, { f: f * 3.93, at, dur: Math.min(0.11, dur * 0.35), vol: 0.06 * vol, attack: 0.003 });
+  noise(k, { f: Math.min(1100, f * 1.5), q: 1, at, dur: 0.018, vol: 0.1 * vol, attack: 0.002 });
+}
+
+// Sino macio: entra devagar e não chia.
+export function sininho(k, f, at, { vol = 1, dur = 0.7 } = {}) {
+  tone(k, { f, at, dur, vol: 0.26 * vol, attack: 0.008 });
+  if (f * 2.76 < 5200) tone(k, { f: f * 2.76, at, dur: dur * 0.25, vol: 0.03 * vol, attack: 0.006 });
 }
 
 // Marimba: nota redonda com batida de baqueta macia.

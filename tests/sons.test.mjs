@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { Chess } from '../public/vendor/chess.js';
 import { SOUNDS, climb, hz } from '../public/js/core/som/receitas.js';
+import { KINDS, SLOT, FILE_RATE, pick } from '../public/js/core/som/madeira.js';
 import { soundPrefs, canPlay, gainOf, pickSounds, startAt, moveSound, countRight } from '../public/js/core/som/regras.js';
 import { play, preview } from '../public/js/core/sound.js';
 import { merge, DEFAULTS } from '../public/js/core/store.js';
@@ -59,8 +61,55 @@ test('acertos seguidos sobem de tom e erro zera', () => {
   assert.equal(countRight(run, 'win', 5000).n, 3);
   assert.equal(countRight(run, 'wrong', 5000).n, 0);
   assert.equal(countRight(run, 'right', 999999).n, 1);
-  for (let i = 1; i < 6; i += 1) assert.ok(climb(i) > climb(i - 1));
+  const top = (i) => climb(i).map(hz);
+  for (let i = 0; i < 5; i += 1) assert.ok(top(i)[1] > top(i)[0], 'certo tem de subir');
+  for (let i = 1; i < 5; i += 1) assert.ok(top(i)[0] > top(i - 1)[0] && top(i)[1] > top(i - 1)[1]);
+  assert.deepEqual(climb(9), climb(4));
   assert.equal(Math.round(hz('C#5')), 554);
+});
+
+test('tudo em ré maior, como a vitória', () => {
+  const code = readFileSync(new URL('../public/js/core/som/receitas.js', import.meta.url), 'utf8');
+  const notes = [...code.matchAll(/'([A-G]#?)\d'/g)].map((m) => m[1]);
+  assert.ok(notes.length > 60);
+  assert.deepEqual([...new Set(notes)].filter((n) => !['D', 'E', 'F#', 'G', 'A', 'B', 'C#'].includes(n)), []);
+});
+
+test('código que faz a vitória não mudou', () => {
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/export /g, '');
+  const blocks = (s) => s.split(/\n(?=(?:const|function|\/\/) )/).map((b) => b.replace(/^ *\/\/.*$/gm, '').trim()).filter(Boolean);
+  const now = (read('../public/js/core/som/instrumentos.js') + read('../public/js/core/som/receitas.js')).replace(/^ *\/\/.*$/gm, '');
+  const old = blocks(read('./e2e/dados/win-aprovado.js').replace(/^.*\n/, '').replace('const SOUNDS = {\n', '// \n'));
+  assert.ok(old.length > 12);
+  for (const b of old) assert.ok(now.includes(b), `mudou: ${b.slice(0, 80)}`);
+});
+
+test('batida nunca repete a última e todas saem', () => {
+  for (const n of Object.values(KINDS)) {
+    const seen = new Set();
+    let last;
+    for (let i = 0; i < 400; i += 1) { const now = pick(n, last, Math.random()); assert.ok(now >= 0 && now < n && now !== last); seen.add(last = now); }
+    assert.equal(seen.size, n);
+  }
+});
+
+test('arquivo de madeira: leve, certo, sem estalo e com licença', () => {
+  const b = readFileSync(new URL('../public/sons/madeira.wav', import.meta.url));
+  assert.ok(b.length < 250 * 1024);
+  assert.deepEqual([b.toString('latin1', 0, 4), b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], ['RIFF', 1, 1, FILE_RATE, 16]);
+  const n = SLOT * FILE_RATE;
+  const count = Object.values(KINDS).reduce((a, v) => a + v, 0);
+  assert.equal((b.length - 44) / 2, n * count);
+  const at = (i) => Math.abs(b.readInt16LE(44 + i * 2)) / 32768;
+  for (let s = 0; s < count; s += 1) {
+    const x = Array.from({ length: n }, (_, i) => at(s * n + i));
+    const top = Math.max(...x);
+    assert.ok(top > 0.3 && top < 0.89, `pico ${s}: ${top}`);
+    assert.ok(x[0] < 0.01 && x.slice(-60).every((v) => v < 0.001), `estalo na ponta de ${s}`);
+    assert.ok(x.findIndex((v) => v > top * 0.3) < FILE_RATE * 0.004, `batida ${s} atrasada`);
+  }
+  const credit = new URL('../public/sons/CREDITOS.md', import.meta.url);
+  assert.ok(existsSync(credit) && /CC0/.test(readFileSync(credit, 'utf8')));
 });
 
 test('sem navegador não dá erro', async () => {
