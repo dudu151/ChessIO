@@ -12,6 +12,7 @@ export const DEFAULTS = {
     board: 'menta',
     coords: true,
     sound: true,
+    motion: 'auto', // auto | on | off. Ver core/anim.js
     coach: 'guiado', // guiado | aviso | livre
   },
   xp: 0,

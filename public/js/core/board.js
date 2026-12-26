@@ -174,7 +174,8 @@ export class Board {
       }
     }
     this.pieces = next;
-    const land = animate && !calm() ? this.#animate(next, free, born) : this.#still(next, free);
+    const plain = animate && calm() && store.get().prefs.motion !== 'off';
+    const land = animate && !calm() ? this.#animate(next, free, born) : plain ? this.#glide(next, free) : this.#still(next, free);
     this.#mate(land);
     return land;
   }
@@ -191,6 +192,16 @@ export class Board {
       this.#put(p, sq);
     }
     return 0;
+  }
+
+  // Menos movimento: só o deslize, para dar para ver qual peça andou.
+  #glide(next, free) {
+    const movers = [...next].filter(([sq, p]) => p.at && p.at !== sq);
+    const from = movers.map(([, p]) => this.#where(p).from);
+    this.#still(next, free);
+    if (!movers.length || movers.length > 2) return 0;
+    movers.forEach(([, p], i) => { p.run = p.el.animate([{ transform: from[i] }, { transform: p.el.style.transform }], { duration: 200, easing: 'ease-out' }); });
+    return 180;
   }
 
   #animate(next, free, born) {
