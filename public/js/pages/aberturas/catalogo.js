@@ -1,6 +1,6 @@
 // Catálogo com filtros e a fila de revisão.
 import { h, fill } from '../../core/ui.js';
-import { icon, galope } from '../../core/icons.js';
+import { icon, sagaz } from '../../core/icons.js';
 import { ABERTURAS } from '../../data/aberturas/index.js';
 import { joga } from './linhas.js';
 import { paraHoje, sabidas } from './revisao.js';
@@ -44,7 +44,7 @@ export function catalogo(el) {
 
   el.append(h('div.ab-cat', {},
     h('div', {}, h('h1', {}, 'Gambitos e aberturas'), h('p.muted', {}, 'Entenda o porquê de cada lance. Depois jogue de memória.')),
-    h('section.card.ab-hoje', {}, galope(hoje ? 'normal' : 'feliz'),
+    h('section.card.ab-hoje', {}, sagaz(hoje ? 'normal' : 'feliz'),
       h('div.grow', {}, h('h3', {}, 'Para revisar hoje'),
         h('p.muted', {}, hoje ? `${hoje} ${hoje === 1 ? 'linha espera' : 'linhas esperam'} você. Até 15 XP cada.` : 'Nada por agora. Aprenda uma linha e ela volta amanhã.')),
       hoje > 0 && h('a.btn.primary', { href: '#/aberturas/revisar' }, icon('raio'), 'Revisar')),

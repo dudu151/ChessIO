@@ -1,6 +1,6 @@
 /* Gambitos e aberturas */
 .ab-cat, .ab-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.ab-hoje { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; } .ab-hoje .galope { width: 64px; flex: none; } .ab-hoje .grow { min-width: 180px; }
+.ab-hoje { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; } .ab-hoje .sagaz { width: 64px; flex: none; } .ab-hoje .grow { min-width: 180px; }
 
 .ab-filtros { display: grid; gap: 10px; }
 .ab-filtro { display: flex; align-items: center; gap: 12px; } .ab-filtro > span { width: 116px; flex: none; color: var(--muted); font-weight: 800; }

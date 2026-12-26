@@ -1,6 +1,6 @@
 // Peças de tela usadas por todas as partes de Aberturas.
 import { h, fill, bar } from '../../core/ui.js';
-import { icon, galope } from '../../core/icons.js';
+import { icon, sagaz } from '../../core/icons.js';
 import { glyph, pieceSvg } from '../../core/pieces.js';
 import { Board } from '../../core/board.js';
 import { store } from '../../core/store.js';
@@ -43,8 +43,8 @@ export function notaTag(cp) {
 
 export const lista = (itens) => h('ul.ab-lista', {}, itens.map((t) => h('li', {}, t)));
 
-// Fala do Galope com título e texto.
-export const fala = (humor, ...kids) => h('div.coach-row', {}, galope(humor), h('div.bubble', { 'aria-live': 'polite' }, kids));
+// Fala da Sagaz com título e texto.
+export const fala = (humor, ...kids) => h('div.coach-row', {}, sagaz(humor), h('div.bubble', { 'aria-live': 'polite' }, kids));
 
 // Caixa com o último lance do rival e o motivo dele.
 export const caixaRival = (m) => m && h('div.ab-rival', { class: m.erro ? 'erro' : '' },
