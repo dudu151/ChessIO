@@ -60,7 +60,7 @@ async function solve(t, step, { wrong = false } = {}) {
   if (step.type === 'texto') { await main(page).click(); return; }
   if (step.type === 'escolha') {
     const o = step.options.find((x) => !!x.ok !== wrong);
-    await page.locator('.option', { hasText: o.text }).first().click();
+    await page.locator('.option').filter({ has: page.getByText(o.text, { exact: true }) }).click();
     await main(page).click();
   } else if (step.type === 'ameaca') {
     await tap(wrong ? ['a1', 'h8', 'a8'].find((s) => !step.targets.includes(s)) : step.targets[0]);
@@ -256,6 +256,19 @@ try {
       await page.waitForSelector('.end');
       assert.equal((await state(page)).lessons['mates1-5'].stars, 3);
       e.destroy();
+      await t.ctx.close();
+    })(),
+    // Passo de vídeo, com arquivo de lição e player de mentira. Sem internet.
+    (async () => {
+      const t = await open();
+      await t.page.route('**/licoes/pense.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export default { 'pense-1': { xp: 10, steps: [{ type: 'video', id: 'AAAAAAAAAAA', title: 'Teste', channel: 'Canal', lang: 'en', start: 5 }] } };" }));
+      await t.page.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'ok' }));
+      await t.go('licao/pense-1');
+      const src = await t.page.locator('.video-box iframe').getAttribute('src');
+      assert.equal(src, 'https://www.youtube-nocookie.com/embed/AAAAAAAAAAA?rel=0&start=5');
+      await t.page.getByText('Vídeo em inglês').waitFor();
+      await main(t.page).click();
+      await t.page.waitForSelector('.end');
       await t.ctx.close();
     })(),
   ]);
