@@ -1,0 +1,26 @@
+/* Desenho vivo. Quem pede menos movimento fica sem: ver fim. */
+.sagaz { overflow: visible; }
+.sagaz g[class^="s-"] { transform-box: fill-box; }
+.s-head { transform-origin: 50% 100%; animation: s-breathe 3.6s ease-in-out infinite; }
+.s-ear { transform-origin: 50% 100%; }
+.s-ear.l { animation: s-ear 5.2s ease-in-out infinite; }
+.s-ear.r { animation: s-ear 6.8s ease-in-out 1.7s infinite reverse; }
+.s-eyes { transform-origin: 50% 50%; animation: s-blink 4.3s linear infinite; }
+.m-feliz .s-eyes { animation: none; }
+.m-feliz .s-head { animation: s-hop .6s cubic-bezier(.3, 1.6, .5, 1) 2, s-breathe 3.6s ease-in-out 1.2s infinite; }
+.m-pensa .s-head { animation: s-think 3.2s ease-in-out infinite; }
+.m-pensa .s-brow { animation: s-brow 3.2s ease-in-out infinite; }
+.m-triste .s-head { animation: s-no .5s ease-in-out 1, s-breathe 4.8s ease-in-out .5s infinite; }
+.m-triste .s-ear.l { transform: rotate(-16deg); animation: none; } .m-triste .s-ear.r { transform: rotate(16deg); animation: none; }
+@keyframes s-breathe { 50% { transform: translateY(1.5px) scale(1.012, .985); } }
+@keyframes s-ear { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-9deg); } 94% { transform: rotate(5deg); } 97% { transform: rotate(-3deg); } }
+@keyframes s-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+@keyframes s-hop { 40% { transform: translateY(-8px) rotate(-4deg); } 70% { transform: translateY(1px) scale(1.04, .95); } }
+@keyframes s-think { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(5deg); } }
+@keyframes s-brow { 50% { transform: translateY(-3px); } }
+@keyframes s-no { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 1.4s ease-in-out infinite; }
+@keyframes flame { 30% { transform: scale(.95, 1.05) skewX(2deg); } 65% { transform: scale(1.04, .96) skewX(-2deg); } }
+.node.open .ico, .node.open .glyph-ico { transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+.node.open:hover .ico, .node.open:hover .glyph-ico { transform: scale(1.15) rotate(-8deg); }
+@media (prefers-reduced-motion: reduce) { .sagaz g, .flame { animation: none !important; } }

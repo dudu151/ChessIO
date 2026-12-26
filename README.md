@@ -12,4 +12,4 @@ Progresso fica salvo no navegador. Ainda não tem conta, amigos nem partida onli
 
 - Stockfish 19 (stockfish.js, Nathan Rugg): GPL-3.0. Texto em `public/vendor/stockfish/Copying.txt`. Fonte: https://github.com/nmrugg/stockfish.js
 - chess.js: BSD-2-Clause. Nunito: OFL-1.1.
-- Peças e o cavalo Galope foram desenhados para este projeto.
+- Peças e a raposa Sagaz foram desenhados para este projeto.
