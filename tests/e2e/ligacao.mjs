@@ -14,7 +14,7 @@ try {
   // Acha o mate pela posição na tela e joga com clique.
   const [from, to] = await page.evaluate(async () => {
     const { Chess } = await import('./vendor/chess.js');
-    const { load } = await import('./js/data/puzzles/bank.js');
+    const { loadBand: load } = await import('./js/data/puzzles/bank.js');
     const seen = [...document.querySelectorAll('.sq')].map((s) => `${s.dataset.sq}${s.getAttribute('aria-label')}`).sort().join();
     const N = { p: 'peão', n: 'cavalo', b: 'bispo', r: 'torre', q: 'dama', k: 'rei' };
     for (const b of [400, 600, 800, 1000]) for (const p of await load(b)) {
