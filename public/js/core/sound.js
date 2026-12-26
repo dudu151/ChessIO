@@ -1,32 +1,71 @@
-// Som feito na hora com WebAudio. Sem arquivo.
+// Som feito na hora com WebAudio. Sem arquivo. Receitas em som/receitas.js.
+// play(nome): move, rival, capture, castle, promote, check, illegal, lowtime, start, end,
+// tap, xp, right, wrong, combo, streak, win, lesson, badge, level.
 import { store } from './store.js';
+import { SOUNDS, strike } from './som/receitas.js';
+import { canPlay, soundPrefs, gainOf, pickSounds, startAt, countRight } from './som/regras.js';
+
+export { moveSound } from './som/regras.js';
 
 let ctx = null;
+let master = null;
+let now = null; // { name, at, out, end }
+let asked = null; // pedidos deste instante
+let run = { n: 0, ms: 0 };
 
-// [freq, início, duração, forma, volume]
-const SOUNDS = {
-  move: [[210, 0, 0.07, 'triangle', 0.35]],
-  capture: [[150, 0, 0.09, 'square', 0.16], [90, 0.03, 0.12, 'triangle', 0.35]],
-  check: [[520, 0, 0.09, 'triangle', 0.25], [660, 0.08, 0.12, 'triangle', 0.25]],
-  right: [[660, 0, 0.1, 'sine', 0.3], [880, 0.09, 0.18, 'sine', 0.3]],
-  wrong: [[220, 0, 0.14, 'sawtooth', 0.1], [165, 0.12, 0.22, 'sawtooth', 0.1]],
-  win: [[523, 0, 0.12, 'sine', 0.3], [659, 0.11, 0.12, 'sine', 0.3], [784, 0.22, 0.12, 'sine', 0.3], [1047, 0.33, 0.3, 'sine', 0.3]],
-};
+// Navegador só deixa som depois de um toque. Antes disso nem cria o ctx.
+function wake() {
+  try {
+    if (!globalThis.AudioContext || navigator.userActivation?.hasBeenActive === false) return;
+    if (!ctx) {
+      ctx = new AudioContext({ latencyHint: 'interactive' });
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  } catch { /* sem som, o site segue */ }
+}
+if (globalThis.document) for (const e of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(e, wake, { capture: true, passive: true });
 
+function begin(name, opts) {
+  const t = startAt(now && now.end > ctx.currentTime ? now : null, name, ctx.currentTime + 0.004);
+  if (t === null) return;
+  if (now) now.out.gain.setTargetAtTime(0, Math.max(ctx.currentTime, t - 0.015), 0.008);
+  const { out, dur } = strike(ctx, master, t, name, opts);
+  now = { name, at: t, out, end: t + dur };
+}
+
+function flush() {
+  const names = asked;
+  asked = null;
+  try {
+    master.gain.value = gainOf(soundPrefs(store.get().prefs).volume);
+    for (const name of pickSounds(names)) {
+      const five = name === 'right' && run.n % 5 === 0;
+      begin(five ? 'combo' : name, { step: (run.n - 1) % 5 });
+    }
+  } catch { /* sem som, o site segue */ }
+}
+
+// Junta os pedidos do mesmo instante e toca o mais importante.
 export function play(name) {
-  if (!store.get().prefs.sound || !SOUNDS[name] || !globalThis.AudioContext) return;
-  ctx ??= new AudioContext();
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  for (const [freq, at, dur, type, vol] of SOUNDS[name]) {
-    const t = ctx.currentTime + at;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur);
-  }
+  if (!Object.hasOwn(SOUNDS, name)) return;
+  run = countRight(run, name, Date.now());
+  if (!canPlay(name, store.get().prefs) || !ctx) return;
+  if (ctx.state !== 'running') { wake(); return; }
+  if (!asked) { asked = []; setTimeout(flush); }
+  asked.push(name);
+}
+
+// Botão "ouvir" dos Ajustes: toca já, mesmo com o grupo desligado.
+export async function preview(name) {
+  try {
+    wake();
+    if (!ctx) return;
+    if (ctx.state !== 'running') await ctx.resume();
+    master.gain.value = gainOf(soundPrefs(store.get().prefs).volume);
+    if (now) now.out.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+    now = null;
+    begin(name);
+  } catch { /* sem som, o site segue */ }
 }
