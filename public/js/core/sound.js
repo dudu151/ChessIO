@@ -1,6 +1,6 @@
 // Som feito na hora com WebAudio. Sem arquivo. Receitas em som/receitas.js.
 // play(nome): move, rival, capture, castle, promote, check, illegal, lowtime, start, end,
-// tap, xp, right, wrong, combo, streak, win, lesson, badge, level.
+// right, wrong, combo, solved, streak, lesson, badge, level, win (só partida ganha).
 import { store } from './store.js';
 import { SOUNDS, strike } from './som/receitas.js';
 import { canPlay, soundPrefs, gainOf, pickSounds, startAt, countRight } from './som/regras.js';

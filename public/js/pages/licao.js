@@ -558,7 +558,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       store.update((d) => { (d.unlocked ??= {})[unit.id] = new Date().toISOString(); });
       addXp(data.xp, 'Teste');
     }
-    play(ok ? 'win' : 'wrong');
+    play(ok ? 'lesson' : 'wrong');
     fill(panel, ok && party(), h('div.end', {}, sagaz(ok ? 'feliz' : 'triste'),
       h('h1', {}, ok ? 'Você pulou para cá' : 'Ainda não'),
       h('p.big', {}, `${total - errors} de ${total}`),

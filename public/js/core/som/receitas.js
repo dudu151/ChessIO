@@ -1,7 +1,7 @@
 // Os sons. Melodias próprias, quase todas em ré maior para combinar entre si.
 // group: 'board' ou 'prize'. pri: maior vence. hold: segundos em que som menor não corta.
 // lead (só tabuleiro): quando um prêmio pode entrar depois dele. vol: acertado com scripts/sons.mjs.
-import { begin, wood, marimba, bell, pad, whoosh } from './instrumentos.js';
+import { begin, wood, marimba, bell, pad, whoosh, brass, choir, cymbal, pop } from './instrumentos.js';
 
 const NOTE = { C: -9, D: -7, E: -5, 'F#': -3, G: -2, A: 0, B: 2, 'C#': -8 };
 // hz('A4') = 440
@@ -36,10 +36,6 @@ export const SOUNDS = {
     make: (k) => { marimba(k, hz('A4'), 0, { dur: 0.4 }); marimba(k, hz('F#4'), 0.14, { dur: 0.4 }); roll(k, marimba, ['D4', 'A3'], 0.29, 0, { dur: 0.6, vol: 0.8 }); wood(k, 0.29, { f: 140, vol: 0.8 }); } },
 
   // ---- lição e prêmio ----
-  tap: { label: 'Botão', group: 'prize', pri: 1, hold: 0, vol: 0.27,
-    make: (k) => wood(k, 0, { f: 370, hard: 0.15 }) },
-  xp: { label: 'XP', group: 'prize', pri: 20, hold: 0.1, vol: 0.61, eco: 0.15,
-    make: (k) => roll(k, bell, ['A5', 'B5', 'D6'], 0, 0.05, { dur: 0.26 }) },
   right: { label: 'Certo', group: 'prize', pri: 30, hold: 0.2, vol: 0.48, eco: 0.2,
     make: (k, { step = 0 } = {}) => {
       const up = climb(step);
@@ -63,7 +59,7 @@ export const SOUNDS = {
       roll(k, marimba, ['A4', 'D5', 'F#5'], 0.3, 0.09, { dur: 0.6, vol: 0.85 });
       pad(k, hz('D4'), 0.3, { dur: 0.75 });
     } },
-  win: { label: 'Vitória', group: 'prize', pri: 41, hold: 0.45, vol: 0.47, eco: 0.25,
+  solved: { label: 'Resolvido', group: 'prize', pri: 41, hold: 0.45, vol: 0.47, eco: 0.25,
     make: (k) => {
       marimba(k, hz('F#5'), 0, { dur: 0.3, vol: 0.8 });
       marimba(k, hz('D5'), 0.09, { dur: 0.3, vol: 0.8 });
@@ -94,6 +90,21 @@ export const SOUNDS = {
       roll(k, marimba, ['D4', 'D5', 'A5', 'D6'], 0.46, 0.01, { dur: 1, vol: 0.75 });
       roll(k, pad, ['D4', 'A4', 'F#5'], 0.46, 0, { dur: 1.05 });
       roll(k, bell, ['F#6', 'A6'], 0.58, 0.12, { dur: 0.6, vol: 0.45 });
+    } },
+  // Só para partida ganha. Corneta chama, coro abre, confete estoura.
+  win: { label: 'Vitória', group: 'prize', pri: 45, hold: 1.9, vol: 0.37, eco: 0.4,
+    make: (k) => {
+      for (const [n, low, at, dur] of [['A4', 'D4', 0, 0.12], ['A4', 'D4', 0.14, 0.12], ['D5', 'F#4', 0.28, 0.2], ['B4', 'G4', 0.5, 0.12], ['E5', 'A4', 0.64, 0.24]]) {
+        brass(k, hz(n), at, { dur });
+        brass(k, hz(low), at, { dur, vol: 0.7 });
+      }
+      whoosh(k, 0.5, { from: 500, to: 5000, dur: 0.42, vol: 0.8 });
+      roll(k, brass, ['D4', 'A4', 'D5', 'F#5'], 0.92, 0, { dur: 1.35, vol: 0.62 });
+      roll(k, choir, ['D4', 'A4', 'D5', 'F#5', 'A5'], 0.92, 0, { dur: 1.9, vol: 0.8 });
+      cymbal(k, 0.92, { dur: 1.5 });
+      marimba(k, hz('D3'), 0.92, { dur: 0.8, vol: 1.2 });
+      [0.96, 1.14, 1.27, 1.5].forEach((at, i) => pop(k, at, { vol: 0.9 - i * 0.15 }));
+      roll(k, bell, ['D6', 'F#6', 'A6', 'F#6', 'A6', 'D7'], 1.1, 0.13, { dur: 0.5, vol: 0.45 });
     } },
 };
 

@@ -118,7 +118,7 @@ export function treinar(el, { a, l, fila = false }) {
   function fim() {
     board.setInteractive(null);
     const xp = treinou(l, erros);
-    play(erros ? 'right' : 'win');
+    play(erros ? 'right' : 'solved');
     const faltam = fila ? paraHoje().length : 0;
     fill(painel,
       fala(erros > 2 ? 'pensa' : 'feliz',

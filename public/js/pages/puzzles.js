@@ -170,7 +170,7 @@ function session(el, mode) {
     mark(!shown);
     mode.end?.();
     const xp = (shown ? 0 : mode.xp(r)) + r.threat;
-    if (!shown) play('win');
+    if (!shown) play('solved');
     if (xp) addXp(xp, 'Puzzle');
     draw('fim', { shown });
   }
@@ -325,7 +325,7 @@ function race(el) {
     const old = extra().best || 0;
     if (g.ok > old) setExtra((x) => { x.best = g.ok; });
     if (g.ok) addXp(Math.min(15, g.ok), 'Corrida');
-    play('win');
+    play('solved');
     fill(panel, back(), say(g.ok > old ? 'feliz' : 'normal', why, h('p', {}, `Você resolveu ${g.ok} e errou ${g.bad}.`), g.ok > old && h('b.up', {}, 'Recorde novo!'), g.bad > 0 && h('p.muted', {}, 'Os erros voltam amanhã em Repetir erros.')),
       h('p.big', {}, `Recorde: ${Math.max(old, g.ok)}`), h('button.btn.primary.wide', { onclick: begin }, 'Correr de novo'));
   }
@@ -389,7 +389,7 @@ function levelTest(el, nav) {
       if (setPlay) d.elo.play = playElo;
     });
     if (firstTime) addXp(15, 'Teste de nível');
-    play('win');
+    play('solved');
     const right = answers.filter((a) => a.ok).length;
     fill(panel, back(), say('feliz', 'Teste pronto', h('p', {}, `Você acertou ${right} de ${answers.length}.`)),
       h('div.pz-result', {}, h('div', {}, h('span', {}, 'Puzzle'), h('b', {}, elo)), h('div', {}, h('span', {}, 'Partida'), h('b', {}, setPlay ? playElo : s.elo.play))),

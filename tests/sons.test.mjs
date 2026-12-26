@@ -25,9 +25,9 @@ test('grupos desligam separados e volume zero cala', () => {
 });
 
 test('um de cada grupo, o mais importante', () => {
-  assert.deepEqual(pickSounds(['xp', 'win', 'level', 'badge', 'check']), ['check', 'level']);
+  assert.deepEqual(pickSounds(['right', 'solved', 'level', 'badge', 'check']), ['check', 'level']);
   assert.deepEqual(pickSounds(['win', 'move']), ['move', 'win']);
-  assert.deepEqual(pickSounds(['xp']), ['xp']);
+  assert.deepEqual(pickSounds(['right']), ['right']);
   const pris = Object.values(SOUNDS).map((s) => s.pri);
   assert.equal(new Set(pris).size, pris.length - 1); // só move e rival empatam
 });
@@ -37,8 +37,8 @@ test('prêmio espera a madeira e som menor não corta fanfarra', () => {
   assert.equal(startAt({ name: 'move', at: 5 }, 'win', 5.01), 5 + SOUNDS.move.lead);
   assert.equal(startAt({ name: 'level', at: 5 }, 'move', 5.2), null);
   assert.equal(startAt({ name: 'level', at: 5 }, 'move', 6.5), 6.5);
-  assert.equal(startAt({ name: 'win', at: 5 }, 'level', 5.1), 5.1);
-  assert.equal(startAt({ name: 'end', at: 5 }, 'tap', 5.1), null);
+  assert.equal(startAt({ name: 'solved', at: 5 }, 'level', 5.1), 5.1);
+  assert.equal(startAt({ name: 'win', at: 5 }, 'level', 5.5), null);
 });
 
 test('som certo para cada lance', () => {

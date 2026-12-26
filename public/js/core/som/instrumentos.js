@@ -130,3 +130,66 @@ export function pad(k, f, at, { vol = 1, dur = 0.8 } = {}) {
 export function whoosh(k, at, { from = 300, to = 2400, dur = 0.3, vol = 1 } = {}) {
   noise(k, { f: from, to, q: 1.3, at, dur, vol: 0.3 * vol, attack: dur * 0.55 });
 }
+
+// Nota que segura: sobe, fica e cai. Vários osciladores num filtro só.
+function hold(k, f, at, { dur, vol, attack, release, waves, filters, vib = 0 }) {
+  const t = k.t + at;
+  const g = k.ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + attack);
+  g.gain.linearRampToValueAtTime(vol * 0.75, t + Math.max(attack, dur - release));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  g.connect(k.bus);
+  const ins = filters.map(({ type, f: hz, to, q = 0.7, v = 1 }) => {
+    const b = k.ctx.createBiquadFilter();
+    const a = k.ctx.createGain();
+    b.type = type;
+    b.Q.value = q;
+    b.frequency.setValueAtTime(hz, t);
+    if (to) b.frequency.linearRampToValueAtTime(to, t + attack * 2);
+    a.gain.value = v;
+    b.connect(a).connect(g);
+    return b;
+  });
+  for (const cents of waves) {
+    const osc = k.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = f;
+    osc.detune.value = cents;
+    if (vib) {
+      const lfo = k.ctx.createOscillator();
+      const deep = k.ctx.createGain();
+      lfo.frequency.value = 5.2 + k.rnd() * 0.6;
+      deep.gain.value = vib;
+      lfo.connect(deep).connect(osc.detune);
+      lfo.start(t);
+      lfo.stop(t + dur + 0.01);
+    }
+    for (const b of ins) osc.connect(b);
+    osc.start(t);
+    osc.stop(t + dur + 0.01);
+  }
+  k.end = Math.max(k.end, at + dur + 0.01);
+}
+
+// Corneta: abre o brilho no ataque.
+export function brass(k, f, at, { vol = 1, dur = 0.3 } = {}) {
+  hold(k, f, at, { dur, vol: 0.2 * vol, attack: 0.025, release: Math.min(0.3, dur * 0.4), waves: [-6, 5], filters: [{ type: 'lowpass', f: f * 1.5, to: Math.min(6000, f * 6) }], vib: dur > 0.6 ? 9 : 0 });
+}
+
+// Coro cantando "aaah": três faixas de voz.
+export function choir(k, f, at, { vol = 1, dur = 1 } = {}) {
+  hold(k, f, at, { dur, vol: 0.3 * vol, attack: 0.12, release: dur * 0.5, waves: [-13, 0, 12], vib: 16,
+    filters: [{ type: 'bandpass', f: 780, q: 5 }, { type: 'bandpass', f: 1200, q: 7, v: 0.7 }, { type: 'bandpass', f: 2800, q: 8, v: 0.3 }] });
+}
+
+// Prato que abre e some.
+export function cymbal(k, at, { vol = 1, dur = 1.2 } = {}) {
+  noise(k, { f: 5200, q: 0.5, at, dur, vol: 0.4 * vol, attack: 0.004, type: 'highpass' });
+}
+
+// Estouro de confete.
+export function pop(k, at, { vol = 1 } = {}) {
+  tone(k, { f: 190, from: 620, at, dur: 0.09, vol: 0.4 * vol });
+  noise(k, { f: 1900, q: 0.8, at, dur: 0.06, vol: 0.5 * vol });
+}
