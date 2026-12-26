@@ -7,6 +7,7 @@ import { icon, sagaz } from '../../core/icons.js';
 import { Board } from '../../core/board.js';
 import { getEngine, scoreValue, VALUE } from '../../core/engine.js';
 import { study, freshThreat, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, moveName } from '../../core/coach.js';
+import { SELOS, seloSvg } from '../../core/selos.js';
 import { pieceSvg } from '../../core/pieces.js';
 import { avatarSvg } from '../../core/avatar.js';
 import { play } from '../../core/sound.js';
@@ -432,7 +433,7 @@ export function mountPartida(el, nav) {
     if (diff) setTimeout(() => countTo(elo, rec.eloBefore, rec.eloAfter), 250);
     const v = await dialog({
       title: score === 1 ? 'Você ganhou' : score ? 'Empate' : 'Você perdeu',
-      body: h('div.center', {}, sagaz(g.say.mood), h('p', {}, why), h('p.big', {}, 'Elo ', elo, ' ', h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
+      body: h('div.center', {}, sagaz(g.say.mood), score === 1 && h('div.selo-fim', {}, ['vitoria', g.chess.isCheckmate() && 'mate'].filter(Boolean).map((id) => h('span', {}, seloSvg(id), SELOS[id].nome))), h('p', {}, why), h('p.big', {}, 'Elo ', elo, ' ', h('span', { class: diff >= 0 ? 'up' : 'down' }, `${diff >= 0 ? '+' : ''}${diff}`)), g.helps > 0 && h('p.muted', {}, worth(g.helps))),
       actions: [{ label: 'Revisar partida', value: 'rev', primary: true }, { label: 'Revanche', value: 'again' }, { label: 'Ver tabuleiro', value: null }],
     });
     if (g !== game) return;

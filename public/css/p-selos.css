@@ -1,0 +1,36 @@
+/* Selos de lance. Cor + forma + sinal: nunca só pela cor. */
+.selo { --sc: var(--muted); display: inline-block; width: 24px; height: 24px; flex: none; overflow: visible; }
+.selo .s-fundo { fill: var(--sc); stroke: #fff; stroke-width: 1.3; stroke-linejoin: round; paint-order: stroke; }
+.selo .s-sinal { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.selo .s-sinal circle { fill: #fff; } .selo .s-sinal .cheio { fill: #fff; stroke-width: 1; }
+.s-brilhante { --sc: #7C3AED; } .s-muitobom { --sc: #1B6FD1; } .s-unico { --sc: #3F4A8F; } .s-melhor { --sc: #008A68; }
+.s-bom { --sc: #4F8317; } .s-interessante { --sc: #0B7F92; } .s-livro { --sc: #85603A; }
+.s-impreciso { --sc: #A67800; } .s-chance { --sc: #C2337A; } .s-erro { --sc: #CB5C00; } .s-grave { --sc: #CC2B2B; }
+.s-mate { --sc: #26312F; } .s-vitoria { --sc: #B07A00; }
+.s-livro .s-sinal, .s-chance .s-sinal { stroke-width: 1.7; } .s-mate .s-sinal, .s-unico .s-sinal { stroke-width: 2; }
+
+/* No tabuleiro: camada por cima, sem mexer no Board */
+.review .board-box { position: relative; }
+.selo-camada { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; pointer-events: none; z-index: 4; }
+.selo-casa { position: absolute; width: 6.6%; min-width: 24px; aspect-ratio: 1; padding: 0; border: 0; background: none; border-radius: 50%; pointer-events: auto; translate: -50% -50%; }
+.selo-casa::after { content: ""; position: absolute; inset: -5px; }
+.selo-casa .selo { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgb(10 30 26 / .4)); }
+
+/* Resumo, nota do lance e lista */
+.review .panel > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.selo-nome { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 12px 2px 5px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); font-size: 14px; font-weight: 800; vertical-align: middle; }
+.selo-nome:hover, .selos button:hover { background: var(--sunk); }
+.moves.tagged button { display: inline-flex; align-items: center; gap: 6px; } .moves.tagged .selo, .moves.tagged .sem-selo { width: 18px; height: 18px; flex: none; }
+.bubble b .selo { vertical-align: -5px; }
+
+/* Contagem: você | selo | rival */
+.selos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; border: 2px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.selos .linha { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; justify-items: stretch; align-content: center; min-height: 34px; padding: 2px 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: 15px; font-weight: 800; line-height: 1.2; }
+.selos .linha + .linha { border-top: 1px solid var(--line); }
+.selos .topo { min-height: 30px; background: var(--sunk); color: var(--muted); font-size: 13px; }
+.selos .linha > * { font-size: inherit; text-align: center; min-width: 0; overflow-wrap: anywhere; } .selos b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; } .selos b.zero { color: var(--off-ink); }
+.selos .meio { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; padding-left: 14%; text-align: left; } .selos .selo { width: 22px; height: 22px; }
+
+/* Janela e fim de partida */
+.selo-grande { width: 84px; height: 84px; margin: 0 auto 10px; display: block; }
+.selo-fim { display: flex; justify-content: center; gap: 18px; margin: 4px 0 8px; } .selo-fim span { display: grid; justify-items: center; gap: 2px; font-size: 14px; font-weight: 800; } .selo-fim .selo { width: 46px; height: 46px; }
