@@ -5,6 +5,7 @@ import { glyph, pieceSvg } from '../../core/pieces.js';
 import { Board } from '../../core/board.js';
 import { store } from '../../core/store.js';
 import { whenNear } from '../../core/perto.js';
+import { marca } from '../../core/glossario.js';
 import { faixa } from '../../data/aberturas/index.js';
 import { porExtenso } from './linhas.js';
 
@@ -56,14 +57,14 @@ export function notaTag(cp) {
 export const lista = (itens) => h('ul.ab-lista', {}, itens.map((t) => h('li', {}, t)));
 
 // Fala da Sagaz com título e texto.
-export const fala = (humor, ...kids) => h('div.coach-row', {}, sagaz(humor), h('div.bubble', { 'aria-live': 'polite' }, kids));
+export const fala = (humor, ...kids) => h('div.coach-row', {}, sagaz(humor), marca(h('div.bubble', { 'aria-live': 'polite' }, kids)));
 
 // Caixa com o último lance do rival e o motivo dele.
-export const caixaRival = (m) => m && h('div.ab-rival', { class: m.erro ? 'erro' : '' },
-  h('b', {}, 'O rival jogou ', lanceEl(m.san), m.erro && h('span.ab-tag.n-ganha', {}, 'Erro dele')), h('p', {}, m.why));
+export const caixaRival = (m) => m && marca(h('div.ab-rival', { class: m.erro ? 'erro' : '' },
+  h('b', {}, 'O rival jogou ', lanceEl(m.san), m.erro && h('span.ab-tag.n-ganha', {}, 'Erro dele')), h('p', {}, m.why)));
 
-export const caixaMinha = (titulo, m, cls = '') => h('div.ab-meu', { class: cls },
-  h('b', {}, `${titulo} `, lanceEl(m.san), m.aposta && h('span.ab-tag.n-pior', {}, 'Aposta')), h('p', {}, m.why));
+export const caixaMinha = (titulo, m, cls = '') => marca(h('div.ab-meu', { class: cls },
+  h('b', {}, `${titulo} `, lanceEl(m.san), m.aposta && h('span.ab-tag.n-pior', {}, 'Aposta')), h('p', {}, m.why)));
 
 // Lances já jogados, em linha.
 export function lances(sans) {

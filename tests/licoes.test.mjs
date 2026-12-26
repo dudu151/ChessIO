@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { Chess } from '../public/vendor/chess.js';
 import { Engine, passTurnFen, scoreValue } from '../public/js/core/engine.js';
-import { NODES, READY, UNITS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
+import { NODES, READY, UNITS, WORDS, currentNode, isOpen, canSkip } from '../public/js/data/trilha.js';
 import { feio } from '../public/js/pages/licao.js';
 import { VIDEOS } from '../public/js/data/videos.js';
 import { nodePort } from './node-port.mjs';
@@ -43,7 +43,7 @@ test('toda lição da trilha existe e tem tamanho certo', () => {
       if (n.type === 'partida') assert.equal(list.at(-1).type, 'partida', n.id);
       else {
         const k = list.filter((x) => x.type !== 'video').length; // vídeo é extra
-        assert.ok(k >= 6 && k <= 10, `${n.id} tem ${k} passos`);
+        assert.ok(k >= 6 && k <= (n.id === WORDS ? 12 : 10), `${n.id} tem ${k} passos`);
       }
     }
   }
@@ -51,7 +51,7 @@ test('toda lição da trilha existe e tem tamanho certo', () => {
 });
 
 test('o que está aberto: ordem, pulo e nivelamento', () => {
-  assert.equal(currentNode({}).id, 'pense-1');
+  assert.equal(currentNode({}).id, 'pense-0');
   assert.equal(currentNode({ 'pense-1': {} }).id, 'pense-2');
   assert.ok(isOpen('pense-1', {}) && !isOpen('pense-2', {}) && isOpen('pense-2', { 'pense-1': {} }));
   const jump = { lessons: {}, unlocked: { abrir: 'x' } };

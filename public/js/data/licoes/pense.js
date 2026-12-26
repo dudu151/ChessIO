@@ -2,6 +2,25 @@
 // src: posição tirada da base aberta de puzzles do Lichess (CC0).
 
 export default {
+  // Só palavra que as primeiras lições usam. Cada uma: explica, mostra, o aluno faz.
+  'pense-0': {
+    xp: 15,
+    semCaixa: true,
+    steps: [
+      { type: 'texto', title: 'Captura', text: 'Captura é tomar uma peça do rival. A sua peça vai para a casa dela, e ela sai do jogo.\nAqui a torre pode capturar o cavalo.', fen: '6k1/5ppp/3n4/8/8/8/5PPP/3R2K1 b - - 0 1', arrows: [{ from: 'd1', to: 'd6', kind: 'ok' }], marks: [{ sq: 'd6', kind: 'ok' }] },
+      { type: 'lance', prompt: 'Você está de brancas. Faça uma captura.', fen: '6k1/5pp1/7p/8/4n3/8/5PPP/4R1K1 w - - 0 1', line: ['e1e4'], hint: 'A torre anda reto. O que está na frente dela?', why: 'A torre tomou o cavalo em e4. Isso é uma captura.' },
+      { type: 'texto', title: 'Peça solta', text: 'Peça solta é peça sem defesa: se você toma, ninguém toma de volta.\nO cavalo em a5 está solto. O bispo em d5 não, porque o peão guarda ele.', fen: '6k1/5ppp/4p3/n2b4/8/8/5PPP/R2R2K1 b - - 0 1', arrows: [{ from: 'a1', to: 'a5', kind: 'ok' }, { from: 'e6', to: 'd5', kind: 'hint' }], marks: [{ sq: 'a5', kind: 'ok' }] },
+      { type: 'lance', prompt: 'Você está de brancas. A dama pode tomar o cavalo ou a torre. Tome a peça solta.', fen: '6k1/pp3pp1/1n5p/8/3Q2r1/8/5PPP/6K1 w - - 0 1', line: ['d4g4'], hint: 'Um peão guarda o cavalo. Quem guarda a torre?', why: 'Ninguém guardava a torre em g4. Se tomasse o cavalo, o peão tomaria a sua dama.' },
+      { type: 'texto', title: 'Ameaça', text: 'Ameaça é o que o rival vai fazer no próximo lance se você não cuidar.\nAqui a torre preta mira o seu bispo. Se você se distrair, ela toma.', fen: '3r2k1/5ppp/8/8/3B4/8/5PPP/6K1 w - - 0 1', arrows: [{ from: 'd8', to: 'd4', kind: 'threat' }], marks: [{ sq: 'd4', kind: 'threat' }] },
+      { type: 'ameaca', prompt: 'Você está de brancas. O bispo preto chegou em b7. Toque a peça que ele ameaça tomar.', fen: '6k1/1b3pp1/7p/8/4N3/8/5PPP/3R2K1 w - - 0 1', last: 'c8b7', targets: ['e4'], threat: ['b7e4'], why: 'O bispo mira o cavalo em e4, e o cavalo está solto. Essa é a ameaça.' },
+      { type: 'texto', title: 'Xeque', text: 'Xeque é ataque ao rei. Quem leva xeque salva o rei na hora.\nSão três jeitos: fugir, tapar o caminho ou tomar quem ataca.', fen: '4k3/8/8/8/8/8/8/4R1K1 b - - 0 1', arrows: [{ from: 'e1', to: 'e8', kind: 'threat' }] },
+      { type: 'lance', prompt: 'Você está de brancas. Tome uma peça e dê xeque no mesmo lance.', fen: 'n2b2k1/5pp1/7p/8/8/8/5PB1/3R2K1 w - - 0 1', line: ['d1d8'], hint: 'Qual captura também ataca o rei?', why: 'A torre tomou o bispo e ataca o rei. Ele tem de sair, e o cavalo em a8 fica para depois.' },
+      { type: 'texto', title: 'Xeque-mate', text: 'Xeque-mate, ou só mate, é xeque sem saída. O jogo acaba na hora.\nAqui a torre dá xeque, e os peões pretos prendem o próprio rei.', fen: '4R1k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', arrows: [{ from: 'e8', to: 'g8', kind: 'threat' }], marks: [{ sq: 'f7', kind: 'threat' }, { sq: 'g7', kind: 'threat' }, { sq: 'h7', kind: 'threat' }] },
+      { type: 'lance', prompt: 'Você está de brancas. Dê o mate.', fen: '6k1/8/6K1/8/8/8/8/1Q6 w - - 0 1', line: ['b1b8'], hint: 'O seu rei já tapa as casas da frente. Falta o xeque.', why: 'A dama dá xeque lá do fundo. O seu rei tapa f7, g7 e h7. Sem saída: mate.' },
+      { type: 'texto', title: 'Garfo', text: 'Garfo é uma peça atacando duas ao mesmo tempo. O rival só salva uma.\nAqui o cavalo ataca o rei e a torre. O rei sai, e a torre cai.', fen: 'r3k3/2N5/8/8/8/8/5PPP/6K1 b - - 0 1', arrows: [{ from: 'c7', to: 'e8', kind: 'ok' }, { from: 'c7', to: 'a8', kind: 'ok' }], marks: [{ sq: 'a8', kind: 'threat' }, { sq: 'e8', kind: 'threat' }] },
+      { type: 'lance', prompt: 'Você está de brancas. Faça um garfo de cavalo: ataque o rei e a dama. Depois tome a dama.', fen: '2q3k1/5pp1/7p/3N4/8/8/5PPP/6K1 w - - 0 1', line: ['d5e7', 'g8h7', 'e7c8'], hint: 'Que salto do cavalo ataca g8 e c8?', why: 'O cavalo deu xeque e atacou a dama. O rei saiu, e você ganhou a dama.' },
+    ],
+  },
   'pense-1': {
     xp: 15,
     steps: [
@@ -10,10 +29,10 @@ export default {
       { type: 'ameaca', prompt: 'As brancas puseram a dama em h5. Que casa elas querem tomar?', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', last: 'd1h5', targets: ['f7'], threat: ['h5f7'], why: 'Dama e bispo miram f7. Só o rei defende essa casa. Dama em f7 é mate.' },
       { type: 'lance', prompt: 'Agora defenda. Pare o mate em f7.', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', last: 'd1h5', line: ['g7g6'], alt: [['d8e7', 'd8f6', 'g8h6']], hint: 'Feche o caminho da dama.', why: 'O peão em g6 fecha a linha da dama e ainda ataca ela. A dama tem de sair.' },
       { type: 'texto', title: 'Comece pelo xeque', text: 'Xeque obriga o rei a responder. Por isso ele vem primeiro.\nDepois veja as capturas. Por último, as ameaças.' },
-      { type: 'ameaca', prompt: 'Você está de brancas. O cavalo preto tem um xeque que dói. Em que casa?', fen: 'r4rk1/pp3ppp/8/q3B3/3Q4/P1n1Pb2/5PPP/R4RK1 w - - 0 18', targets: ['e2'], threat: ['c3e2'], why: 'Cavalo em e2 dá xeque no rei e ataca a dama em d4 ao mesmo tempo. Você perderia a dama.', src: 'GNJtm' },
-      { type: 'lance', prompt: 'Pare esse xeque duplo.', fen: 'r4rk1/pp3ppp/8/q3B3/3Q4/P1n1Pb2/5PPP/R4RK1 w - - 0 18', line: ['d4c3'], hint: 'Sua dama alcança o cavalo.', why: 'A dama toma o cavalo em c3. Se a dama preta tomar de volta, seu bispo em e5 toma a dama.', src: 'GNJtm' },
+      { type: 'ameaca', prompt: 'Você está de brancas. O cavalo preto tem um xeque que dói. Em que casa?', fen: 'r4rk1/pp3ppp/8/q3B3/3Q4/P1n1Pb2/5PPP/R4RK1 w - - 0 18', targets: ['e2'], threat: ['c3e2'], why: 'Cavalo em e2 dá xeque no rei e ataca a dama em d4 ao mesmo tempo. É um garfo: você perderia a dama.', src: 'GNJtm' },
+      { type: 'lance', prompt: 'Pare esse garfo.', fen: 'r4rk1/pp3ppp/8/q3B3/3Q4/P1n1Pb2/5PPP/R4RK1 w - - 0 18', line: ['d4c3'], hint: 'Sua dama alcança o cavalo.', why: 'A dama toma o cavalo em c3. Se a dama preta tomar de volta, seu bispo em e5 toma a dama.', src: 'GNJtm' },
       { type: 'ameaca', prompt: 'Você está de pretas. Agora olhe as capturas. O que o bispo branco quer tomar?', fen: 'r1b1k3/p7/1pn1p1p1/1BN1bp2/1P6/P1P1B3/8/R6K b q - 1 32', targets: ['c6'], threat: ['b5c6'], why: 'O bispo toma o cavalo em c6 com xeque. Depois ele ainda pega a torre em a8.', src: '0Jq5M' },
-      { type: 'ameaca', prompt: 'De pretas de novo. Dama e bispo brancos estão na mesma diagonal. Que casa eles miram?', fen: 'r2q1rk1/3p2pp/p3p1p1/1p2Q3/3B3b/2N5/PP3PKP/2RR4 b - - 2 19', targets: ['g7'], threat: ['e5g7'], why: 'Dama em g7 é mate. O bispo em d4 protege a dama, então o rei não pode tomar.', src: '5Wnda' },
+      { type: 'ameaca', prompt: 'De pretas de novo. Dama e bispo brancos estão na mesma diagonal, a linha inclinada. Que casa eles miram?', fen: 'r2q1rk1/3p2pp/p3p1p1/1p2Q3/3B3b/2N5/PP3PKP/2RR4 b - - 2 19', targets: ['g7'], threat: ['e5g7'], why: 'Dama em g7 é mate. O bispo em d4 protege a dama, então o rei não pode tomar.', src: '5Wnda' },
       { type: 'escolha', prompt: 'O rival acabou de jogar. O que você faz primeiro?', options: [
         { text: 'Pergunto o que o lance dele mudou', ok: true, why: 'Isso. Primeiro o lance dele. Depois o seu plano.' },
         { text: 'Sigo o meu plano', ok: false, why: 'Seu plano pode ter ficado ruim com o lance dele. Olhe primeiro o que mudou.' },
@@ -26,7 +45,7 @@ export default {
     steps: [
       { type: 'texto', title: 'Treino de detetive', text: 'Estas posições são de partidas de verdade. Quem jogou não viu a ameaça e perdeu.\nAche a casa que o rival quer.' },
       { type: 'video', id: 'FfG2zt87Wcc', title: 'A Regra de Ouro que Previne 50% dos Erros no Xadrez', channel: 'GMEvandroBarbosa', lang: 'pt' },
-      { type: 'ameaca', prompt: 'Você está de pretas. O que a dama branca quer tomar?', fen: 'r5k1/NQ3ppp/6q1/8/8/4B2P/1p3PPK/8 b - - 1 33', targets: ['a8'], threat: ['b7a8'], why: 'A dama toma a torre em a8. É mate na última fileira, porque seus peões prendem o rei.', src: 'FN4Gy' },
+      { type: 'ameaca', prompt: 'Você está de pretas. O que a dama branca quer tomar?', fen: 'r5k1/NQ3ppp/6q1/8/8/4B2P/1p3PPK/8 b - - 1 33', targets: ['a8'], threat: ['b7a8'], why: 'A dama toma a torre em a8. Fileira é a linha deitada. É mate na última fileira, porque seus peões prendem o rei.', src: 'FN4Gy' },
       { type: 'ameaca', prompt: 'Você está de brancas. Qual casa a dama preta mira?', fen: 'r2brnk1/5ppp/1p2p3/3pP1PQ/p1qP4/2P4R/PP1B1N1P/5R1K w - - 6 26', targets: ['f1'], threat: ['c4f1'], why: 'A dama toma a torre em f1. É mate. O rei em h1 não tem para onde ir.', src: '4dPhe' },
       { type: 'ameaca', prompt: 'Você está de pretas. Qual peça sua está sem defesa?', fen: 'r3k2r/3n1p2/8/3Q4/2n5/P7/1PP3PP/1K3b2 b kq - 0 27', targets: ['a8'], threat: ['d5a8'], why: 'A torre em a8 está solta. A dama toma com xeque.', src: '0cwjd' },
       { type: 'ameaca', prompt: 'Você está de pretas. Um lance branco acaba o jogo. Em que casa?', fen: 'k1b2Br1/p1Qp4/2pP4/1pP1p3/4q3/P6p/1P6/K4R2 b - - 3 42', targets: ['c8'], threat: ['c7c8'], why: 'A dama toma o bispo em c8. É mate. Seu rei está preso no canto.', src: '8uIdJ' },
@@ -34,7 +53,7 @@ export default {
       { type: 'ameaca', prompt: 'Você está de pretas. O cavalo branco tem um xeque. Em que casa?', fen: '6k1/p2b3p/1p2n1p1/2p5/2P1N2P/PP3PK1/8/3B4 b - - 5 34', targets: ['f6'], threat: ['e4f6'], why: 'Cavalo em f6 dá xeque e ataca o bispo em d7. Isso é um garfo.', src: '3JrBi' },
       { type: 'ameaca', prompt: 'Você está de pretas. Cuidado com o cavalo de novo. Para onde ele quer ir?', fen: '2q2rk1/7p/p2p2p1/2pN4/2P1p3/8/PP4PP/2Q3K1 b - - 1 24', targets: ['e7'], threat: ['d5e7'], why: 'Cavalo em e7 dá xeque e ataca a dama em c8.', src: 'ATPGF' },
       { type: 'ameaca', prompt: 'Você está de brancas. Qual salto do cavalo preto machuca?', fen: '4r1k1/pb3p1p/1p2p1p1/3p4/BP3n2/P1R5/5PPP/5RK1 w - - 0 26', targets: ['e2'], threat: ['f4e2'], why: 'Cavalo em e2 dá xeque e ataca a torre em c3.', src: 'BmMWf' },
-      { type: 'ameaca', prompt: 'Poucas peças, mesmo cuidado. Você está de brancas. Onde a torre dá mate?', fen: '8/8/8/Rp3k1K/8/P4P2/8/1r6 w - - 1 44', targets: ['h1'], threat: ['b1h1'], why: 'Torre em h1 dá xeque na coluna h. O rei preto tapa todas as saídas. É mate.', src: '5kAjK' },
+      { type: 'ameaca', prompt: 'Poucas peças, mesmo cuidado. Você está de brancas. Onde a torre dá mate?', fen: '8/8/8/Rp3k1K/8/P4P2/8/1r6 w - - 1 44', targets: ['h1'], threat: ['b1h1'], why: 'Torre em h1 dá xeque na coluna h. Coluna é a linha em pé. O rei preto tapa todas as saídas. É mate.', src: '5kAjK' },
     ],
   },
   'pense-3': {
@@ -72,10 +91,10 @@ export default {
         { text: 'Peão para b5', ok: false, why: 'Cavalo em e3 dá xeque no rei e ataca a dama em c4. Você perde a dama.', move: 'b4b5' },
         { text: 'Dama para d5', ok: false, why: 'Mesmo problema. Cavalo em e3 dá xeque e ataca a dama em d5.', move: 'c4d5' },
       ] },
-      { type: 'lance', prompt: 'Agora jogue. De pretas: o cavalo branco quer um xeque duplo em d6. Resolva.', fen: '4k2r/1q1n1pb1/4p1pp/2p1P1B1/Pp2NP2/3Q4/2P3PP/3R2K1 b k - 1 23', line: ['e8g8'], hint: 'Tire o rei da coluna do meio.', why: 'Com o roque, o cavalo em d6 já não dá xeque. Sua dama tem tempo de sair.', src: 'DZ824' },
+      { type: 'lance', prompt: 'Agora jogue. De pretas: o cavalo branco quer um garfo em d6, no rei e na dama. Tire o rei daí.', fen: '4k2r/1q1n1pb1/4p1pp/2p1P1B1/Pp2NP2/3Q4/2P3PP/3R2K1 b k - 1 23', line: ['e8g8'], hint: 'Leve o rei duas casas para o lado da torre.', why: 'Isso é o roque: o rei anda duas casas para o lado e a torre pula para o outro lado dele. O cavalo em d6 já não dá xeque. Sua dama tem tempo de sair.', src: 'DZ824' },
       { type: 'escolha', prompt: 'Você vai tomar uma peça. Qual é a última pergunta antes de soltar?', options: [
         { text: 'O que a minha peça deixou de guardar?', ok: true, why: 'Isso. Foi o que faltou nessas partidas.' },
-        { text: 'Quantos pontos eu ganho?', ok: false, why: 'Isso você já sabe. O perigo é o que você deixa para trás.' },
+        { text: 'Quanto eu ganho com isso?', ok: false, why: 'Isso você já sabe. O perigo é o que você deixa para trás.' },
         { text: 'Dá para ir mais rápido?', ok: false, why: 'Pressa é o que faz a peça sumir.' },
       ] },
     ],
@@ -87,7 +106,7 @@ export default {
       { type: 'ameaca', prompt: 'Você está de pretas. Que casa as brancas querem?', fen: 'r1bqk2r/ppp2p2/3p3p/8/2BpP1n1/2NP1Q2/PPP2PP1/R3R1K1 b kq - 1 13', targets: ['f7'], threat: ['f3f7'], why: 'Dama e bispo miram f7. Dama em f7 é mate.', src: 'ET4Qn' },
       { type: 'lance', prompt: 'Pare o mate e ainda ataque.', fen: 'r1bqk2r/ppp2p2/3p3p/8/2BpP1n1/2NP1Q2/PPP2PP1/R3R1K1 b kq - 1 13', line: ['g4e5'], hint: 'Um cavalo pode guardar f7 e atacar a dama.', why: 'Cavalo em e5 guarda f7. De quebra ataca a dama e o bispo.', src: 'ET4Qn' },
       { type: 'ameaca', prompt: 'Você está de brancas. Onde a dama preta dá mate?', fen: 'r1b1k2r/ppp2ppp/2p5/6q1/4P1n1/3P4/PPP3PP/RN1Q1BKR w kq - 0 9', targets: ['e3'], threat: ['g5e3'], why: 'Dama em e3 é mate. O cavalo em g4 protege ela e tapa o rei.', src: '7hpXQ' },
-      { type: 'lance', prompt: 'Pare o mate.', fen: 'r1b1k2r/ppp2ppp/2p5/6q1/4P1n1/3P4/PPP3PP/RN1Q1BKR w kq - 0 9', line: ['d1d2'], hint: 'Sua dama pode guardar e3.', why: 'Dama em d2 guarda e3. Se ela trocar damas, a ameaça acaba.', src: '7hpXQ' },
+      { type: 'lance', prompt: 'Pare o mate.', fen: 'r1b1k2r/ppp2ppp/2p5/6q1/4P1n1/3P4/PPP3PP/RN1Q1BKR w kq - 0 9', line: ['d1d2'], hint: 'Sua dama pode guardar e3.', why: 'Dama em d2 guarda e3. Se ela tomar a sua dama, o cavalo toma de volta e a ameaça acaba.', src: '7hpXQ' },
       { type: 'ameaca', prompt: 'Você está de brancas. O que a torre preta quer tomar?', fen: 'r3r1k1/pb1N2bp/1qp3p1/3n1p2/2Q5/8/PPPP1PPP/RNB1R1K1 w - - 8 15', targets: ['e1'], threat: ['e8e1'], why: 'A torre toma em e1 com xeque. Sua torre está sem defesa.', src: 'CJW0k' },
       { type: 'lance', prompt: 'Resolva com força.', fen: 'r3r1k1/pb1N2bp/1qp3p1/3n1p2/2Q5/8/PPPP1PPP/RNB1R1K1 w - - 8 15', line: ['e1e8'], hint: 'Quem toma primeiro?', why: 'Você toma primeiro, com xeque. A outra torre toma de volta e seu cavalo pega a dama em b6.', src: 'CJW0k' },
       { type: 'ameaca', prompt: 'Você está de pretas. A torre branca está no fundo do seu lado. O que ela quer tomar?', fen: 'R1b1k2r/3p1pp1/1r1Bpn1p/1q6/2p5/3p1B2/3P1PPP/4QRK1 b k - 3 22', targets: ['c8'], threat: ['a8c8'], why: 'A torre toma o bispo em c8 e é mate. O bispo está solto.', src: 'FbJjY' },

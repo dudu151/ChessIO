@@ -5,7 +5,7 @@ export default {
   'tatica2-1': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'O espeto', text: 'É a cravada ao contrário. A peça mais valiosa está na frente.\nEla sai, e você toma a que estava atrás.', fen: '8/8/8/8/1R1k3r/8/8/6K1 b - - 0 1', arrows: [{ from: 'b4', to: 'd4', kind: 'ok' }, { from: 'd4', to: 'h4', kind: 'threat' }] },
+      { type: 'texto', title: 'O espeto', text: 'Espeto é a cravada ao contrário: a peça mais valiosa está na frente.\nEla sai, e você toma a que estava atrás.', fen: '8/8/8/8/1R1k3r/8/8/6K1 b - - 0 1', arrows: [{ from: 'b4', to: 'd4', kind: 'ok' }, { from: 'd4', to: 'h4', kind: 'threat' }] },
       { type: 'lance', prompt: 'De brancas. Ele acabou de fazer dama em c1. Não por muito tempo.', fen: '8/6R1/8/3p4/2k2P2/1p6/4K3/2q5 w - - 0 58', last: 'c2c1q', line: ['g7c7', 'c4d4', 'c7c1'], hint: 'Rei e dama estão na mesma coluna.', why: 'Torre em c7 dá xeque. O rei sai da coluna e a dama em c1 cai.', src: 'FLD5d' },
       { type: 'lance', prompt: 'De brancas. Rei e torre na mesma coluna.', fen: '1r6/p1p5/8/1kp5/8/8/6R1/6K1 w - - 2 49', last: 'f8b8', line: ['g2b2', 'b5c4', 'b2b8'], hint: 'Xeque por baixo.', why: 'Torre em b2 dá xeque. O rei sai e a torre em b8 é sua.', src: 'HF6Wh' },
       { type: 'lance', prompt: 'De pretas. Bispo também espeta.', fen: '3B4/8/2k2p2/4b1p1/bPK3P1/7P/8/5B2 b - - 8 51', last: 'a5d8', line: ['a4b5', 'c4b3', 'b5f1'], hint: 'Rei e bispo na mesma diagonal.', why: 'Bispo em b5 dá xeque. Atrás do rei está o bispo em f1.', src: '8Rx1v' },
@@ -23,7 +23,7 @@ export default {
   'tatica2-2': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'Ataque descoberto', text: 'A peça da frente sai. A de trás passa a atacar.\nSe a da frente sair com xeque, ele não tem tempo para nada.', fen: '3q2k1/5ppp/8/8/3B4/8/8/3R2K1 w - - 0 1', arrows: [{ from: 'd4', to: 'f6', kind: 'ok' }, { from: 'd1', to: 'd8', kind: 'threat' }] },
+      { type: 'texto', title: 'Ataque descoberto', text: 'No ataque descoberto a peça da frente sai, e a de trás passa a atacar.\nSe a da frente sair com xeque, ele não tem tempo para nada.', fen: '3q2k1/5ppp/8/8/3B4/8/8/3R2K1 w - - 0 1', arrows: [{ from: 'd4', to: 'f6', kind: 'ok' }, { from: 'd1', to: 'd8', kind: 'threat' }] },
       { type: 'video', id: 'Q_LRrwM5z2s', title: 'APRENDA O GOLPE TÁTICO ATAQUE DESCOBERTO NO XADREZ', channel: 'Xeque!', lang: 'pt' },
       { type: 'escolha', prompt: 'O bispo vai sair da coluna. Quem passa a atacar a dama?', fen: '3q2k1/5ppp/8/8/3B4/8/8/3R2K1 w - - 0 1', options: [
         { text: 'A torre em d1', ok: true, why: 'Ela estava tapada pelo próprio bispo.' },
@@ -46,7 +46,7 @@ export default {
   'tatica2-3': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'O desvio', text: 'Uma peça dele guarda algo importante.\nObrigue essa peça a sair. O que ela guardava fica solto.' },
+      { type: 'texto', title: 'O desvio', text: 'Uma peça dele guarda algo importante.\nDesvio é obrigar essa peça a sair. O que ela guardava fica solto.' },
       { type: 'escolha', prompt: 'De brancas. Quem defende a dama preta em c5?', fen: '2r3k1/5p1p/6p1/2q5/2pQ4/7P/5PP1/4R1K1 w - - 0 1', count: { sq: 'c5', by: 'b', n: 1 }, options: [
         { text: 'A torre em c8', ok: true, why: 'Só ela. Se a torre sair da coluna, a dama fica solta.' },
         { text: 'O peão em c4', ok: false, why: 'O peão anda para baixo e não defende para trás. É a torre em c8.' },

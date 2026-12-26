@@ -2,16 +2,17 @@
 // O conteúdo de cada lição mora em data/licoes/<unidade>.js
 // type: licao | treino | puzzle | partida | bau
 
-const U = (id, title, desc, names) => ({
+// first: número do primeiro nó. O id fica salvo no navegador do aluno: nunca renumere.
+const U = (id, title, desc, names, first = 1) => ({
   id,
   title,
   desc,
-  nodes: names.map(([type, t], i) => ({ id: `${id}-${i + 1}`, type, title: t })),
+  nodes: names.map(([type, t], i) => ({ id: `${id}-${i + first}`, type, title: t })),
 });
 
 export const SECTIONS = [
   { rank: 'peao', title: 'Peão', units: [
-    U('pense', 'Pare e pense', 'O que o rival quer? Pergunte antes de cada lance.', [['licao', 'Xeque, captura, ameaça'], ['treino', 'Ache a ameaça'], ['licao', 'Seu lance é seguro?'], ['puzzle', 'O rival armou algo'], ['partida', 'Partida pensada']]),
+    U('pense', 'Pare e pense', 'O que o rival quer? Pergunte antes de cada lance.', [['licao', 'Palavras do xadrez'], ['licao', 'Xeque, captura, ameaça'], ['treino', 'Ache a ameaça'], ['licao', 'Seu lance é seguro?'], ['puzzle', 'O rival armou algo'], ['partida', 'Partida pensada']], 0),
     U('graca', 'Nada de graça', 'Conte quem ataca e quem defende.', [['licao', 'Peça solta'], ['treino', 'Conte atacantes'], ['licao', 'Troca boa, troca ruim'], ['puzzle', 'Pegue a peça solta'], ['partida', 'Não perca peça']]),
     U('mates1', 'Primeiros mates', 'Feche a partida quando está ganhando.', [['licao', 'Escada de torres'], ['licao', 'Dama e rei'], ['treino', 'Mate do corredor'], ['puzzle', 'Mate em 1'], ['partida', 'Ganhe do rei só']]),
     U('abrir', 'Abra bem', 'Centro, peças para fora, rei seguro.', [['licao', 'Três regras da abertura'], ['treino', 'Rei seguro'], ['licao', 'Pare o mate pastor'], ['puzzle', 'Puna a abertura ruim'], ['partida', 'Dez lances bons']]),
@@ -54,10 +55,14 @@ function jumpUnit(s) {
 const firstUnit = (rank) => SECTIONS.find((x) => x.rank === rank).units[0].id;
 const RANK_MIN = [0, 600, 1000, 1400, 1800, 2200]; // igual a RANKS em progress.js
 
+// Lição das palavras: entrou depois. Fica aberta para todos, mas não muda o lugar de quem já tinha começado.
+export const WORDS = 'pense-0';
+export const started = (lessons) => Object.keys(lessons).some((id) => id !== WORDS);
+
 // Onde o aluno está: primeiro nó não feito a partir da unidade mais alta que ele abriu.
 export function currentNode(lessons, s = {}) {
   const from = Math.max(0, jumpUnit(s));
-  const todo = (n) => !lessons[n.id];
+  const todo = (n) => !lessons[n.id] && (n.id !== WORDS || !started(lessons));
   return NODES.find((n) => todo(n) && UNITS.findIndex((u) => u.id === n.unit) >= from) || NODES.find(todo) || null;
 }
 export function isOpen(id, lessons, s = {}) {
@@ -66,7 +71,7 @@ export function isOpen(id, lessons, s = {}) {
   if (i < 0) return false;
   const u = UNITS.findIndex((x) => x.id === NODES[i].unit);
   const min = RANK_MIN[SECTIONS.findIndex((x) => x.rank === UNITS[u].rank)];
-  if (min <= (s.placement?.elo ?? -1) || u < jumpUnit(s) || i === 0) return true;
+  if (min <= (s.placement?.elo ?? -1) || u < jumpUnit(s) || i <= 1) return true; // 0 e 1: palavras e a primeira de antes
   if (s.unlocked?.[UNITS[u].id] && NODES[i].id === UNITS[u].nodes[0].id) return true;
   return !!lessons[NODES[i - 1].id];
 }

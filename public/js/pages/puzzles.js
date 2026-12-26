@@ -4,6 +4,7 @@ import { addXp, applyElo, dayKey } from '../core/progress.js';
 import { h, fill, bar } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
 import { play } from '../core/sound.js';
+import { marca } from '../core/glossario.js';
 import * as bank from '../data/puzzles/bank.js';
 import { Solver, parts } from '../data/puzzles/solver.js';
 
@@ -14,7 +15,9 @@ const setExtra = (fn) => store.update((s) => { s.puzzleExtra ??= {}; fn(s.puzzle
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const link = (path, cls, ...kids) => h(`a.${cls}`, { href: `#/${path}` }, ...kids);
 const back = () => link('puzzles', 'back', icon('fechar'), h('span', {}, 'Sair'));
-const say = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
+const plain = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
+const say = (...a) => marca(plain(...a));
+// plain: sem palavra tocável. É para a corrida e o teste, onde parar custa tempo.
 
 export default function mount(el, { params, nav }) {
   const [mode, arg] = params;
@@ -236,9 +239,10 @@ function session(el, mode) {
       return;
     }
     const goal = bank.isMate(p) ? `Mate em ${solver.left}.` : 'Ache o melhor lance.';
+    const ask1 = threatCard();
     fill(panel, top,
       say(state === 'certo' ? 'feliz' : 'normal', state === 'certo' ? 'Isso. Continue.' : `${white ? 'Brancas' : 'Pretas'} jogam`, h('p', {}, goal), mode.tip && h('p.muted', {}, mode.tip), r.hint > 0 && !mode.tip && h('p.muted', {}, mainTheme()?.tip)),
-      threatCard(),
+      ask1 && marca(ask1),
       state !== 'certo' && ask !== 'on' && h('div.pz-actions', {},
         h('button.btn', { onclick: () => { r.hint = Math.min(2, r.hint + 1); solver.hint(r.hint); draw(); } }, icon('raio'), r.hint ? 'Mostrar lance' : 'Dica'),
         h('button.btn', { onclick: () => solver.show() }, 'Ver solução')));
@@ -313,7 +317,7 @@ function race(el) {
     const white = solverColor();
     fill(panel, back(), h('div.pz-clock', { role: 'timer' }, clock()),
       h('div.pz-score', {}, h('span.up', {}, icon('certo'), h('b', {}, g.ok)), h('span.down', {}, icon('fechar'), h('b', {}, g.bad))),
-      say('normal', `${white ? 'Brancas' : 'Pretas'} jogam`, h('p', {}, bank.isMate(g.p) ? 'Tem mate.' : 'Ache o melhor lance.')));
+      plain('normal', `${white ? 'Brancas' : 'Pretas'} jogam`, h('p', {}, bank.isMate(g.p) ? 'Tem mate.' : 'Ache o melhor lance.')));
   }
   const solverColor = () => g.p.fen.split(' ')[1] === 'b';
 
@@ -360,7 +364,7 @@ function levelTest(el, nav) {
     const n = Math.min(answers.length + (res ? 0 : 1), bank.TEST.max);
     const white = p.fen.split(' ')[1] === 'b';
     fill(panel, back(), h('div.goal', {}, bar(answers.length / bank.TEST.max, { color: 'var(--brand)', label: 'Andamento do teste' }), h('b', {}, `${n}`)),
-      say(res ? (res.ok ? 'feliz' : 'pensa') : 'normal', res ? (res.ok ? 'Certo!' : 'Era a seta') : `${white ? 'Brancas' : 'Pretas'} jogam`, h('p', {}, res ? 'Vamos ao próximo.' : bank.isMate(p) ? 'Tem mate.' : 'Ache o melhor lance.')),
+      plain(res ? (res.ok ? 'feliz' : 'pensa') : 'normal', res ? (res.ok ? 'Certo!' : 'Era a seta') : `${white ? 'Brancas' : 'Pretas'} jogam`, h('p', {}, res ? 'Vamos ao próximo.' : bank.isMate(p) ? 'Tem mate.' : 'Ache o melhor lance.')),
       !res && h('button.btn', { onclick: () => { if (!busy) answer(false); }, disabled: busy }, 'Não sei, pular'));
   }
 

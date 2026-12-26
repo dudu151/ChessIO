@@ -1,6 +1,7 @@
 // Treinar: o aluno joga de memória. O site sorteia a linha.
 import { Chess } from '../../../vendor/chess.js';
 import { h, fill } from '../../core/ui.js';
+import { marca } from '../../core/glossario.js';
 import { icon } from '../../core/icons.js';
 import { play } from '../../core/sound.js';
 import { getEngine, scoreValue } from '../../core/engine.js';
@@ -98,7 +99,7 @@ export function treinar(el, { a, l, fila = false }) {
     const bom = new Chess(fen).move(certo.san);
     board.arrows([{ from: bom.from, to: bom.to, kind: 'ok' }]);
     const motivo = h('p.muted', {}, 'Olhando o seu lance…');
-    desenha(h('div.ab-pergunta.errado', {}, h('b', {}, 'Aqui é ', lanceEl(certo.san)), h('p', {}, certo.why), motivo));
+    desenha(marca(h('div.ab-pergunta.errado', {}, h('b', {}, 'Aqui é ', lanceEl(certo.san)), h('p', {}, certo.why), motivo)));
     // O motor diz o que o rival faria contra o lance errado.
     try {
       const seu = new Chess(fen);

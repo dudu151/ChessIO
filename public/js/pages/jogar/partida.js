@@ -10,6 +10,7 @@ import { study, judge, shouldWarn, checkInfo, options, canMate, eloWeight, the, 
 import { pieceSvg } from '../../core/pieces.js';
 import { avatarSvg } from '../../core/avatar.js';
 import { play } from '../../core/sound.js';
+import { marca, termoAberto } from '../../core/glossario.js';
 import { rivalById, rosto } from './rivais.js';
 import { TEMPOS, Relogio, mostra } from './relogio.js';
 import { drawStart, newPick } from './comecar.js';
@@ -40,6 +41,20 @@ export function mountPartida(el, nav) {
   listenTaps();
   const onHide = () => game && keep(game);
   addEventListener('pagehide', onHide);
+  // Ler uma palavra não gasta o tempo do aluno.
+  let held = false;
+  const runMine = (g) => { held = termoAberto() && !!g.clock; if (!held) g.clock?.run(g.me); };
+  const onTerm = ({ detail }) => {
+    const g = game;
+    if (detail.aberto) {
+      held = !!g?.clock && g.clock.turn === g.me;
+      if (held) g.clock.pause();
+    } else if (held) {
+      held = false;
+      if (g && !g.over && ['vez', 'olhando', 'pergunta'].includes(g.phase)) g.clock?.run(g.me);
+    }
+  };
+  addEventListener('chessio:termo', onTerm);
   setup();
 
   // ---- começar ----
@@ -115,7 +130,7 @@ export function mountPartida(el, nav) {
     g.tools = false;
     board.clear();
     board.setInteractive(g.me);
-    g.clock?.run(g.me);
+    runMine(g);
     const ply = g.chess.history().length;
     if (g.mode === 'livre') { g.say = null; draw(); return; }
     // Conta já: serve para a pergunta e para julgar o lance.
@@ -276,7 +291,7 @@ export function mountPartida(el, nav) {
     board.setFen(g.chess.fen(), { lastMove: lastOf(g.chess) });
     keep(g);
     if (n > 1) { myTurn(g); return; }
-    g.clock?.run(g.me);
+    runMine(g);
     think(g, { mood: 'normal', title: 'Pense de novo', text: 'O que o rival faz depois do seu lance?' });
     const { turn } = g;
     g.study?.then((s) => { if (live(g, turn) && s.threat) { showThreat(s.threat); g.say.text = s.threat.text; draw(); } }).catch(() => {});
@@ -463,8 +478,8 @@ export function mountPartida(el, nav) {
     const s = g.say;
     const btn = (ico, text, fn, off) => h('button.btn.small', { onclick: fn, disabled: !!off }, ico && icon(ico), text);
     fill(panel,
-      s ? h('div.coach-row', { class: g.phase }, sagaz(s.mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, s.title), h('p', { class: 'turn' }, s.text), s.note && h('small.muted', {}, s.note),
-        s.actions && h('div.row', {}, s.actions.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t)))))
+      s ? h('div.coach-row', { class: g.phase }, sagaz(s.mood), marca(h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, s.title), h('p', { class: 'turn' }, s.text), s.note && h('small.muted', {}, s.note),
+        s.actions && h('div.row', {}, s.actions.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t))))))
         : h('div.card.quiet', {}, h('b', { class: 'turn' }, mine ? 'Sua vez' : 'Vez do rival')),
       g.tools && mine && drawTools(g),
       g.over && h('div.row', {}, h('button.btn.primary', { onclick: () => nav(`jogar/revisao/${g.id}`) }, 'Revisar partida'), h('button.btn', { onclick: () => rematch(g) }, 'Revanche'), h('button.btn', { onclick: setup }, 'Outro rival')),
@@ -480,6 +495,7 @@ export function mountPartida(el, nav) {
   return () => {
     onHide();
     removeEventListener('pagehide', onHide);
+    removeEventListener('chessio:termo', onTerm);
     game?.clock?.pause();
     game = null;
     document.querySelectorAll('dialog.dialog').forEach((d) => d.remove());

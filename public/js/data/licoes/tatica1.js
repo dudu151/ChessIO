@@ -5,7 +5,7 @@ export default {
   'tatica1-1': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'O garfo', text: 'Uma peça ataca duas de uma vez. O rival só salva uma.\nToda peça faz garfo. O cavalo é o mestre.', fen: '8/8/3k4/8/4N3/8/5b2/3K4 b - - 0 1', arrows: [{ from: 'e4', to: 'd6', kind: 'ok' }, { from: 'e4', to: 'f2', kind: 'ok' }], marks: [{ sq: 'd6', kind: 'threat' }, { sq: 'f2', kind: 'threat' }] },
+      { type: 'texto', title: 'O garfo', text: 'Garfo é uma peça atacando duas de uma vez. O rival só salva uma.\nToda peça faz garfo. O cavalo é o mestre.', fen: '8/8/3k4/8/4N3/8/5b2/3K4 b - - 0 1', arrows: [{ from: 'e4', to: 'd6', kind: 'ok' }, { from: 'e4', to: 'f2', kind: 'ok' }], marks: [{ sq: 'd6', kind: 'threat' }, { sq: 'f2', kind: 'threat' }] },
       { type: 'video', id: 'UXWtNrm6a0w', title: 'Ataque duplo e Garfo no xadrez - Tema Tático', channel: 'Xadrez Nobre', lang: 'pt' },
       { type: 'lance', prompt: 'Até peão faz garfo. Você está de pretas.', fen: 'r1bqkb1r/pppp1ppp/2n5/4p3/2B1N3/5N2/PPPP1PPP/R1BQK2R b KQkq - 0 5', last: 'c3e4', line: ['d7d5'], hint: 'Um peão pode atacar o cavalo e o bispo.', why: 'O peão em d5 ataca o bispo e o cavalo. Um deles volta para você.' },
       { type: 'lance', prompt: 'Você está de brancas. A dama preta chegou em d5. Ache o garfo.', fen: '5rk1/5p2/3p2pp/p2q4/4N3/3r1N1P/5PP1/1R2R1K1 w - - 2 38', last: 'd4d5', line: ['e4f6', 'g8g7', 'f6d5'], hint: 'Procure um xeque de cavalo.', why: 'Cavalo em f6 dá xeque no rei e ataca a dama. O rei sai, a dama cai.', src: 'BkRRP' },
@@ -24,7 +24,7 @@ export default {
   'tatica1-2': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'A cravada', text: 'Uma peça não pode sair porque atrás dela está o rei.\nAqui o cavalo em c6 está cravado pelo bispo.', fen: 'r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4', last: 'b8c6', arrows: [{ from: 'b5', to: 'e8', kind: 'threat' }], marks: [{ sq: 'c6', kind: 'hint' }] },
+      { type: 'texto', title: 'A cravada', text: 'Peça cravada não pode sair porque atrás dela está o rei.\nAqui o cavalo em c6 está cravado pelo bispo.', fen: 'r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4', last: 'b8c6', arrows: [{ from: 'b5', to: 'e8', kind: 'threat' }], marks: [{ sq: 'c6', kind: 'hint' }] },
       { type: 'escolha', prompt: 'Vez das pretas. O cavalo em c6 pode tomar em d4?', fen: 'r1bqkbnr/ppp2ppp/2np4/1B2p3/3PP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4', last: 'd2d4', options: [
         { text: 'Não. O rei ficaria em xeque', ok: true, why: 'Peça cravada no rei não pode sair da linha.', illegal: 'c6d4' },
         { text: 'Sim. É um peão de graça', ok: false, why: 'O cavalo está cravado. Se sair, o bispo dá xeque no rei. É proibido.' },

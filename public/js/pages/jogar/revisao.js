@@ -8,6 +8,7 @@ import { Board } from '../../core/board.js';
 import { Engine } from '../../core/engine.js';
 import { review, habitOf, worst, judge, chance, moveName, TAGS } from '../../core/coach.js';
 import { play } from '../../core/sound.js';
+import { marca } from '../../core/glossario.js';
 import { rivalById } from './rivais.js';
 import { copyPgn } from './registro.js';
 
@@ -81,7 +82,7 @@ export function mountRevisao(el, id, nav) {
       n - hab.missed - hab.opened > 0 && `Em ${n - hab.missed - hab.opened}, você tinha lance melhor.`,
     ];
     fill(top,
-      h('div.coach-row', {}, sagaz(n ? 'normal' : 'feliz'), h('div.bubble', {}, h('b', {}, `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?')))),
+      h('div.coach-row', {}, sagaz(n ? 'normal' : 'feliz'), marca(h('div.bubble', {}, h('b', {}, `${rec.score === 1 ? 'Vitória' : rec.score ? 'Empate' : 'Derrota'} contra ${nome}`), lines.filter(Boolean).map((t) => h('p', {}, t)), hab.missed > 0 && h('p', {}, h('b', {}, 'Antes de jogar, pergunte: o que ele quer?'))))),
       h('div.tally', {}, Object.entries(TAGS).map(([t, name]) => h('div', { class: `t-${t}` }, h('b', {}, hab.count[t]), h('span', {}, name)))),
       bad.length > 0 && h('button.btn.primary.wide', { onclick: () => startDrill(bad) }, `Tente de novo: ${bad.length} ${bad.length === 1 ? 'posição' : 'posições'}`));
     drawGraph();
@@ -124,7 +125,7 @@ export function mountRevisao(el, id, nav) {
       kids.push(h('p.muted', {}, `Melhor: ${moveName(best)}, seta verde.${r.reply ? ' Castigo: seta vermelha.' : ''}`));
       board.arrows([arrow(r.best, 'ok'), ...(r.reply ? [arrow(r.reply, 'bad')] : [])]);
     }
-    fill(note, kids);
+    marca(fill(note, kids));
   }
 
   function drawMoves() {
@@ -180,7 +181,7 @@ export function mountRevisao(el, id, nav) {
     fill(note);
   }
 
-  const talk = (mood, title, text, acts) => fill(top, h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), h('p', {}, text), h('div.row', {}, acts.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t))))));
+  const talk = (mood, title, text, acts) => marca(fill(top, h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), h('p', {}, text), h('div.row', {}, acts.map(([t, fn, cls]) => h('button.btn.small', { class: cls || '', onclick: fn }, t)))))));
   const leave = () => { stopDrill(); show(at); };
 
   function tried(m) {

@@ -8,6 +8,7 @@ import { Board } from '../core/board.js';
 import { whenNear } from '../core/perto.js';
 import { getEngine } from '../core/engine.js';
 import { play } from '../core/sound.js';
+import { marca } from '../core/glossario.js';
 import { MATES, LEVELS, mateById } from '../data/mates.js';
 import { unpack } from '../data/puzzles/bank.js';
 import { Solver, parts } from '../data/puzzles/solver.js';
@@ -16,7 +17,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const doneOf = (id) => store.get().mates?.[id]?.done || [];
 const NEED = (m) => (m.kind === 'final' ? 1 : m.train.length); // treinos para fechar o mate
 const isDone = (m) => doneOf(m.id).length >= NEED(m);
-const say = (mood, title, ...text) => h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text));
+const say = (mood, title, ...text) => marca(h('div.coach-row', {}, sagaz(mood), h('div.bubble', { 'aria-live': 'polite' }, h('b', {}, title), text)));
 
 // Treino novo dá XP uma vez. Fechar o mate dá um extra.
 function win(m, key, xp) {
@@ -60,7 +61,7 @@ function detail(el, m) {
   const body = h('div.mt-body');
   const next = MATES[MATES.indexOf(m) + 1];
   el.append(h('div.mate-open', {},
-    h('header.mt-head', {}, h('a.back', { href: '#/mates' }, icon('fechar'), h('span', {}, 'Todos os mates')), h('h1', {}, m.name), h('p', {}, m.idea)),
+    h('header.mt-head', {}, h('a.back', { href: '#/mates' }, icon('fechar'), h('span', {}, 'Todos os mates')), h('h1', {}, m.name), marca(h('p', {}, m.idea))),
     h('div.play', {}, boardBox, h('div.panel', {}, tabs, body))));
   let stop = null; // limpa a aba atual
   const TABS = [['Padrão', pattern], ['Passo a passo', steps], ['Treino', m.kind === 'final' ? endgame : drills]];
@@ -79,7 +80,7 @@ function detail(el, m) {
     board.mark(marks);
     fill(body, say('normal', 'O desenho do mate', h('p', {}, note)),
       h('div.mt-legend', {}, h('span.bad', {}, 'Dá o xeque'), arrows.some((a) => a.kind === 'ok') && h('span.ok', {}, 'Protege ou corta'), marks.some((x) => x.kind === 'hint') && h('span.hint', {}, 'Casa sem saída'), marks.some((x) => x.kind === 'threat') && h('span.threat', {}, 'Tapa o próprio rei')),
-      h('section.card', {}, h('h3', {}, 'Quando usar'), h('p', {}, m.when)),
+      marca(h('section.card', {}, h('h3', {}, 'Quando usar'), h('p', {}, m.when))),
       h('button.btn.primary.wide', { onclick: () => open(1) }, 'Ver passo a passo'));
     return () => board.destroy();
   }

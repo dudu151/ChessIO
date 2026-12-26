@@ -1,6 +1,7 @@
 // Jogar: o site segue as linhas enquanto dá. Depois é o bot.
 import { Chess } from '../../../vendor/chess.js';
 import { h, fill } from '../../core/ui.js';
+import { marca } from '../../core/glossario.js';
 import { icon } from '../../core/icons.js';
 import { play } from '../../core/sound.js';
 import { store } from '../../core/store.js';
@@ -32,7 +33,7 @@ export function jogar(el, a) {
       h('div.field', {}, h('span', {}, 'Força da IA'), num, faixa),
       h('button.btn.primary.wide', { onclick: comeca }, 'Começar'),
       h('p.muted', {}, 'Treino. Não mexe no seu Elo.'),
-      h('section.card', {}, h('h3', {}, 'Lembre do plano'), lista(a.plano)));
+      marca(h('section.card', {}, h('h3', {}, 'Lembre do plano'), lista(a.plano))));
   }
 
   function comeca() {

@@ -1,5 +1,6 @@
 // Página de uma abertura: ideia, risco, plano, respostas, linhas.
 import { h } from '../../core/ui.js';
+import { marca } from '../../core/glossario.js';
 import { icon } from '../../core/icons.js';
 import { notaLinha, notaRisco, faixa } from '../../data/aberturas/index.js';
 import { joga } from './linhas.js';
@@ -15,7 +16,7 @@ export function ficha(el, a) {
   const iErro = castigo.lances.findIndex((m) => m.erro);
   const posErro = joga(castigo.lances.slice(0, iErro + 1).map((m) => m.san).join(' '));
 
-  el.append(h('div.ab-ficha', {},
+  el.append(marca(h('div.ab-ficha', {},
     h('a.ab-volta-txt', { href: '#/aberturas' }, 'Todas as aberturas'),
     h('header.ab-cabeca', {}, mini(joga(a.risco.apos), a.lado),
       h('div.ab-card-txt', {}, h('h1', {}, a.nome), h('p.muted', {}, `${LADO[a.lado]} · ${TIPO[a.tipo]} · ${NIVEL[a.nivel]}`), h('p.ab-ideia', {}, a.ideia))),
@@ -42,5 +43,5 @@ export function ficha(el, a) {
         return h('li', {}, h('div.grow', {}, h('b', {}, l.nome), h('p.muted', {}, l.resumo),
           h('div.ab-tags', {}, notaTag(notaLinha(l)), h('span.ab-tag', { class: venceu(e) ? 'r-ate' : '' }, quando(e)))),
         h('a.btn.small', { href: `${base}/${e ? 'treinar' : 'aprender'}/${l.id}`, 'aria-label': `${e ? 'Treinar' : 'Aprender'} ${l.nome}` }, e ? 'Treinar' : 'Aprender'));
-      })))));
+      }))))));
 }

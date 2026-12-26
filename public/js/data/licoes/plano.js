@@ -16,7 +16,7 @@ export default {
       ] },
       { type: 'escolha', prompt: 'Como você melhora esse bispo?', fen: '3rbrk1/pp1q4/2p1p1p1/4Pp1p/2P1pP1Q/1P2P3/PB4PP/R4RK1 w - - 0 22', src: 'G8FuD', options: [
         { text: 'Bispo para a3', ok: true, why: 'Diagonal nova, e já ataca a torre em f8.', move: 'b2a3' },
-        { text: 'Bispo para c1', ok: false, why: 'Continua passivo. Em a3 ele tem uma diagonal aberta e um alvo.', move: 'b2c1' },
+        { text: 'Bispo para c1', ok: false, why: 'Continua sem trabalho. Em a3 ele tem uma diagonal aberta e um alvo.', move: 'b2c1' },
         { text: 'Torre de a1 para d1', ok: false, why: 'A dama dele toma a torre, com a outra torre atrás dela. Olhe a coluna d antes.', move: 'a1d1' },
       ] },
       { type: 'lance', prompt: 'De pretas. O bispo em c8 não jogou ainda. Dê trabalho a ele.', fen: 'r1bq1rk1/p4pp1/7p/2N1p3/2BbP3/3Q4/P4PPP/3R1RK1 b - - 0 16', line: ['c8g4'], hint: 'Ele pode atacar uma torre.', why: 'Bispo em g4 sai de casa e ataca a torre em d1. Desenvolver atacando é o melhor.', src: '5mNFU' },
@@ -27,7 +27,7 @@ export default {
       ] },
       { type: 'ameaca', prompt: 'Antes de qualquer plano: segurança. De brancas, o que a dama preta quer tomar?', fen: 'r3k1nr/pp4Qp/4p3/3pPp2/3n4/1PqBB3/P4PPP/R2K3R w kq - 1 16', targets: ['d3'], threat: ['c3d3'], why: 'O bispo em d3, com xeque, e o rei fica no meio. Primeiro isso, depois o plano.', src: '9KkC7' },
       { type: 'escolha', prompt: 'Qual é a ordem certa em todo lance?', options: [
-        { text: 'Ameaça dele, golpe meu, pior peça', ok: true, why: 'Segurança, tática, plano. Nessa ordem.' },
+        { text: 'Ameaça dele, golpe meu, pior peça', ok: true, why: 'Segurança, golpe, plano. Nessa ordem.' },
         { text: 'Pior peça, golpe meu, ameaça dele', ok: false, why: 'De trás para a frente. A ameaça dele vem primeiro.' },
         { text: 'Só a pior peça', ok: false, why: 'Se ele ameaça algo, o plano espera.' },
       ] },
@@ -39,7 +39,7 @@ export default {
       { type: 'texto', title: 'Torre gosta de estrada', text: 'Coluna aberta é coluna sem peão.\nA torre ali entra no campo do rival. Coluna fechada, torre parada.', fen: '2r2rk1/pp3ppp/4p3/3p4/3P4/4P3/PP3PPP/R4RK1 w - - 0 1', marks: [{ sq: 'c1', kind: 'ok' }, { sq: 'c2', kind: 'ok' }, { sq: 'c3', kind: 'ok' }, { sq: 'c4', kind: 'ok' }, { sq: 'c5', kind: 'ok' }, { sq: 'c6', kind: 'ok' }, { sq: 'c7', kind: 'ok' }] },
       { type: 'escolha', prompt: 'De brancas. As pretas já têm torre na coluna c. O que você faz?', fen: '2r2rk1/pp3ppp/4p3/3p4/3P4/4P3/PP3PPP/R4RK1 w - - 0 1', soft: true, options: [
         { text: 'Torre de a1 para c1', ok: true, why: 'Dispute a estrada. Ela não pode ser só dele.', move: 'a1c1' },
-        { text: 'Peão para h3', ok: false, why: 'Dá um respiro, mas entrega a coluna c.', move: 'h2h3' },
+        { text: 'Peão para h3', ok: false, why: 'Dá uma casa de fuga ao rei, mas entrega a coluna c.', move: 'h2h3' },
         { text: 'Peão para a3', ok: false, why: 'Enquanto isso a torre dele entra em c2.', move: 'a2a3' },
       ] },
       { type: 'escolha', prompt: 'De pretas. A sua torre em a8 está na mira da dama. Qual casa é a melhor?', fen: 'r2r2k1/p4p1p/2QNb1p1/2n1q3/8/6P1/P3PPBP/R4RK1 b - - 0 19', src: 'FSi1I', soft: true, options: [
@@ -87,11 +87,11 @@ export default {
         { text: 'Rei para f8', ok: false, why: 'Você perde o roque sem motivo.', move: 'e8f8' },
       ] },
       { type: 'escolha', prompt: 'Você está com um cavalo a mais. Qual é o plano?', options: [
-        { text: 'Trocar peças e ir para o final', ok: true, why: 'Menos peças, mais peso para o cavalo extra.' },
+        { text: 'Trocar peças, uma por uma', ok: true, why: 'Menos peças, mais peso para o cavalo extra.' },
         { text: 'Atacar com tudo já', ok: false, why: 'Não precisa arriscar. Trocando peças a vantagem cresce.' },
         { text: 'Trocar só os peões', ok: false, why: 'Guarde peões. Um deles vai virar dama.' },
       ] },
-      { type: 'escolha', prompt: 'De brancas. O cavalo em e5 tem um salto que ganha tempo. Qual?', fen: '3r1rk1/1b2qppp/1p3b2/p2pN3/1p1Pn3/1P1NP1P1/P4PBP/2RQ1RK1 w - - 2 20', src: 'BDMRV', soft: true, options: [
+      { type: 'escolha', prompt: 'De brancas. O cavalo em e5 tem um salto que obriga ele a responder. Qual?', fen: '3r1rk1/1b2qppp/1p3b2/p2pN3/1p1Pn3/1P1NP1P1/P4PBP/2RQ1RK1 w - - 2 20', src: 'BDMRV', soft: true, options: [
         { text: 'Cavalo para c6', ok: true, why: 'Ataca a dama e a torre em d8. Ele precisa responder.', move: 'e5c6' },
         { text: 'Cavalo para g4', ok: false, why: 'Boa casa, mas sem atacar nada grande. Em c6 ele ataca a dama.', move: 'e5g4' },
         { text: 'Peão para h4', ok: false, why: 'Longe da ação. O cavalo pode atacar a dama agora.', move: 'h2h4' },
@@ -111,12 +111,12 @@ export default {
   'plano-4': {
     xp: 20,
     steps: [
-      { type: 'texto', title: 'Nem todo golpe grita', text: 'Às vezes o melhor lance não toma nem dá xeque.\nEle só cria duas ameaças, ou tira a última saída.' },
+      { type: 'texto', title: 'Nem todo golpe grita', text: 'Às vezes o melhor lance não toma nem dá xeque. É o lance calmo.\nEle só cria duas ameaças, ou tira a última saída.' },
       { type: 'lance', prompt: 'De pretas. Um lance calmo do cavalo ataca duas torres.', fen: '5r1k/4b2p/1N4pP/p2B1p2/1p3P2/1Prn2P1/8/1K1R3R b - - 5 29', line: ['d3f2'], hint: 'Procure uma casa que veja d1 e h1.', why: 'Cavalo em f2 ataca as torres em d1 e h1. Só uma se salva.', src: 'HTTFp' },
       { type: 'lance', prompt: 'De brancas. Um lance do bispo ataca duas peças grandes.', fen: '4r3/1b4pk/p1q3rp/1p2pp2/3p1n1R/1B1P1PN1/PPPQ2PP/4R1K1 w - - 6 28', line: ['b3f7'], hint: 'A dama preta e a torre preta estão perto de f7.', why: 'Bispo em f7 ataca a dama e a torre em e8.', src: 'AgxOv' },
       { type: 'lance', prompt: 'De brancas. O cavalo preto está na frente do rei. Segure ele ali.', fen: '8/3n3k/8/2R4P/P5PK/1r6/8/8 w - - 9 71', last: 'e5d7', line: ['c5c7'], hint: 'Crave, não tome.', why: 'Torre em c7 crava o cavalo no rei. Ele não sai mais, e os seus peões andam.', src: '6P4ER' },
       { type: 'lance', prompt: 'De pretas. O seu peão quer virar dama, mas a torre branca guarda h1.', fen: '8/8/1bP1k3/1P6/4K3/8/1P5p/3R4 b - - 0 53', last: 'e3e4', line: ['b6g1', 'e4d3', 'h2h1q'], hint: 'Tape a primeira fileira.', why: 'Bispo em g1 fecha a linha da torre. O peão vira dama no próximo lance.', src: '3Ny08' },
-      { type: 'lance', prompt: 'De brancas. Final de peões. Quem corre mais?', fen: '8/7p/6p1/1p6/3KP3/k7/6PP/8 w - - 0 41', last: 'a4a3', line: ['e4e5'], hint: 'Conte os passos até a última fileira.', why: 'O peão avança e o rei preto está longe. Conte os passos antes de correr.', src: 'EdSLy' },
+      { type: 'lance', prompt: 'De brancas. Final é quando sobram poucas peças. Aqui só reis e peões. Quem corre mais?', fen: '8/7p/6p1/1p6/3KP3/k7/6PP/8 w - - 0 41', last: 'a4a3', line: ['e4e5'], hint: 'Conte os passos até a última fileira.', why: 'O peão avança e o rei preto está longe. Conte os passos antes de correr.', src: 'EdSLy' },
       { type: 'lance', prompt: 'De pretas. Nenhum peão pode ser tomado agora. Melhore o rei.', fen: '8/8/3k3p/1p3p2/1P3P2/3K3P/8/8 b - - 2 45', last: 'd4d3', line: ['d6d5'], hint: 'O rei quer ficar de frente para o outro.', why: 'Rei em d5. O rei branco tem de sair do caminho, e o seu entra.', src: '0Svz6' },
       { type: 'ameaca', prompt: 'Um lance calmo do rival também machuca. De brancas, qual casa o cavalo dele quer?', fen: '8/pp3k2/1n1p3p/2r3p1/1Q3p2/1Pn4P/P1P3q1/2KR2R1 w - - 0 26', targets: ['a2'], threat: ['c3a2'], why: 'Cavalo em a2 dá xeque e ataca a dama em b4.', src: '5zjSx' },
       { type: 'escolha', prompt: 'Você não achou xeque nem captura boa. E agora?', options: [

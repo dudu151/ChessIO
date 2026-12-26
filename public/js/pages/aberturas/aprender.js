@@ -1,6 +1,7 @@
 // Aprender: passo a passo, com seta e porquê.
 import { Chess } from '../../../vendor/chess.js';
 import { h, fill } from '../../core/ui.js';
+import { marca } from '../../core/glossario.js';
 import { icon } from '../../core/icons.js';
 import { play } from '../../core/sound.js';
 import { notaLinha } from '../../data/aberturas/index.js';
@@ -81,7 +82,7 @@ export function aprender(el, a, l) {
       fala('feliz', h('b', {}, xp ? 'Linha aprendida' : 'Linha vista de novo'), h('p', {}, l.resumo)),
       h('div.ab-tags', {}, notaTag(notaLinha(l)), h('span.ab-tag', {}, quando(estado(l)))),
       caixaMinha('Último lance:', passos.at(-1)),
-      h('section.card', {}, h('h3', {}, 'E agora?'), lista(a.plano)),
+      marca(h('section.card', {}, h('h3', {}, 'E agora?'), lista(a.plano))),
       h('a.btn.primary.wide', { href: `${base}/treinar/${l.id}` }, 'Treinar de memória'),
       prox && h('a.btn.wide', { href: `${base}/aprender/${prox.id}` }, `Próxima: ${prox.nome}`),
       h('button.btn.wide', { onclick: () => vaiPara(0) }, 'Ver de novo'));

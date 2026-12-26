@@ -12,7 +12,7 @@ export default {
       { type: 'lance', prompt: 'Você está de pretas. Um peão resolve. O que está de graça?', fen: 'r2q1k1r/1p2n1pp/2p1bp2/p7/1Q1PN3/4P3/3NBPPP/R1B1K2R b KQ - 1 16', last: 'b1d2', line: ['a5b4'], hint: 'Olhe o que está ao lado do peão em a5.', why: 'O peão toma a dama. O rival não olhou o que o peão ataca.', src: '61fmt' },
       { type: 'ameaca', prompt: 'Agora a peça solta é sua. Você está de brancas. O que as pretas querem tomar?', fen: 'r2qr1k1/pp1nbpp1/2p4p/3p4/3P3B/2N4P/PPP1QPP1/R4RK1 w - - 0 15', targets: ['h4'], threat: ['e7h4'], why: 'O bispo em e7 mira o seu em h4. Ninguém defende ele.', src: 'HWIZK' },
       { type: 'escolha', prompt: 'Como você salva o bispo em h4?', fen: 'r2qr1k1/pp1nbpp1/2p4p/3p4/3P3B/2N4P/PPP1QPP1/R4RK1 w - - 0 15', src: 'HWIZK', options: [
-        { text: 'Troco os bispos em e7', ok: true, why: 'Troca igual: bispo por bispo. Nada fica solto.', move: 'h4e7' },
+        { text: 'Troco os bispos em e7', ok: true, why: 'Você toma um bispo e ele toma outro. Fica igual, e nada fica solto.', move: 'h4e7' },
         { text: 'Levo a torre para e1', ok: false, why: 'O bispo continua solto. As pretas tomam e você perde uma peça.', move: 'f1e1' },
         { text: 'Rei para h1', ok: false, why: 'O rei não ajuda. O bispo em h4 some.', move: 'g1h1' },
       ] },
@@ -27,7 +27,7 @@ export default {
   'graca-2': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'A conta', text: 'Antes de tomar, conte.\nMais atacantes que defensores: em geral dá para tomar. Número igual ou menor: a casa aguenta.\nE olhe o valor: não troque cavalo por peão.' },
+      { type: 'texto', title: 'A conta', text: 'Antes de tomar, conte.\nMais atacantes que defensores: em geral dá para tomar. Número igual ou menor: a casa aguenta.\nTroca é cada um tomar uma peça do outro. Olhe os pontos: cavalo vale 3, peão vale 1. Não troque cavalo por peão.' },
       { type: 'escolha', prompt: 'Quantas peças brancas atacam o peão em d5?', fen: 'r1bqkb1r/pp3ppp/2n1pn2/3p4/3P4/2N1PN2/PP3PPP/R1BQKB1R w KQkq - 0 1', count: { sq: 'd5', by: 'w', n: 1 }, options: [
         { text: 'Uma', ok: true, why: 'Só o cavalo em c3. O peão em d4 ataca na diagonal, não para a frente.' },
         { text: 'Duas', ok: false, why: 'Só o cavalo em c3 chega lá. O peão em d4 toma na diagonal, não para a frente.' },
@@ -60,7 +60,7 @@ export default {
   'graca-3': {
     xp: 15,
     steps: [
-      { type: 'texto', title: 'Quanto vale cada peça', text: 'Peão 1. Cavalo 3. Bispo 3. Torre 5. Dama 9.\nO rei não tem preço.\nEsses números dizem se a troca é boa.' },
+      { type: 'texto', title: 'Quanto vale cada peça', text: 'Peão 1. Cavalo 3. Bispo 3. Torre 5. Dama 9.\nCavalo e bispo são as peças leves. O rei não tem preço.\nEsses números dizem se a troca é boa.' },
       { type: 'video', id: 'dwmauJBQR1c', title: 'VOCÊ PRECISA SABER AVALIAR UMA TROCA PARA EVOLUIR NO XADREZ! - GUIA DOS 0 AOS 2000', channel: 'Miya Chess', lang: 'pt' },
       { type: 'escolha', prompt: 'Você dá uma torre e ganha um bispo. Boa troca?', options: [
         { text: 'Não. Perco 2 pontos', ok: true, why: 'Torre vale 5. Bispo vale 3.' },
@@ -68,7 +68,7 @@ export default {
         { text: 'Tanto faz', ok: false, why: 'Dois pontos fazem falta no fim. Torre vale 5, bispo vale 3.' },
       ] },
       { type: 'escolha', prompt: 'Você dá bispo e cavalo. Ganha torre e peão. Isso no começo da partida. E aí?', options: [
-        { text: 'Dá 6 a 6, mas duas peças jogam mais', ok: true, why: 'No começo a torre ainda dorme. Duas peças leves trabalham mais.' },
+        { text: 'Dá 6 a 6, mas duas peças jogam mais', ok: true, why: 'No começo a torre ainda dorme. Cavalo e bispo trabalham mais.' },
         { text: 'Ganhei 2 pontos', ok: false, why: 'São 6 pontos por 6. E no começo as duas peças ajudam mais que a torre.' },
         { text: 'Perdi 3 pontos', ok: false, why: 'A conta dá 6 por 6. O problema é outro: a torre demora a entrar em jogo.' },
       ] },
@@ -83,14 +83,14 @@ export default {
       { type: 'escolha', prompt: 'Você tem uma torre a mais. Trocar as outras peças é bom?', options: [
         { text: 'Sim. Menos peças, menos perigo', ok: true, why: 'Com menos peças o rival não consegue complicar, e a sua torre decide.' },
         { text: 'Não. Preciso de todas', ok: false, why: 'Quando está na frente, trocar ajuda. O rival fica sem ataque.' },
-        { text: 'Só troco peões', ok: false, why: 'Ao contrário: troque peças e guarde peões. Um deles pode virar dama.' },
+        { text: 'Só troco peões', ok: false, why: 'Ao contrário: troque peças e guarde peões. Um deles pode chegar no fim e valer uma dama.' },
       ] },
     ],
   },
   'graca-4': {
     xp: 20,
     steps: [
-      { type: 'lance', prompt: 'Você está de brancas. O peão preto vai virar dama. O que está solto?', fen: '5bk1/5p1p/6p1/8/7P/1Q1qB1P1/2p2PK1/8 w - - 0 40', last: 'c3c2', line: ['b3d3'], hint: 'Duas damas se olham na mesma fileira.', why: 'A dama preta em d3 não tem defesa. Depois o seu bispo ainda para o peão.', src: 'CerEm' },
+      { type: 'lance', prompt: 'Você está de brancas. O peão preto vai chegar no fim e virar dama: é a promoção. O que está solto?', fen: '5bk1/5p1p/6p1/8/7P/1Q1qB1P1/2p2PK1/8 w - - 0 40', last: 'c3c2', line: ['b3d3'], hint: 'Duas damas se olham na mesma fileira.', why: 'A dama preta em d3 não tem defesa. Depois o seu bispo ainda para o peão.', src: 'CerEm' },
       { type: 'lance', prompt: 'Você está de pretas. Qual peça branca está sem guarda?', fen: '8/p7/1p5P/2pk2p1/4Rn2/2P5/6P1/7K b - - 0 55', last: 'h5h6', line: ['d5e4'], hint: 'O rei também captura.', why: 'A torre em e4 estava ao lado do seu rei, sem defesa.', src: '0KKVK' },
       { type: 'lance', prompt: 'Você está de pretas. Tome e acabe o jogo.', fen: '1r2r3/R4ppk/4p3/3bR1P1/5n2/3p1Q2/P6P/6BK b - - 0 29', last: 'e1e5', line: ['d5f3'], hint: 'Qual peça sua mira a dama branca?', why: 'O bispo toma a dama em f3 e dá mate. O rei em h1 não tem saída.', src: 'HbBjm' },
       { type: 'lance', prompt: 'Você está de brancas. A torre deu xeque. Quem toma?', fen: '8/1p6/p1k5/2p5/3p4/1P1K2r1/P1PR3r/4B3 w - - 6 42', last: 'g2g3', line: ['e1g3', 'h2d2', 'd3d2'], hint: 'Seu bispo olha para g3.', why: 'O bispo toma a torre. Quando a outra torre tomar em d2, o rei toma de volta.', src: '4rQ7F' },

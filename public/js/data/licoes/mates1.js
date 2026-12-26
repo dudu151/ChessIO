@@ -8,14 +8,14 @@ export default {
       { type: 'texto', title: 'A escada', text: 'Uma torre fecha uma fileira. A outra dá xeque na próxima.\nO rei só anda para trás, até acabar o tabuleiro.', fen: '8/8/8/4k3/R7/1R6/8/6K1 w - - 0 1', arrows: [{ from: 'b3', to: 'b5', kind: 'ok' }], marks: [{ sq: 'a4', kind: 'ok' }, { sq: 'b4', kind: 'ok' }, { sq: 'c4', kind: 'ok' }, { sq: 'd4', kind: 'ok' }, { sq: 'e4', kind: 'ok' }, { sq: 'f4', kind: 'ok' }, { sq: 'g4', kind: 'ok' }, { sq: 'h4', kind: 'ok' }] },
       { type: 'video', id: 'JoWG9csFTPA', title: 'Xeque Mate da ESCADINHA | Xadrez para iniciantes', channel: 'GM Krikor', lang: 'pt' },
       { type: 'lance', prompt: 'O rei está na borda. Dê o mate.', fen: '5k2/2R5/8/8/8/3R4/7K/8 w - - 0 1', line: ['d3d8'], hint: 'Uma torre já fecha a sétima fileira.', why: 'A torre em c7 fecha a sétima. A outra dá xeque na oitava. Sem saída.' },
-      { type: 'lance', prompt: 'A escada também funciona de lado. Mate em 1.', fen: '8/6R1/8/7k/8/6K1/8/2R5 w - - 0 1', line: ['c1h1'], hint: 'Agora são colunas, não fileiras.', why: 'A torre em g7 fecha a coluna g. A outra dá xeque na coluna h.' },
+      { type: 'lance', prompt: 'A escada também funciona de lado. Mate em 1 é mate com um lance só. Ache ele.', fen: '8/6R1/8/7k/8/6K1/8/2R5 w - - 0 1', line: ['c1h1'], hint: 'Agora são colunas, não fileiras.', why: 'A torre em g7 fecha a coluna g. A outra dá xeque na coluna h.' },
       { type: 'escolha', prompt: 'O rei preto atacou a sua torre em a4. O que você faz?', fen: '8/8/8/1k6/R7/7R/8/6K1 w - - 0 1', options: [
         { text: 'Torre de a4 para g4', ok: true, why: 'Longe do rei e na mesma fileira. A cerca continua de pé.', move: 'a4g4' },
         { text: 'Torre de h3 dá xeque em h5', ok: false, why: 'O rei toma a torre em a4. Veja sempre o que ele ataca.', move: 'h3h5' },
         { text: 'Rei para g2', ok: false, why: 'A torre em a4 estava atacada. O rei preto toma.', move: 'g1g2' },
       ] },
-      { type: 'lance', prompt: 'Mate em 2. Primeiro feche a sétima fileira.', fen: '4k3/8/8/8/6K1/8/5R1R/8 w - - 0 1', line: ['h2h7', 'e8d8', 'f2f8'], hint: 'Uma torre fecha. A outra espera.', why: 'Primeiro a cerca, depois o xeque.' },
-      { type: 'lance', prompt: 'Mate em 2. Um lance calmo primeiro.', fen: '8/7K/8/6k1/3R4/8/8/3R4 w - - 0 1', line: ['d1f1', 'g5h5', 'f1f5'], hint: 'Feche a coluna f.', why: 'A torre fechou a coluna. O rei foi para a borda e levou mate. O seu rei ajudou.' },
+      { type: 'lance', prompt: 'Mate em 2 é mate com dois lances seus. Primeiro feche a sétima fileira.', fen: '4k3/8/8/8/6K1/8/5R1R/8 w - - 0 1', line: ['h2h7', 'e8d8', 'f2f8'], hint: 'Uma torre fecha. A outra espera.', why: 'Primeiro a cerca, depois o xeque.' },
+      { type: 'lance', prompt: 'Mate em 2. Primeiro um lance sem xeque.', fen: '8/7K/8/6k1/3R4/8/8/3R4 w - - 0 1', line: ['d1f1', 'g5h5', 'f1f5'], hint: 'Feche a coluna f.', why: 'A torre fechou a coluna. O rei foi para a borda e levou mate. O seu rei ajudou.' },
       { type: 'lance', prompt: 'Mate em 2. Suas duas torres e o rei trabalham juntos.', fen: '8/4R3/3k4/1K6/R7/8/8/8 w - - 0 1', line: ['a4a7', 'd6d5', 'a7d7'], hint: 'Junte as torres na mesma fileira.', why: 'Uma torre fecha a coluna e. A outra dá xeque. O seu rei tapa o resto.' },
       { type: 'escolha', prompt: 'Você tem duas torres contra o rei. Qual é a maior cilada?', options: [
         { text: 'Deixar uma torre perto do rei dele', ok: true, why: 'O rei sozinho só toma o que chega perto. Fique longe.' },
@@ -28,7 +28,7 @@ export default {
     xp: 15,
     steps: [
       { type: 'texto', title: 'A dama encurrala', text: 'Ponha a dama a um salto de cavalo do rei dele. Ele perde espaço.\nQuando ele for para um lado, copie o passo com a dama.', fen: '8/8/8/4k3/8/3Q4/8/K7 w - - 0 1', marks: [{ sq: 'd3', kind: 'ok' }, { sq: 'e5', kind: 'threat' }] },
-      { type: 'texto', title: 'O rei precisa ajudar', text: 'Sozinha a dama não dá mate.\nPrenda o rei na borda. Depois traga o seu rei para perto.', fen: '8/2K5/k7/8/8/8/1Q6/8 w - - 0 1', marks: [{ sq: 'c7', kind: 'ok' }, { sq: 'b2', kind: 'ok' }, { sq: 'a6', kind: 'threat' }] },
+      { type: 'texto', title: 'O rei precisa ajudar', text: 'Sozinha a dama não dá mate.\nPrenda o rei na borda. Depois traga o seu rei para perto.\nCuidado: rei afogado é rei sem xeque e sem lance. Aí o jogo empata.', fen: '8/2K5/k7/8/8/8/1Q6/8 w - - 0 1', marks: [{ sq: 'c7', kind: 'ok' }, { sq: 'b2', kind: 'ok' }, { sq: 'a6', kind: 'threat' }] },
       { type: 'lance', prompt: 'Seu rei já chegou. Mate em 1.', fen: '8/2K5/k7/8/8/8/1Q6/8 w - - 0 1', line: ['b2b6'], hint: 'A dama encosta, protegida pelo rei.', why: 'O rei em c7 protege a dama. O rei preto não pode tomar.' },
       { type: 'lance', prompt: 'Mate em 1. Agora de longe.', fen: '8/Q7/8/8/8/8/5K1k/8 w - - 0 1', line: ['a7h7'], hint: 'A coluna h.', why: 'A dama dá xeque na coluna h. O seu rei tapa as casas do lado.' },
       { type: 'escolha', prompt: 'Cuidado: um destes lances empata na hora. Qual?', fen: 'k7/8/8/1K6/8/8/8/2Q5 w - - 0 1', options: [
@@ -41,7 +41,7 @@ export default {
       { type: 'lance', prompt: 'Mate em 2. Mesma ideia.', fen: '8/4K3/8/7k/Q7/8/8/8 w - - 0 1', line: ['e7f6', 'h5h6', 'a4h4'], hint: 'O rei fecha as casas da frente.', why: 'O rei fechou as casas e a dama deu xeque na coluna h.' },
       { type: 'escolha', prompt: 'O rei dele está sozinho. Antes de cada lance da dama, o que você confere?', options: [
         { text: 'Se ele ainda tem um lance, ou se é xeque', ok: true, why: 'Isso evita o empate por rei afogado.' },
-        { text: 'Se a dama está no centro', ok: false, why: 'O centro não importa aqui. O perigo é afogar o rei.' },
+        { text: 'Se a dama está no meio do tabuleiro', ok: false, why: 'A casa do meio não importa aqui. O perigo é afogar o rei.' },
         { text: 'Nada, já ganhei', ok: false, why: 'Muita partida ganha acaba em empate assim. Confira se ele tem lance.' },
       ] },
     ],
@@ -62,9 +62,9 @@ export default {
         { text: 'Bispo para c7', ok: false, why: 'O bispo não guarda e1. Torre em e1 é mate.', move: 'g3c7' },
       ] },
       { type: 'escolha', prompt: 'Qual hábito evita o mate do corredor?', options: [
-        { text: 'Abrir um respiro para o rei com calma', ok: true, why: 'Um passo do peão da ponta já dá uma casa de fuga.' },
-        { text: 'Nunca fazer roque', ok: false, why: 'O roque é bom. Só falta abrir um respiro depois.' },
-        { text: 'Deixar a dama parada em casa', ok: false, why: 'Ela precisa jogar. Um respiro para o rei resolve melhor.' },
+        { text: 'Dar uma casa de fuga ao rei, com calma', ok: true, why: 'Um passo do peão da ponta já resolve. Isso se chama abrir um respiro.' },
+        { text: 'Nunca fazer roque', ok: false, why: 'O roque é bom. Só falta dar uma casa de fuga ao rei depois.' },
+        { text: 'Deixar a dama parada em casa', ok: false, why: 'Ela precisa jogar. Uma casa de fuga para o rei resolve melhor.' },
       ] },
     ],
   },

@@ -4,7 +4,7 @@ import { h, svg, toast } from '../core/ui.js';
 import { icon, sagaz } from '../core/icons.js';
 import { glyph } from '../core/pieces.js';
 import { RANKS } from '../core/progress.js';
-import { SECTIONS, NODES, READY, currentNode, isOpen, canSkip } from '../data/trilha.js';
+import { SECTIONS, NODES, READY, WORDS, started, currentNode, isOpen, canSkip } from '../data/trilha.js';
 
 const SWING = [0, -52, -78, -40, 28];
 const MOODS = ['normal', 'pensa', 'feliz'];
@@ -31,6 +31,7 @@ export default function mount(el, { nav }) {
             const now = cur?.id === node.id;
             return h('div.node-wrap', { class: now ? 'now' : '', style: { '--x': `${SWING[k % SWING.length] * flip}px` } },
               now && h('span.start', {}, 'Começar'),
+              node.id === WORDS && !stars && started(lessons) && h('span.start.new', {}, 'Nova'),
               h('button.node', {
                 class: stars ? 'done' : open ? 'open' : 'locked',
                 'aria-label': `${node.title}${open ? '' : ', fechada'}`,
