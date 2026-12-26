@@ -33,6 +33,7 @@
 
 @media (max-width: 1240px) { #app { grid-template-columns: 230px minmax(0, 640px); } #app.wide { grid-template-columns: 230px minmax(0, 1fr); padding-right: 24px; } .rail { display: none; } }
 @media (max-width: 760px) {
+  .toasts { bottom: 84px; }
   #app, #app.wide, #app.focus { grid-template-columns: minmax(0, 1fr); padding: 0 14px; }
   .main { padding: 18px 0 110px; }
   .side { position: fixed; inset: auto 0 0; z-index: 20; height: auto; flex-direction: row; padding: 6px 8px; background: var(--surface); border: 0; border-top: 2px solid var(--line); overflow-x: auto; }

@@ -79,7 +79,9 @@ let cleanup = null;
 let turn = 0;
 
 async function go() {
-  const [id, ...params] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
+  let hash = location.hash.replace(/^#\/?/, '');
+  try { hash = decodeURIComponent(hash); } catch { /* link torto: usa como veio */ }
+  const [id, ...params] = hash.split('/');
   const name = ROUTES[id] ? id : HOME;
   const route = ROUTES[name];
   const mine = (turn += 1);
@@ -117,3 +119,4 @@ addEventListener('chessio:xp', ({ detail }) => {
   if (detail.levelUp) { toast(`Nível ${detail.levelUp}!`, { kind: 'level', ms: 4000 }); play('win'); }
 });
 go();
+import('./core/badges.js').then((m) => m.watchBadges());

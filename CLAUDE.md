@@ -39,7 +39,7 @@ Página: `export default function mount(el, { params, nav })`. Volta função de
 ## Regras
 
 - Texto de usuário entra por `h()`. `svg()` só com desenho fixo do código.
-- Sem emoji no app. Desenho em SVG.
+- Sem emoji no app. Todo desenho é SVG em partes (`<g class>`), para animar por CSS em `css/anim.css`. A Sagaz já anima sozinha e reage ao humor ao ser desenhada.
 - Mascote é a raposa Sagaz. Nada de personagem, logo ou arte do Duolingo ou do Chess.com.
 - Testar tema claro e escuro, 1440px e 390px. Nada passa da largura da tela.
 - Toda posição e toda linha de lance passa em teste com `chess.js`. Lance "certo" confere com o Stockfish.

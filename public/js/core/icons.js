@@ -11,7 +11,7 @@ const I = {
   perfil: '<circle cx="12" cy="8" r="4.5" fill="#FFB020"/><path d="M3.5 20.5a8.5 7.5 0 0 1 17 0Z" fill="#FF9600"/>',
   amigos: '<circle cx="8.5" cy="9" r="3.6" fill="#1CB0F6"/><circle cx="16.5" cy="10" r="3" fill="#7FD6FF"/><path d="M2 20a6.5 6.5 0 0 1 13 0Z" fill="#1CB0F6"/><path d="M16 20h6a5.5 5.5 0 0 0-7.5-5.1A8 8 0 0 1 16 20Z" fill="#7FD6FF"/>',
   ajustes: '<path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3.4l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3.4l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8Z" transform="translate(1.2 .2) scale(.9)" fill="#8A9694"/><circle cx="12" cy="12" r="3.2" fill="var(--surface)"/>',
-  fogo: '<path d="M12.5 2c.5 3.5 5.5 5.5 5.5 11.5a6 6 0 0 1-12 0c0-2.5 1-4 2-5.2.4 1.3 1 1.9 1.8 2.2C9.5 7 10.5 4 12.5 2Z" fill="#FF9600"/><path d="M12 12c.4 1.6 2.5 2.3 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.8 1.6-2.5 2.5-4.3Z" fill="#FFD43B"/>',
+  fogo: '<path class="flame" d="M12.5 2c.5 3.5 5.5 5.5 5.5 11.5a6 6 0 0 1-12 0c0-2.5 1-4 2-5.2.4 1.3 1 1.9 1.8 2.2C9.5 7 10.5 4 12.5 2Z" fill="#FF9600"/><path d="M12 12c.4 1.6 2.5 2.3 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.8 1.6-2.5 2.5-4.3Z" fill="#FFD43B"/>',
   raio: '<path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.5h-6Z" fill="#FFC800"/>',
   pulso: '<path d="M2 12h4.5l3-7 4.5 14 3-7H22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   sol: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
@@ -46,16 +46,16 @@ export function sagaz(mood = 'normal') {
     normal: '<path d="M60 88v4q7 6 14-1"/>', feliz: '<path d="M50 90q10 15 20 0Z" fill="#7A2436"/>',
     pensa: '<path d="M60 88v5M60 93h9"/>', triste: '<path d="M60 88v3M52 97q8-7 16 0"/>',
   }[m];
-  return svg(`<svg class="galope" viewBox="0 0 120 130" aria-hidden="true">
-    <path d="M22 130q2-28 38-28t38 28Z" fill="#00C795"/><path d="M35 110q25 15 50 0l-4 12q-21 9-42 0Z" fill="#009F77"/>
-    <path d="M17 46 20 9q1-6 6-2l28 24ZM103 46 100 9q-1-6-6-2L66 31Z" fill="#E8641B"/>
-    <path d="M25 36 27 17l16 14ZM95 36 93 17 77 31Z" fill="#4A2A1C"/>
+  return svg(`<svg class="galope sagaz m-${m}" viewBox="0 0 120 130" aria-hidden="true">
+    <path d="M42 116V84h36v32q-18 9-36 0Z" fill="#E8641B"/><path d="M22 130q2-28 22-27 16 9 32 0 20-1 22 27Z" fill="#00C795"/><path d="M35 110q25 15 50 0l-4 12q-21 9-42 0Z" fill="#009F77"/>
+    <g class="s-head"><g class="s-ear l"><path d="M17 46 20 9q1-6 6-2l28 24Z" fill="#E8641B"/><path d="M25 36 27 17l16 14Z" fill="#4A2A1C"/></g>
+    <g class="s-ear r"><path d="M103 46 100 9q-1-6-6-2L66 31Z" fill="#E8641B"/><path d="M95 36 93 17 77 31Z" fill="#4A2A1C"/></g>
     <path d="M60 24C86 24 106 38 107 62C108 72 102 78 94 83L68 102Q60 107 52 102L26 83C18 78 12 72 13 62C14 38 34 24 60 24Z" fill="#FF8A2B"/>
     <path d="M13 63C24 62 38 68 48 77Q60 70 72 77C82 68 96 62 107 63C107 73 102 78 94 83L68 102Q60 107 52 102L26 83C18 78 13 73 13 63Z" fill="#FFF3E4"/>
     <path d="M53 25q7 12 0 22 7-3 7-3l7 3q-7-10 0-22Z" fill="#E8641B"/>
-    ${eyes}<g fill="none" stroke="#8A3A0C" stroke-width="5" stroke-linecap="round">${brow}</g>
+    <g class="s-eyes">${eyes}</g><g class="s-brow" fill="none" stroke="#8A3A0C" stroke-width="5" stroke-linecap="round">${brow}</g>
     <path d="M51 80q9-6 18 0 1 2-1 4l-6 5q-2 1.5-4 0l-6-5q-2-2-1-4Z" fill="#2B1A12"/>
-    <g fill="none" stroke="#2B1A12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${mouth}</g></svg>`);
+    <g fill="none" stroke="#2B1A12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${mouth}</g></g></svg>`);
 }
 // Nome antigo. Ramos abertos ainda usam.
 export const galope = sagaz;

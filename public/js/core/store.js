@@ -25,6 +25,7 @@ export const DEFAULTS = {
   badges: {}, // id -> data ISO
   games: [], // mais nova primeiro
   placement: null, // { elo, at }
+  duels: [], // ver core/desafio.js
   friends: [], // vazio até ter conta
 };
 
