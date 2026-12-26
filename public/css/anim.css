@@ -1,4 +1,4 @@
-/* Desenho vivo. Quem pede menos movimento fica sem: ver fim. */
+/* Desenho vivo. Quem pede menos movimento fica sem: ver fim. Peças: core/anim.js e board.css. */
 .sagaz { overflow: visible; }
 .sagaz g[class^="s-"] { transform-box: fill-box; }
 .s-head { transform-origin: 50% 100%; animation: s-breathe 3.6s ease-in-out infinite; }
@@ -23,4 +23,94 @@
 @keyframes flame { 30% { transform: scale(.95, 1.05) skewX(2deg); } 65% { transform: scale(1.04, .96) skewX(-2deg); } }
 .node.open .ico, .node.open .glyph-ico { transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
 .node.open:hover .ico, .node.open:hover .glyph-ico { transform: scale(1.15) rotate(-8deg); }
-@media (prefers-reduced-motion: reduce) { .sagaz g, .flame { animation: none !important; } }
+
+/* Menu: a marca verde anda. O item só troca de cor. */
+.side-links, .theme-btn { position: relative; }
+.side-links .side-link { position: relative; z-index: 1; }
+.side-link[aria-current] { background: none; border-color: transparent; }
+.side-mark { position: absolute; top: 0; left: 0; background: var(--brand-soft); border: 2px solid var(--brand); border-radius: 14px; pointer-events: none; transition: transform .38s cubic-bezier(.3, 1.35, .45, 1); }
+.side-mark.still { transition: none; } .side-mark[hidden] { display: none; }
+
+/* Menu: cada ícone com o seu jeito. .tocou = clique. Hover = versão menor. */
+.side-link .ico { overflow: visible; }
+.tocou .i-casa { transform-origin: 12px 20px; animation: casa .6s ease-in-out; }
+.tocou .i-porta { transform-origin: 9.5px 18px; animation: porta .7s ease-in-out; }
+@keyframes casa { 15% { transform: scale(1.14, .82); } 42% { transform: translateY(-6px) scale(.94, 1.08); } 66% { transform: scale(1.1, .9); } 84% { transform: translateY(-1.2px); } }
+@keyframes porta { 0%, 25% { transform: none; } 50%, 75% { transform: scaleX(.18) skewY(-10deg); } }
+
+.tocou .i-tab { transform-origin: 12px 12px; animation: tab .65s cubic-bezier(.3, 1.3, .5, 1); }
+.tocou .i-fundo { animation: some .65s linear; }
+.tocou .i-tab > g { animation: vira .36s ease-in-out backwards; }
+.i-c1, .i-c3 { transform-origin: 7.5px 12px; } .i-c2, .i-c4 { transform-origin: 16.5px 12px; }
+.tocou .i-tab > .i-c2 { animation-delay: .07s; } .tocou .i-tab > .i-c4 { animation-delay: .14s; } .tocou .i-tab > .i-c3 { animation-delay: .21s; }
+@keyframes tab { 40% { transform: scale(1.14) rotate(-5deg); } }
+@keyframes vira { 50% { transform: scaleX(0); } }
+@keyframes some { 10%, 88% { opacity: 1; } }
+
+.tocou .i-peca { transform-origin: 12px 14px; animation: peca .6s ease-in; }
+.tocou .i-vaga { animation: vaga .6s linear; }
+@keyframes peca { 0% { animation-timing-function: ease-out; } 35% { transform: translate(5px, -8px) rotate(24deg) scale(1.08); } 62% { transform: scale(.9); animation-timing-function: ease-out; } 80% { transform: scale(1.07); } }
+@keyframes vaga { 12%, 58% { opacity: .3; } 64% { opacity: 0; } }
+
+.tocou .i-alvo { transform-origin: 12px 12px; animation: alvo .7s ease-out; }
+.tocou .i-flecha { transform-origin: 12px 12px; animation: flecha .7s linear; }
+@keyframes alvo { 0%, 26% { transform: none; } 38% { transform: scale(.84); } 56% { transform: scale(1.14); } 76% { transform: scale(.97); } }
+@keyframes flecha { 0% { opacity: 0; transform: translate(15px, -15px); } 8% { opacity: 1; } 28% { opacity: 1; transform: none; } 36% { transform: rotate(9deg); } 46% { transform: rotate(-7deg); } 56% { transform: rotate(4deg); } 66% { transform: none; } 82% { opacity: 1; } 100% { opacity: 0; } }
+
+.tocou .i-livro { transform-origin: 12px 19px; animation: livro .65s ease-in-out; }
+.i-pag { transform-origin: 12px 12px; }
+.tocou .i-pag { animation: folha .42s ease-in-out; } .tocou .i-pag.b { animation-delay: .2s; }
+@keyframes livro { 30% { transform: translateY(-2px) scale(1.09); } 80% { transform: scale(1.02, .97); } }
+@keyframes folha { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 50% { transform: scaleX(0) skewY(-14deg); } 90% { opacity: 1; } 100% { opacity: 0; transform: scaleX(-1); } }
+
+.tocou .i-video { transform-origin: 12px 12px; animation: aperta .5s ease-out; }
+.tocou .i-play { transform-origin: 12.6px 12px; animation: play .6s ease-out; }
+@keyframes aperta { 25% { transform: translateY(1px) scale(.84); } 60% { transform: scale(1.1); } 82% { transform: scale(.98); } }
+@keyframes play { 25% { transform: scale(.6); } 58% { transform: translateX(1.4px) scale(1.4); } 80% { transform: scale(.94); } }
+
+.tocou .i-am { animation: oi-a .68s ease-in-out; } .tocou .i-am.b { animation-name: oi-b; }
+.i-am.a { transform-origin: 8px 20px; } .i-am.b { transform-origin: 18px 20px; }
+@keyframes oi-a { 22% { transform: translateX(-1.5px) rotate(-9deg); } 46% { transform: translateX(1.4px) rotate(13deg); } 58% { transform: rotate(5deg); } 72% { transform: translateX(1px) rotate(11deg); } }
+@keyframes oi-b { 22% { transform: translateX(1.5px) rotate(9deg); } 46% { transform: translateX(-1.4px) rotate(-13deg); } 58% { transform: rotate(-5deg); } 72% { transform: translateX(-1px) rotate(-11deg); } }
+
+.tocou .i-cara { transform-origin: 12px 13px; animation: cara .7s ease-in-out; }
+.i-mao { transform-origin: 18.4px 18px; }
+.tocou .i-mao { animation: mao .7s ease-in-out; }
+@keyframes cara { 25%, 75% { transform: translateY(-.6px) rotate(-11deg); } }
+@keyframes mao { 0% { opacity: 0; transform: translateY(7px) scale(.5); } 18% { opacity: 1; transform: rotate(8deg); } 34% { transform: rotate(-20deg); } 50% { transform: rotate(14deg); } 66% { transform: rotate(-18deg); } 84% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(7px) scale(.5); } }
+
+.i-roda, .i-ceu { transform-box: fill-box; transform-origin: 50% 50%; }
+.tocou .i-roda { animation: roda .7s cubic-bezier(.35, 1.3, .5, 1); }
+.tocou .i-ceu { animation: ceu .6s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes roda { to { transform: rotate(180deg); } }
+@keyframes ceu { from { transform: rotate(-110deg) scale(.3); } }
+.tocou .logo-mark { animation: aperta .5s ease-out; }
+
+@media (hover: hover) {
+  .side-link:not(.tocou):hover .ico > g:not([opacity]) { animation: espia .34s ease-in-out; }
+  :where(.side-link .ico > g) { transform-origin: 12px 14px; }
+  .side-link:not(.tocou):hover .i-porta { transform-origin: 9.5px 18px; transform: scaleX(.6) skewY(-5deg); }
+  .side-link:not(.tocou):hover .i-play { transform-origin: 12.6px 12px; transform: scale(1.18); }
+  .side-link:not(.tocou):hover .i-am.a { animation-name: oi-a-p; } .side-link:not(.tocou):hover .i-am.b { animation-name: oi-b-p; }
+  .side-link .i-roda { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .side-link:not(.tocou):hover .ico > .i-roda { animation: none; transform: rotate(45deg); }
+}
+@keyframes espia { 45% { transform: translateY(-1.6px) rotate(-6deg) scale(1.06); } }
+@keyframes oi-a-p { 50% { transform: rotate(6deg); } }
+@keyframes oi-b-p { 50% { transform: rotate(-6deg); } }
+
+/* Botão com mola, avisos, janelas, brilho da barra. */
+.btn { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
+.btn:active, .node:active, .option:active, .seg button:active { transition-duration: .05s; }
+.node, .option, .seg button { transition: transform .3s cubic-bezier(.3, 2, .5, 1); }
+.option:active:enabled, .seg button:active:enabled { transform: scale(.97); }
+.toast { transition: opacity .25s, transform .28s ease-in; } .toast.out { transform: translateY(14px) scale(.94); }
+.dialog.out { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 60; display: grid; gap: 16px; pointer-events: none; box-shadow: 0 0 0 200vmax rgb(8 20 17 / .55); animation: sai .16s ease-in both; }
+.dialog[open]::backdrop { animation: clareia .2s; }
+@keyframes sai { to { transform: scale(.94); opacity: 0; } }
+@keyframes clareia { from { opacity: 0; } }
+.bar { position: relative; } .bar i { transition: none; }
+.bar .shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%; opacity: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .85), transparent); }
+
+/* Menos movimento: nada anima. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; } }

@@ -5,6 +5,7 @@ import { h, svg, fill } from './ui.js';
 import { pieceSvg, pieceName } from './pieces.js';
 import { store } from './store.js';
 import { play, moveSound } from './sound.js';
+import { calm, landTime, slideTo, gaitBody, shakeBody, trembleBody, toppleBody, liftBody, growBody, sway, dust, sparkle } from './anim.js';
 
 const FILES = 'abcdefgh';
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -28,8 +29,10 @@ export class Board {
     this.squares = new Map();
     this.sqLayer = h('div.sqs');
     this.pcLayer = h('div.pcs');
+    this.under = h('div.fx');
+    this.over = h('div.fx');
     this.arrowLayer = svg('<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>');
-    this.el = h('div.board', { role: 'application', 'aria-label': 'Tabuleiro. Use as setas e Enter.' }, this.sqLayer, this.pcLayer, this.arrowLayer);
+    this.el = h('div.board', { role: 'application', 'aria-label': 'Tabuleiro. Use as setas e Enter.' }, this.sqLayer, this.under, this.pcLayer, this.over, this.arrowLayer);
     this.live = h('div.sr', { 'aria-live': 'polite' });
     fill(this.host, this.el, this.live);
     this.#layoutSquares();
@@ -72,7 +75,7 @@ export class Board {
     this.el.dataset.board = board;
     this.el.classList.toggle('no-coords', !coords);
     if (this.set && this.set !== pieces) {
-      for (const p of this.pieces.values()) fill(p.el, pieceSvg(p.code, pieces));
+      for (const p of this.pieces.values()) fill(p.body, pieceSvg(p.code, pieces));
     }
     this.set = pieces;
   }
@@ -90,6 +93,7 @@ export class Board {
 
   // Lance vindo de fora (bot, replay). uci: e7e8q
   move(uci, { sound = true } = {}) {
+    this.#cancelDrag();
     const m = this.chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     this.#after(m, sound);
     return m;
@@ -129,21 +133,26 @@ export class Board {
 
   shake(sq) {
     const p = this.pieces.get(sq);
-    if (!p) return;
-    p.el.classList.remove('shake');
-    void p.el.offsetWidth;
-    p.el.classList.add('shake');
+    if (p) this.#act(p, shakeBody(p.body));
   }
 
   destroy() {
     this.off?.();
+    this.dragging?.sway?.stop();
+    this.dragging = null;
     this.host.replaceChildren();
   }
 
   // ---- desenho ----
 
+  // p: { code, el, body, at }. el anda pela casa. body faz a graça. at: casa onde está, null se veio da mão.
+  #make(code) {
+    const body = h('div.body', {}, pieceSvg(code, this.set));
+    return { code, body, el: h('div.piece', {}, body), at: null };
+  }
+
+  // Volta quantos ms até o último pouso.
   #place(animate) {
-    this.pcLayer.classList.toggle('still', !animate);
     const want = new Map();
     this.chess.board().flat().forEach((p) => p && want.set(p.square, p.color + p.type));
     const next = new Map();
@@ -151,35 +160,184 @@ export class Board {
     for (const [sq, p] of this.pieces) {
       if (want.get(sq) === p.code) { next.set(sq, p); want.delete(sq); } else free.push([sq, p]);
     }
+    const born = [];
     for (const [sq, code] of want) {
-      const near = free.filter(([, p]) => p.code === code).sort((a, b) => this.#dist(a[0], sq) - this.#dist(b[0], sq))[0];
-      let p;
-      if (near && animate) {
+      const near = animate && free.filter(([, p]) => p.code === code).sort((a, b) => this.#dist(a[0], sq) - this.#dist(b[0], sq))[0];
+      if (near) {
         free.splice(free.indexOf(near), 1);
-        [, p] = near;
+        next.set(sq, near[1]);
       } else {
-        p = { code, el: h('div.piece', {}, pieceSvg(code, this.set)) };
+        const p = this.#make(code);
         this.pcLayer.append(p.el);
+        next.set(sq, p);
+        born.push([sq, p]);
       }
-      next.set(sq, p);
     }
-    free.forEach(([, p]) => p.el.remove());
     this.pieces = next;
-    for (const [sq, p] of next) this.#put(p.el, sq);
+    const land = animate && !calm() ? this.#animate(next, free, born) : this.#still(next, free);
+    this.#mate(land);
+    return land;
+  }
+
+  // Para tudo e põe cada peça na casa.
+  #still(next, free) {
+    free.forEach(([, p]) => p.el.remove());
+    fill(this.under);
+    fill(this.over);
+    for (const [sq, p] of next) {
+      p.run?.cancel();
+      p.act?.cancel();
+      this.#skin(p);
+      this.#put(p, sq);
+    }
+    return 0;
+  }
+
+  #animate(next, free, born) {
+    // Promoção: a peça nova sai de onde o peão estava. Voltando, o contrário.
+    for (const [sq, p] of born) {
+      const swap = free.find(([from, f]) => f.code[0] === p.code[0] && (f.code[1] === 'p') !== (p.code[1] === 'p')
+        && '18'.includes(f.code[1] === 'p' ? sq[1] : from[1]) && Math.abs(from.charCodeAt(0) - sq.charCodeAt(0)) < 2 && Math.abs(from[1] - sq[1]) === 1);
+      if (!swap) { this.#put(p, sq); this.#act(p, growBody(p.body)); continue; }
+      const [from, old] = swap;
+      free.splice(free.indexOf(swap), 1);
+      old.run?.cancel();
+      this.#put(p, old.at ?? from);
+      if (old.at === null) { p.el.style.transform = old.el.style.transform; p.at = null; }
+      old.el.remove();
+      if (old.code[1] === 'p') p.pawn = old.code;
+    }
+    const movers = [...next].filter(([sq, p]) => p.at !== sq || p.pawn);
+    const many = movers.length > 2;
+    let land = 0;
+    const hits = new Map(); // casa do pouso -> [ms, direção]
+    // Roque: rei primeiro, torre assenta logo depois.
+    const castle = movers.length === 2 && movers.some(([sq, p]) => p.code[1] === 'k' && p.at && this.#dist(p.at, sq) === 2) && movers.some(([, p]) => p.code[1] === 'r');
+    for (const [sq, p] of movers) {
+      const [x, y] = this.#xy(sq);
+      const { from, fx, fy } = this.#where(p);
+      const far = Math.max(Math.abs(x - fx), Math.abs(y - fy));
+      const gait = many ? 'glide' : p.at === null || p.at === sq ? 'drop' : p.pawn ? 'p' : p.code[1];
+      const delay = castle && gait === 'r' ? 70 : 0;
+      const ms = delay ? 215 : landTime(gait, far);
+      const dir = Math.sign(Math.round(x - fx)) || (gait === 'n' ? 1 : 0);
+      p.run?.cancel();
+      this.#put(p, sq);
+      p.run = slideTo(p.el, from, p.el.style.transform, gait, ms, delay);
+      this.#act(p, gaitBody(p.body, gait, dir, ms, { delay, from: p.pose }));
+      p.pose = null;
+      p.el.classList.add('going');
+      const run = p.run;
+      setTimeout(() => { if (p.run === run) p.el.classList.remove('going'); }, delay + ms + 60);
+      const len = Math.hypot(x - fx, y - fy) || 1;
+      hits.set(sq, [delay + ms, (x - fx) / len, (y - fy) / len]);
+      if (gait === 'r' && !delay) dust(this.under, x, y, ms * 0.95, false);
+      if (p.pawn) this.#promote(p, x, y, ms);
+      land = Math.max(land, delay + ms);
+    }
+    for (const [sq, p] of free) this.#leave(sq, p, hits, many);
+    return land;
+  }
+
+  // Onde a peça está na tela agora, em casas.
+  #where(p) {
+    if (p.at !== null && p.run?.playState !== 'running') {
+      const [fx, fy] = this.#xy(p.at);
+      return { from: `translate(${fx * 100}%, ${fy * 100}%)`, fx, fy };
+    }
+    const css = getComputedStyle(p.el);
+    const m = new DOMMatrix(css.transform);
+    const w = parseFloat(css.width) || 1;
+    return { from: `translate(${(m.m41 / w) * 100}%, ${(m.m42 / w) * 100}%)`, fx: m.m41 / w, fy: m.m42 / w };
+  }
+
+  // Peão chega com cara de peão e vira a peça no pouso.
+  #promote(p, x, y, ms) {
+    const [now] = p.body.children;
+    const was = pieceSvg(p.pawn, this.set);
+    was.classList.add('was');
+    p.body.append(was);
+    now.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: 0.55 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: ms, fill: 'backwards', easing: 'ease-out' });
+    was.animate([{ opacity: 1 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 130, delay: ms, fill: 'both' });
+    setTimeout(() => this.#skin(p), ms + 150);
+    sparkle(this.over, x, y, ms);
+  }
+
+  #skin(p) {
+    p.pawn = null;
+    p.body.querySelector('.was')?.remove();
+  }
+
+  // Peça comida: empurrada, gira e some. Sem quem a comeu, só some.
+  #leave(sq, p, hits, many) {
+    p.run?.cancel();
+    p.act?.cancel();
+    this.#skin(p);
+    if (p.at === null) this.#put(p, sq);
+    p.el.className = 'ghost';
+    this.under.append(p.el);
+    let hit = hits.get(sq);
+    if (!hit && hits.size === 1 && p.code[1] === 'p') { // en passant: o peão some ao lado
+      const [to, h1] = [...hits][0];
+      if (to[0] === sq[0] && Math.abs(to[1] - sq[1]) === 1) hit = h1;
+    }
+    let ms = 160;
+    let delay = 0;
+    if (hit && !many) {
+      const [land, ux, uy] = hit;
+      const spin = (ux || 1) < 0 ? -1 : 1;
+      delay = land * 0.8;
+      ms = 260;
+      p.body.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${ux * 38}%, ${uy * 38}%) rotate(${spin * 50}deg) scale(.9)`, opacity: 0.95, offset: 0.4 },
+        { transform: `translate(${ux * 75}%, ${uy * 75}%) rotate(${spin * 150}deg) scale(.35)`, opacity: 0 }], { duration: ms, delay, fill: 'both', easing: 'ease-out' });
+      dust(this.under, ...this.#xy(sq), delay);
+    } else p.body.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: ms, fill: 'both' });
+    setTimeout(() => p.el.remove(), delay + ms + 20);
+  }
+
+  // Mate: rei no chão. Xeque: rei treme quando o golpe chega.
+  #mate(land) {
+    const mate = this.chess.isCheckmate();
+    const king = this.chess.inCheck() ? this.pieces.get(this.chess.findPiece({ type: 'k', color: this.chess.turn() })[0]) : null;
+    for (const p of this.pieces.values()) {
+      const down = mate && p === king;
+      const fell = down && !p.el.classList.contains('fallen');
+      if (!down && !p.el.classList.contains('fallen')) continue;
+      p.el.classList.toggle('fallen', down);
+      if (fell && land) this.#act(p, toppleBody(p.body, land));
+    }
+    if (king && land && !mate) this.#act(king, trembleBody(king.body, land));
+  }
+
+  #act(p, run) {
+    p.act?.cancel();
+    p.act = run;
   }
 
   #dist(a, b) {
     return Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) + Math.abs(a[1] - b[1]);
   }
 
-  #put(el, sq) {
+  #put(p, sq) {
     const [x, y] = this.#xy(sq);
-    el.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+    p.at = sq;
+    p.el.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+  }
+
+  // Volta para a casa de onde saiu.
+  #home(p, sq) {
+    const { from } = this.#where(p);
+    p.run?.cancel();
+    this.#put(p, sq);
+    p.run = slideTo(p.el, from, p.el.style.transform, 'drop', 130);
+    this.#act(p, gaitBody(p.body, 'drop', 0, 130, { from: p.pose }));
+    p.pose = null;
   }
 
   #paint() {
     const dests = this.selected && this.showDests ? this.#legal(this.selected) : [];
     const check = this.chess.inCheck() ? this.chess.findPiece({ type: 'k', color: this.chess.turn() })[0] : null;
+    for (const [sq, p] of this.pieces) p.el.classList.toggle('picked', sq === this.selected);
     for (const [sq, el] of this.squares) {
       const c = el.classList;
       c.toggle('last', !!this.last?.includes(sq));
@@ -228,7 +386,10 @@ export class Board {
     if (!options.length) return false;
     let m = options[0];
     if (m.promotion) {
+      const p = this.pieces.get(from);
+      if (p.at === null) { this.#put(p, to); p.el.classList.add('going'); } // solto na casa: espera ali
       const pick = await this.#askPromotion(to, m.color);
+      if (!this.el.isConnected || this.chess.fen() !== m.before) return true;
       if (!pick) { this.#place(true); return true; }
       m = options.find((o) => o.promotion === pick);
     }
@@ -237,7 +398,7 @@ export class Board {
       this.selected = null;
       this.#place(true);
       this.#paint();
-      this.shake(from);
+      setTimeout(() => this.shake(from), 90);
       return true;
     }
     // A página pode ter mudado a posição dentro de onMove.
@@ -248,10 +409,10 @@ export class Board {
   #after(m, sound) {
     this.selected = null;
     this.last = [m.from, m.to];
-    this.#place(true);
+    const wait = this.#place(true);
     this.#paint();
     this.live.textContent = m.san;
-    if (sound) play(moveSound(m, this.chess.inCheck(), m.color === this.orientation));
+    if (sound) play(moveSound(m, this.chess.inCheck(), m.color === this.orientation), { wait: wait * 0.92 });
   }
 
   #askPromotion(to, color) {
@@ -283,8 +444,14 @@ export class Board {
       this.#try(this.selected, sq);
       return;
     }
-    if (!this.#canMove(sq)) { this.#select(null); return; }
-    this.dragging = { sq, el: this.pieces.get(sq).el, was: this.selected === sq, x: e.clientX, y: e.clientY, on: false };
+    if (!this.#canMove(sq)) {
+      if (this.selected) this.shake(this.selected);
+      this.#select(null);
+      return;
+    }
+    const p = this.pieces.get(sq);
+    if (this.selected !== sq) this.#act(p, liftBody(p.body));
+    this.dragging = { sq, p, was: this.selected === sq, x: e.clientX, y: e.clientY, on: false };
     this.el.setPointerCapture(e.pointerId);
     this.#select(sq);
   }
@@ -293,30 +460,47 @@ export class Board {
     const d = this.dragging;
     if (!d) return;
     if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
-    d.on = true;
+    if (!d.on) {
+      d.on = true;
+      d.lx = e.clientX;
+      d.p.run?.cancel();
+      this.#act(d.p, null);
+      d.sway = sway(d.p.body);
+      d.p.el.classList.add('drag');
+      d.p.at = null;
+    }
     const r = this.el.getBoundingClientRect();
     const s = r.width / 8;
-    d.el.classList.add('drag');
-    d.el.style.transform = `translate(${e.clientX - r.left - s / 2}px, ${e.clientY - r.top - s / 2}px)`;
+    d.sway.push(e.clientX - d.lx);
+    d.lx = e.clientX;
+    d.p.el.style.transform = `translate(${e.clientX - r.left - s / 2}px, ${e.clientY - r.top - s / 2}px)`;
+  }
+
+  #letGo(d) {
+    this.dragging = null;
+    d.p.el.classList.remove('drag');
+    if (d.sway) d.p.pose = d.sway.stop();
   }
 
   async #up(e) {
     const d = this.dragging;
     if (!d) return;
-    this.dragging = null;
-    d.el.classList.remove('drag');
+    this.#letGo(d);
     if (!d.on) { if (d.was) this.#select(null); return; }
     const to = this.#hit(e);
-    if (!to || to === d.sq) this.#put(d.el, d.sq);
-    else if (!(await this.#try(d.sq, to))) { this.#put(d.el, d.sq); play('illegal'); }
+    if (!to || to === d.sq) this.#home(d.p, d.sq);
+    else if (!(await this.#try(d.sq, to))) {
+      this.#home(d.p, d.sq);
+      play('illegal');
+      setTimeout(() => { if (this.pieces.get(d.sq) === d.p) this.shake(d.sq); }, 130);
+    }
   }
 
   #cancelDrag() {
     if (!this.dragging) return;
-    const { el, sq } = this.dragging;
-    this.dragging = null;
-    el.classList.remove('drag');
-    this.#put(el, sq);
+    const d = this.dragging;
+    this.#letGo(d);
+    if (d.on) this.#home(d.p, d.sq);
   }
 
   #focus(sq, move = true) {

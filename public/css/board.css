@@ -27,12 +27,17 @@
 .sq.take::after { content: ""; position: absolute; inset: 5%; border-radius: 50%; border: 5px solid rgb(10 60 48 / .32); }
 
 .pcs { position: absolute; inset: 0; pointer-events: none; }
-.piece { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; transition: transform .2s cubic-bezier(.25, .8, .3, 1); }
-.pcs.still .piece { transition: none; }
-.piece.drag { transition: none; z-index: 3; } .piece.drag .pc { transform: scale(1.18) translateY(-4%); }
-.piece .pc { transition: transform .12s; }
-.piece.shake .pc { animation: shake .35s; }
-@keyframes shake { 20%, 60% { transform: translateX(-8%); } 40%, 80% { transform: translateX(8%); } }
+.piece { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; }
+.piece .body, .ghost .body { position: relative; width: 100%; height: 100%; transform-origin: 50% 88%; }
+.piece.going { z-index: 2; } .piece.drag { z-index: 3; } .piece.drag .body { transform: scale(1.18) translateY(-4%); }
+.piece.fallen .body { transform: translate(4%, 14%) rotate(82deg) scale(.94); transform-origin: 50% 50%; }
+.piece .was { position: absolute; inset: 0; }
+.piece.picked:not(.drag) .body { animation: breathe 1.5s ease-in-out .2s infinite; }
+@keyframes breathe { 50% { transform: translateY(-3%) scale(1.05); } }
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.ghost { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; }
+.puff, .spark { position: absolute; width: 2.6%; height: 2.6%; margin: 5%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(60 50 40 / .28); }
+.spark { border-radius: 0; box-shadow: none; background: #FFC800; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 4%; height: 4%; margin: 4.25%; }
 
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .arrow { --a: #1CB0F6; opacity: .82; } .arrow.ok { --a: #58CC02; } .arrow.bad { --a: #FF4B4B; } .arrow.threat { --a: #FF9600; }

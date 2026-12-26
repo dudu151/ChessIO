@@ -11,6 +11,7 @@ let ctx = null;
 let master = null;
 let now = null; // { name, at, out, end }
 let asked = null; // pedidos deste instante
+let asking = 0;
 let run = { n: 0, ms: 0 };
 
 // Navegador só deixa som depois de um toque. Antes disso nem cria o ctx.
@@ -36,6 +37,7 @@ function begin(name, opts) {
 }
 
 function flush() {
+  clearTimeout(asking);
   const names = asked;
   asked = null;
   try {
@@ -48,12 +50,14 @@ function flush() {
 }
 
 // Junta os pedidos do mesmo instante e toca o mais importante.
-export function play(name) {
+// wait: ms até a peça pousar. O que for pedido nesse meio tempo toca junto, na ordem certa.
+export function play(name, { wait = 0 } = {}) {
   if (!Object.hasOwn(SOUNDS, name)) return;
   run = countRight(run, name, Date.now());
   if (!canPlay(name, store.get().prefs) || !ctx) return;
   if (ctx.state !== 'running') { wake(); return; }
-  if (!asked) { asked = []; setTimeout(flush); }
+  if (wait && asked?.some((n) => SOUNDS[n].group === 'board')) flush();
+  if (!asked) { asked = []; asking = setTimeout(flush, wait); } else if (wait) { clearTimeout(asking); asking = setTimeout(flush, wait); }
   asked.push(name);
 }
 
