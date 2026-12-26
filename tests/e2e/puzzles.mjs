@@ -76,7 +76,7 @@ async function puzzles() {
   assert.equal((await t.state()).xp, 10);
   await t.shot('puzzles-certo');
 
-  // Erra no treino: Elo cai, o porquê aparece, volta amanhã.
+  // Erra no treino: nível mostrado não cai, o porquê aparece, volta amanhã.
   await t.go('puzzles/treino');
   const p = await t.puzzle();
   await t.mine();
@@ -94,7 +94,8 @@ async function puzzles() {
   await t.page.getByText('Não é esse').waitFor({ timeout: 30000 });
   assert.ok((await t.page.locator('.bubble p').first().innerText()).length > 15);
   let s = await t.state();
-  assert.ok(s.elo.puzzle < 500);
+  assert.equal(s.elo.puzzle, 500); // erro não tira Elo
+  assert.ok(s.puzzleLevel < 500); // mas o próximo vem mais fácil
   assert.equal(s.puzzles[p.id].ok, false);
   assert.ok(s.puzzles[p.id].due > 0);
   await t.shot('puzzles-erro');
@@ -142,8 +143,9 @@ async function levelAndRace() {
   assert.ok(n >= 12 && n <= 15, `teste com ${n}`);
   assert.ok(elos[1] > elos[0]); // acertou, subiu
   const s = await t.state();
-  assert.equal(s.elo.play, s.placement.elo);
-  assert.equal(s.elo.puzzle, s.placement.puzzle);
+  assert.equal(s.elo.play, Math.max(500, s.placement.elo));
+  assert.equal(s.elo.puzzle, Math.max(500, s.placement.puzzle));
+  assert.equal(s.puzzleLevel, s.placement.puzzle);
   assert.ok(s.placement.at);
   for (const [id, r] of Object.entries(s.puzzles)) assert.equal(r.mateIn, Number(/[123]/.exec(DB.get(id).themes)?.[0]) || undefined, id);
   await t.shot('nivel-fim-escuro');

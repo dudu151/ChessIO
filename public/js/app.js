@@ -123,7 +123,7 @@ function drawRail() {
     h('div.stats', {},
       stat('fogo', liveStreak(s.streak), 'Dias seguidos', 'c-orange'),
       stat('raio', `Nv ${lv.level}`, 'Nível', 'c-gold'),
-      stat('pulso', s.elo.play, 'Elo de partida', 'c-brand')),
+      stat('pulso', s.elo.play, 'Elo de treino', 'c-brand')),
     h('section.card', {},
       h('h3', {}, 'Meta de hoje'),
       h('div.goal', {}, icon('raio'), bar(today / s.goal.daily, { color: 'var(--gold)', label: 'Meta de hoje' }), h('b', {}, `${Math.min(today, s.goal.daily)}/${s.goal.daily}`)),
@@ -133,7 +133,7 @@ function drawRail() {
       h('div.ladder', {}, RANKS.map((r, i) => h('div.step', {
         class: `k-${r.id} ${r === rank ? 'now' : s.elo.play >= r.min ? 'done' : 'far'}`, style: { '--i': String(i % 2) }, title: `${r.name}: Elo ${r.min}+`,
       }, h('span.tile', {}, glyph(r.piece)), h('span.sr', {}, `${r.name}, Elo ${r.min}`)))),
-      h('p.muted', {}, next ? `${rank.name}. Faltam ${next.min - s.elo.play} de Elo para ${next.name}.` : 'Rei. Topo da escada.')));
+      h('p.muted', {}, next ? `${rank.name}. Faltam ${next.min - s.elo.play} de Elo de treino para ${next.name}.` : 'Rei. Topo da escada.')));
   countTo(rail.querySelector('.c-brand b'), seenElo ?? s.elo.play, s.elo.play);
   seenElo = s.elo.play;
 }

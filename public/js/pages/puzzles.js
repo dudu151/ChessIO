@@ -1,6 +1,6 @@
 // Puzzles: treino no Elo, tema, puzzle do dia, corrida, repetir erros e teste de nível.
 import { store } from '../core/store.js';
-import { addXp, applyElo, dayKey } from '../core/progress.js';
+import { addXp, applyPuzzle, dayKey, puzzleLevel } from '../core/progress.js';
 import { h, fill, bar } from '../core/ui.js';
 import { icone } from './aprender/icones.js';
 import { icon, sagaz } from '../core/icons.js';
@@ -45,10 +45,10 @@ function home(el) {
   el.append(h('div.pz-home', {},
     h('header', {}, h('h1', {}, 'Puzzles'), h('p.muted', {}, 'Antes de cada lance: o que o rival quer?')),
     !s.placement && h('section.card.pz-invite', {}, sagaz('normal'),
-      h('div', {}, h('h2', {}, 'Qual é o seu nível?'), h('p', {}, 'Uns 5 minutos, de 12 a 15 puzzles. Eles sobem e descem até achar o seu Elo.')),
+      h('div', {}, h('h2', {}, 'Qual é o seu nível?'), h('p', {}, 'Uns 5 minutos, de 12 a 15 puzzles. Eles sobem e descem até achar o seu nível.')),
       link('puzzles/nivel', 'btn.primary', 'Fazer o teste')),
     h('div.pz-modes', {},
-      h('a.pz-mode.main', { href: '#/puzzles/treino' }, cena('quebra'), h('span', {}, h('b', {}, 'Treino no seu Elo'), h('small', {}, `Seu Elo de puzzle: ${s.elo.puzzle}`))),
+      h('a.pz-mode.main', { href: '#/puzzles/treino' }, cena('quebra'), h('span', {}, h('b', {}, 'Treino no seu nível'), h('small', {}, `Seu nível de puzzle: ${s.elo.puzzle}`))),
       mode('dia', 'sol', 'Puzzle do dia', didDaily ? 'Feito. Amanhã tem outro.' : 'Um por dia, vale 10 XP', didDaily ? 'did' : ''),
       mode('corrida', 'fogo', 'Corrida de 3 minutos', best ? `Seu recorde: ${best}` : 'Quantos você acha?'),
       mode('erros', 'girar', 'Repetir erros', due ? `${plural(due, 'puzzle', 'puzzles')} para hoje` : waiting ? 'Nada para hoje' : 'O que você errar volta aqui', due ? 'due' : '')),
@@ -66,16 +66,16 @@ const xpFor = (r) => (r.seen ? 1 : r.wrong ? 1 : r.hint ? 3 : 5);
 
 function trainMode() {
   return {
-    name: 'Treino no seu Elo',
-    next: (skip) => bank.pick(store.get().elo.puzzle, { seen: store.get().puzzles, skip }),
-    // Elo muda só na primeira resposta de puzzle novo.
-    first(p, score, seen) { return seen ? null : applyElo('puzzle', p.elo, score); },
+    name: 'Treino no seu nível',
+    next: (skip) => bank.pick(puzzleLevel(), { seen: store.get().puzzles, skip }),
+    // Conta só a primeira resposta de puzzle novo. Erro não tira ponto.
+    first(p, score, seen) { return seen ? null : applyPuzzle(p.elo, score); },
     xp: xpFor,
   };
 }
 const themeMode = (t) => ({
   name: t.name, tip: t.tip, xp: xpFor,
-  next: (skip) => bank.pick(store.get().elo.puzzle, { theme: t.id, seen: store.get().puzzles, skip }),
+  next: (skip) => bank.pick(puzzleLevel(), { theme: t.id, seen: store.get().puzzles, skip }),
 });
 function dailyMode() {
   const key = today();
@@ -151,7 +151,7 @@ function session(el, mode) {
     if (!got) {
       const [title, text] = mode.empty || ['Acabou', 'Você viu todos.'];
       solver.board.setInteractive(null);
-      fill(panel, back(), say('feliz', title, h('p', {}, text)), link('puzzles/treino', 'btn.primary', 'Treinar no seu Elo'));
+      fill(panel, back(), say('feliz', title, h('p', {}, text)), link('puzzles/treino', 'btn.primary', 'Treinar no seu nível'));
       return;
     }
     p = got;
@@ -223,9 +223,9 @@ function session(el, mode) {
     if (!alive || !p) return;
     const white = solver.me === 'w';
     const themes = bank.themesOf(p);
-    const top = h('div.pz-top', {}, back(), h('b', {}, mode.name), h('span.muted', {}, `Elo ${store.get().elo.puzzle}`));
+    const top = h('div.pz-top', {}, back(), h('b', {}, mode.name), h('span.muted', {}, `Nível ${store.get().elo.puzzle}`));
     if (state === 'erro') {
-      fill(panel, top, say('triste', 'Não é esse', h('p', {}, info.text)), r.elo && eloLine(),
+      fill(panel, top, say('triste', 'Não é esse', h('p', {}, info.text)),
         h('div.pz-actions', {}, h('button.btn.primary', { onclick: () => { solver.retry(); draw(); } }, 'Tentar de novo'), h('button.btn', { onclick: () => solver.show() }, 'Ver solução')));
       return;
     }
@@ -252,9 +252,8 @@ function session(el, mode) {
   }
 
   function eloLine() {
-    if (!r.elo) return null;
-    const d = r.elo.after - r.elo.before;
-    return h('p.big', {}, `Elo ${r.elo.after} `, h('span', { class: d >= 0 ? 'up' : 'down' }, `${d >= 0 ? '+' : ''}${d}`));
+    const d = r.elo ? r.elo.after - r.elo.before : 0;
+    return d > 0 && h('p.big', {}, `Nível de puzzle ${r.elo.after} `, h('span.up', {}, `+${d}`));
   }
 
   return () => { alive = false; solver.destroy(); };
@@ -281,7 +280,7 @@ function race(el) {
   }
 
   async function begin() {
-    g = { goal: Math.max(400, store.get().elo.puzzle - 250), ok: 0, bad: 0, skip: new Set(), end: 0, over: false };
+    g = { goal: Math.max(400, puzzleLevel() - 250), ok: 0, bad: 0, skip: new Set(), end: 0, over: false };
     fill(panel, back(), say('pensa', 'Preparando…'));
     try { await bank.pick(g.goal); } catch (err) { console.error(err); if (alive) failed(panel, begin); return; }
     if (!alive) return;
@@ -388,19 +387,24 @@ function levelTest(el, nav) {
     const { elo, sd } = bank.estimate(answers);
     const playElo = bank.playFromPuzzle(elo);
     const s = store.get();
-    const setPlay = s.games.length < 5; // com 5 partidas, o Elo de partida já fala por si
+    const setPlay = s.games.length < 5; // com 5 partidas, o Elo de treino já fala por si
     const firstTime = !s.placement;
     store.update((d) => {
       d.placement = { elo: playElo, puzzle: elo, at: new Date().toISOString() };
-      d.elo.puzzle = elo;
-      if (setPlay) d.elo.play = playElo;
+      d.puzzleLevel = elo;
+      // O teste também não tira Elo: só sobe.
+      d.elo.puzzle = Math.max(d.elo.puzzle, elo);
+      if (setPlay) d.elo.play = Math.max(d.elo.play, playElo);
     });
+    const now = store.get().elo;
+    const kept = now.puzzle > elo || (setPlay && now.play > playElo);
     if (firstTime) addXp(15, 'Teste de nível');
     play('solved');
     const right = answers.filter((a) => a.ok).length;
     fill(panel, back(), say('feliz', 'Teste pronto', h('p', {}, `Você acertou ${right} de ${answers.length}.`)),
-      h('div.pz-result', {}, h('div', {}, h('span', {}, 'Puzzle'), h('b', {}, elo)), h('div', {}, h('span', {}, 'Partida'), h('b', {}, setPlay ? playElo : s.elo.play))),
-      h('p.muted', {}, `É uma estimativa: pode errar uns ${Math.round(sd / 10) * 10} pontos para cima ou para baixo. ${setPlay ? 'O número muda conforme você joga.' : 'Seu Elo de partida ficou como estava, porque você já jogou bastante.'}`),
+      h('div.pz-result', {}, h('div', {}, h('span', {}, 'Puzzle'), h('b', {}, now.puzzle)), h('div', {}, h('span', {}, 'Elo de treino'), h('b', {}, now.play))),
+      kept && h('p.muted', {}, 'O teste não tira ponto. Os puzzles já vêm no nível que ele achou.'),
+      h('p.muted', {}, `É uma estimativa: pode errar uns ${Math.round(sd / 10) * 10} pontos para cima ou para baixo. ${setPlay ? 'O número muda conforme você joga.' : 'Seu Elo de treino ficou como estava, porque você já jogou bastante.'}`),
       h('button.btn.primary.wide', { onclick: () => nav('puzzles/treino') }, 'Treinar no meu nível'));
   }
 

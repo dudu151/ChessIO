@@ -91,7 +91,7 @@ function drawNums(x) {
   const s = store.get();
   const box = (v, t) => h('div.num', {}, h('b', {}, v), h('span', {}, t));
   const wins = s.games.filter((g) => g.score === 1).length;
-  fill(x, box(s.elo.play, 'Elo de partida'), box(s.elo.puzzle, 'Elo de puzzle'), box(s.games.length ? `${Math.round((wins / s.games.length) * 100)}%` : '0', s.games.length ? 'de vitórias' : 'partidas'));
+  fill(x, box(s.elo.play, 'Elo de treino, contra a IA'), box(s.elo.online ?? '–', s.elo.online == null ? 'Elo online, em breve' : 'Elo online, contra pessoas'), box(s.elo.puzzle, 'Nível de puzzle'), box(s.games.length ? `${Math.round((wins / s.games.length) * 100)}%` : '0', s.games.length ? 'de vitórias' : 'partidas'));
 }
 
 function drawLadder(x) {
@@ -102,7 +102,7 @@ function drawLadder(x) {
     h('ol.ranks', {}, RANKS.map((r) => h('li', { class: `k-${r.id} ${r === rank ? 'now' : elo >= r.min ? 'done' : 'far'}`, 'aria-current': r === rank ? 'step' : null },
       h('span.tile.small', {}, glyph(r.piece)), h('b', {}, r.name), h('small.muted', {}, r.min ? `${r.min}+` : 'Começo')))),
     next && bar((elo - rank.min) / (next.min - rank.min), { color: 'var(--brand)', label: `Caminho até ${next.name}` }),
-    h('p.muted', {}, next ? `Você está em ${rank.name}. Faltam ${next.min - elo} de Elo para ${next.name}.` : 'Você é Rei. Topo da escada.'));
+    h('p.muted', {}, next ? `Você está em ${rank.name}. Faltam ${next.min - elo} de Elo de treino para ${next.name}.` : 'Você é Rei. Topo da escada.'));
 }
 
 function calendar(live) {
@@ -143,7 +143,7 @@ const FEW = 3;
 function chartCard(live, offs) {
   const plot = h('div.elo-plot');
   const note = h('p.muted', { 'aria-live': 'polite' });
-  const card = h('section.card', {}, h('h3', {}, 'Elo de partida'), plot, note);
+  const card = h('section.card', {}, h('h3', {}, 'Elo de treino'), plot, note);
   const draw = () => {
     const pts = eloPoints(store.get().games);
     const n = Math.max(0, pts.length - 1);

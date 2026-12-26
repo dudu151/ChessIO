@@ -118,7 +118,8 @@ body:has(> #app > [data-page="aprender"]) .toasts { bottom: 104px; }
 .me { grid-template-columns: auto 1fr; align-items: center; gap: 20px; }
 .avatar { width: 104px; height: 104px; border-radius: 18px; display: grid; place-items: center; color: #fff; font-size: 78px; }
 .name { width: 100%; font-size: 32px; letter-spacing: -.015em; font-weight: 600; background: none; border: 0; border-bottom: 2px solid transparent; padding: 2px 0; }
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-radius: var(--r); padding: 16px 0; } .num { padding: 0 20px; display: grid; } .num + .num { border-left: 1px solid var(--line); } .num b { font-size: 30px; line-height: 1.2; font-variant-numeric: tabular-nums; font-weight: 600; } .num span { color: var(--muted); }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-radius: var(--r); padding: 16px 0; } .num { padding: 0 20px; display: grid; align-content: start; } .num + .num { border-left: 1px solid var(--line); } .num b { font-size: 30px; line-height: 1.2; font-variant-numeric: tabular-nums; font-weight: 600; } .num span { color: var(--muted); }
+@media (max-width: 1180px) { .nums { grid-template-columns: 1fr 1fr; row-gap: 16px; } .nums .num:nth-child(odd) { border-left: 0; } }
 .games { list-style: none; margin: 0; padding: 0; } .games li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .games li:first-child { border: 0; } .games .grow { display: grid; }
 .dot { width: 14px; height: 14px; border-radius: 50%; } span.dot.win { background: var(--ok); } span.dot.draw { background: var(--off-ink); } span.dot.loss { background: var(--bad); }
 

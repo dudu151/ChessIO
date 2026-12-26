@@ -55,8 +55,8 @@ export const BADGES = [
   B('licoes-10', 'Bom aluno', 'Termine 10 lições.', 10, (s) => vals(s.lessons).length, 'livro', 2),
   B('estrelas-10', 'Tudo brilhando', 'Ganhe 3 estrelas em 10 lições.', 10, (s) => vals(s.lessons).filter((l) => l.stars >= 3).length, 'estrela', 3),
   B('nivel-5', 'Nível 5', 'Chegue ao nível 5.', 5, (s) => levelInfo(s.xp || 0).level, 'raio'),
-  B('elo-600', 'Faixa Cavalo', 'Chegue a 600 de Elo de partida, com 5 partidas ou mais.', 600, playedElo, 'n', 2),
-  B('elo-1000', 'Faixa Bispo', 'Chegue a 1000 de Elo de partida, com 5 partidas ou mais.', 1000, playedElo, 'b', 3),
+  B('elo-600', 'Faixa Cavalo', 'Chegue a 600 de Elo de treino, com 5 partidas ou mais.', 600, playedElo, 'n', 2),
+  B('elo-1000', 'Faixa Bispo', 'Chegue a 1000 de Elo de treino, com 5 partidas ou mais.', 1000, playedElo, 'b', 3),
 ];
 export const badgeById = (id) => BADGES.find((b) => b.id === id);
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelInfo, levelCost, nextElo, nextStreak, liveStreak, rankFor, goalToday } from '../public/js/core/progress.js';
-import { merge, DEFAULTS } from '../public/js/core/store.js';
+import { levelInfo, levelCost, nextElo, nextStreak, liveStreak, rankFor, goalToday, applyPuzzle, puzzleLevel } from '../public/js/core/progress.js';
+import { merge, DEFAULTS, store } from '../public/js/core/store.js';
 
 test('nível sobe no XP certo', () => {
   assert.equal(levelInfo(0).level, 1);
@@ -38,4 +38,21 @@ test('salvo antigo ganha campo novo e guarda o resto', () => {
   assert.equal(m.prefs.theme, 'dark');
   assert.equal(m.prefs.pieces, DEFAULTS.prefs.pieces);
   assert.equal(m.lessons.a.stars, 2);
+});
+
+test('só partida tira Elo: puzzle errado baixa só o nível de treino', () => {
+  const start = store.get().elo.puzzle;
+  assert.deepEqual(applyPuzzle(500, 0), { before: start, after: start });
+  const low = puzzleLevel();
+  assert.ok(low < start);
+  assert.equal(store.get().elo.play, 500);
+  assert.equal(applyPuzzle(low, 0.5).after, start); // subir de volta não conta ponto de novo
+  while (puzzleLevel() <= start) applyPuzzle(900, 1);
+  assert.equal(store.get().elo.puzzle, puzzleLevel());
+});
+
+test('Elo online nasce vazio e não apaga o de treino salvo', () => {
+  const s = merge(DEFAULTS, { elo: { play: 640, puzzle: 610 } });
+  assert.deepEqual(s.elo, { play: 640, online: null, puzzle: 610 });
+  assert.equal(puzzleLevel(s), 610);
 });

@@ -71,13 +71,16 @@ export function addXp(amount, reason = '') {
   globalThis.dispatchEvent?.(new CustomEvent('chessio:xp', { detail: { amount, reason, levelUp: after > before ? after : null, streak: newDay ? store.get().streak.count : 0 } }));
 }
 
-// kind: 'play' | 'puzzle'. Volta { before, after }.
-export function applyElo(kind, oppElo, score) {
+// Nível que escolhe a dificuldade dos puzzles. Desce no erro; o Elo mostrado não.
+export const puzzleLevel = (s = store.get()) => s.puzzleLevel ?? s.elo.puzzle;
+
+// Resposta de puzzle. Só partida tira Elo: aqui ele sobe quando o nível passa dele. Volta { before, after }.
+export function applyPuzzle(oppElo, score) {
   const s = store.get();
-  const before = s.elo[kind];
-  const played = kind === 'play' ? s.games.length : Object.keys(s.puzzles).length;
-  const after = nextElo(before, oppElo, score, played);
-  store.update((d) => { d.elo[kind] = after; });
+  const before = s.elo.puzzle;
+  const level = nextElo(puzzleLevel(s), oppElo, score, Object.keys(s.puzzles).length);
+  const after = Math.max(before, level);
+  store.update((d) => { d.puzzleLevel = level; d.elo.puzzle = after; });
   return { before, after };
 }
 

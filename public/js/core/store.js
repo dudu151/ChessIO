@@ -16,7 +16,10 @@ export const DEFAULTS = {
     coach: 'guiado', // guiado | aviso | livre
   },
   xp: 0,
-  elo: { play: 500, puzzle: 500 },
+  // play: Elo de treino, contra a IA. online: contra pessoas, null até a primeira partida.
+  // puzzle: nível de puzzle mostrado, nunca desce. Só partida tira Elo.
+  elo: { play: 500, online: null, puzzle: 500 },
+  puzzleLevel: null, // nível de treino, sobe e desce. Escolhe a dificuldade. null = elo.puzzle
   streak: { count: 0, best: 0, last: null },
   goal: { daily: 40, day: null, today: 0 },
   lessons: {}, // id -> { stars, best, doneAt }

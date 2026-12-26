@@ -95,7 +95,7 @@ async function paintCard(canvas, s) {
     fit(c, s.profile.bio, 700, 32, 400);
     c.fillText(s.profile.bio, 424, 306);
   }
-  [[s.elo.play, 'Elo de partida'], [wins, wins === 1 ? 'vitória' : 'vitórias'], [days, days === 1 ? 'dia seguido' : 'dias seguidos'], [got, got === 1 ? 'conquista' : 'conquistas']].forEach(([v, t], i) => {
+  [[s.elo.play, 'Elo de treino'], [wins, wins === 1 ? 'vitória' : 'vitórias'], [days, days === 1 ? 'dia seguido' : 'dias seguidos'], [got, got === 1 ? 'conquista' : 'conquistas']].forEach(([v, t], i) => {
     const x = 72 + i * 232;
     if (i) { c.fillStyle = '#3F6351'; c.fillRect(x - 28, 452, 2, 92); }
     c.fillStyle = '#fff';
@@ -133,7 +133,7 @@ function cardSection(offs) {
     if (mine !== turn) return;
     canvas.getContext('2d').drawImage(tmp, 0, 0);
     canvas.dataset.ready = '1';
-    canvas.setAttribute('aria-label', `Cartão de ${s.profile.name}, Elo ${s.elo.play}`);
+    canvas.setAttribute('aria-label', `Cartão de ${s.profile.name}, Elo de treino ${s.elo.play}`);
   };
   draw();
   offs.push(store.on(draw));
