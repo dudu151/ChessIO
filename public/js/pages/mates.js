@@ -141,7 +141,7 @@ function detail(el, m) {
       onTurn: () => draw(), onStep: () => { play('right'); draw(true); },
       onThink: () => fill(body, say('pensa', 'Vendo o que o rival faria…')),
       onWrong: (e) => { wrong = true; fill(body, count(), say('triste', 'Não é esse', h('p', {}, e.text)), h('div.mt-actions', {}, h('button.btn.primary', { onclick: () => { solver.retry(); draw(); } }, 'Tentar de novo'), h('button.btn', { onclick: () => solver.show() }, 'Ver solução'))); },
-      onDone: () => { play('win'); win(m, items[at].key, 3); after('feliz', wrong || hint ? 'Agora foi' : 'Certo!', at + 1); },
+      onDone: () => { play('solved'); win(m, items[at].key, 3); after('feliz', wrong || hint ? 'Agora foi' : 'Certo!', at + 1); },
       onShown: () => after('normal', 'Essa era a solução', at),
     });
     if (m.real) {

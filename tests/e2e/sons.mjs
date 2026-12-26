@@ -19,12 +19,12 @@ const spy = () => {
 
 await withPage(async (page, url, browser) => {
   const { rows } = await renderAll(page);
-  assert.equal(rows.length, 20);
+  assert.equal(rows.length, 19);
   for (const r of rows) {
-    const quiet = { tap: -26, illegal: -23, xp: -23 }[r.id] ?? -20.5;
+    const quiet = { illegal: -23 }[r.id] ?? -20.5;
     assert.ok(r.peak < 0.89, `${r.id} pico alto: ${r.peak}`);
     assert.ok(r.loud > quiet && r.loud < -15.5, `${r.id} força fora: ${r.loud}`);
-    assert.ok(r.ms > 40 && r.ms < (r.group === 'board' ? 800 : 1500), `${r.id} duração: ${r.ms}`);
+    assert.ok(r.ms > 40 && r.ms < (r.id === 'win' ? 3300 : r.group === 'board' ? 800 : 1500), `${r.id} duração: ${r.ms}`);
     assert.ok(r.tail < 0.0005, `${r.id} não acaba em silêncio: ${r.tail}`);
     assert.ok(r.first < 0.01, `${r.id} começa com estalo: ${r.first}`);
     assert.ok(r.dc < 0.005, `${r.id} fora do centro: ${r.dc}`);
@@ -49,7 +49,11 @@ await withPage(async (page, url, browser) => {
   await site.locator('h1').click();
   await site.waitForTimeout(150);
   assert.equal(await site.evaluate(() => window.som.ctx), 1);
-  let hits = await ask('xp', 'win', 'level', 'badge');
+  for (const tab of ['jogar', 'aprender', 'ajustes']) { await site.locator(`.side-link[href="#/${tab}"]`).click(); await site.waitForSelector(`main[data-page="${tab}"]`); }
+  await site.evaluate(async () => (await import('./js/core/progress.js')).addXp(1));
+  await site.waitForTimeout(120);
+  assert.equal(await site.evaluate(() => window.som.hits.length), 0, 'troca de aba ou XP comum fez som');
+  let hits = await ask('right', 'solved', 'level', 'badge');
   assert.equal(hits, 1, 'prêmios juntos');
   assert.equal(await ask('move'), 1, 'lance cortou a fanfarra');
   await site.waitForTimeout(1300);
@@ -70,7 +74,7 @@ await withPage(async (page, url, browser) => {
   assert.equal((await prefs()).soundVolume, 0.75);
   assert.equal(await site.evaluate(() => document.activeElement.dataset.k), 'volume');
   for (const s of await card.locator('summary').all()) await s.click();
-  assert.equal(await card.locator('details [data-som]').count(), 20);
+  assert.equal(await card.locator('details [data-som]').count(), 19);
   for (const b of await card.locator('details [data-som]').all()) { hits = await site.evaluate(() => window.som.hits.length); await b.click(); await site.waitForTimeout(20); assert.equal(await site.evaluate(() => window.som.hits.length), hits + 1); }
 
   for (const [w, height, theme] of [[1440, 1000, 'light'], [1440, 1000, 'dark'], [390, 1000, 'light'], [390, 1000, 'dark']]) {

@@ -48,7 +48,7 @@ export async function render(page, name, opts = {}, takes = 1) {
     const { strike } = await import('./js/core/som/receitas.js');
     const got = [];
     for (let i = 0; i < count; i += 1) {
-      const off = new OfflineAudioContext(1, rate * 2.2, rate);
+      const off = new OfflineAudioContext(1, rate * 3.6, rate);
       const { dur } = strike(off, off.destination, 0, n, o);
       const x = (await off.startRendering()).getChannelData(0).slice(0, Math.ceil((dur + 0.06) * rate));
       let s = '';
