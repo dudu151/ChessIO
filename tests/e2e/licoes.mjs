@@ -1,10 +1,13 @@
 // Faz uma lição inteira no navegador, erra um passo, passa no teste de pular e joga uma partida.
+// TODAS=1 faz todas as lições, passo por passo.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from '../../scripts/serve.mjs';
 import { Chess } from '../../public/vendor/chess.js';
+import { Engine } from '../../public/js/core/engine.js';
+import { nodePort } from '../node-port.mjs';
 import { NODES, READY } from '../../public/js/data/trilha.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -38,13 +41,16 @@ async function open(state = {}, { theme = 'light', width = 1440, height = 900 } 
 const main = (p) => p.locator('.lesson-go');
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('chessio:v1')));
 
-// Acha o passo pela pergunta na tela.
+const NAME = { p: 'peão', n: 'cavalo', b: 'bispo', r: 'torre', q: 'dama', k: 'rei' };
+const labels = (fen) => (fen ? new Chess(fen).board().flat().filter(Boolean).map((p) => `${p.square}, ${NAME[p.type]} ${p.color === 'w' ? 'branco' : 'preto'}`).sort().join('|') : '');
+
+// Acha o passo pela pergunta e pelas peças na tela.
 async function current(page) {
   await page.waitForFunction(() => !document.querySelector('.lesson-foot.good, .lesson-foot.bad') && document.querySelector('.lesson-panel .ask, .lesson-panel h2, .lesson-panel h1, .meter'));
   const ask = await page.locator('.lesson-panel .ask, .lesson-panel h2').first().textContent();
   const texts = await page.locator('.option span:last-child').allTextContents();
-  const pieces = await page.locator('.board .piece').count();
-  const found = ALL.filter((s) => (s.prompt || s.title) === ask && (!texts.length || s.options?.every((o) => texts.includes(o.text))) && (!s.fen || s.fen.split(' ')[0].replace(/[^a-z]/gi, '').length === pieces));
+  const board = await page.locator('[data-sq][aria-label*=","]').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')).sort().join('|'));
+  const found = ALL.filter((s) => (s.prompt || s.title) === ask && (!texts.length || s.options?.every((o) => texts.includes(o.text))) && labels(s.fen) === board);
   assert.ok(found.length, `passo não achado: ${ask}`);
   return found[0];
 }
@@ -65,11 +71,12 @@ async function solve(t, step, { wrong = false } = {}) {
     } else {
       for (let i = 0; i < step.line.length; i += 2) {
         await tap(step.line[i].slice(0, 2)); await tap(step.line[i].slice(2, 4));
-        if (i + 2 < step.line.length) await page.waitForTimeout(900);
+        if (step.line[i][4]) await page.getByRole('button', { name: NAME[step.line[i][4]], exact: true }).click();
+        if (i + 2 < step.line.length) await page.waitForSelector(`[data-sq="${step.line[i + 1].slice(0, 2)}"].last`);
       }
     }
   }
-  await page.waitForSelector(wrong ? '.lesson-foot.bad' : '.lesson-foot.good', { timeout: 5000 });
+  await page.waitForSelector(wrong ? '.lesson-foot.bad' : '.lesson-foot.good', { timeout: 5000 }).catch((e) => { throw new Error(`${step.prompt} ${step.line || step.targets}: ${e.message.split('\n')[0]}`); });
 }
 
 try {
@@ -208,7 +215,74 @@ try {
       await t.fits(`lance ${tag}`);
       await t.ctx.close();
     }),
+    // 6. Mate com duas torres e com dama. No meio, entrega a dama e volta o lance.
+    (async () => {
+      const t = await open({ placement: { elo: 500 } });
+      const { page } = t;
+      const e = new Engine(nodePort);
+      const side = async () => {
+        const c = new Chess();
+        c.clear();
+        for (const l of await page.locator('[data-sq][aria-label*=","]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))) {
+          const [sq, type, color] = l.replace(',', '').split(' ');
+          c.put({ type: Object.keys(NAME).find((k) => NAME[k] === type), color: color[0] === 'b' ? 'w' : 'b' }, sq);
+        }
+        return `${c.fen().split(' ')[0]} w - - 0 1`;
+      };
+      const ready = () => page.waitForFunction(() => document.querySelector('.lesson-foot.good') || /Meta|Ele jogou|Pense de novo/.test(document.querySelector('.bubble').textContent), null, { timeout: 20000 });
+      const play = async () => {
+        for (let i = 0; i < 40; i += 1) {
+          await ready();
+          if (await page.locator('.lesson-foot.good').count()) return;
+          const n = await page.locator('.meter b').first().textContent();
+          const { bestmove } = await e.analyse(await side(), { depth: 12 });
+          await t.tap(bestmove.slice(0, 2)); await t.tap(bestmove.slice(2, 4));
+          await page.waitForFunction((n) => document.querySelector('.lesson-foot.good') || document.querySelector('.meter b').textContent !== n, n, { timeout: 20000 });
+        }
+        assert.fail('sem mate em 40 lances');
+      };
+      await t.go('licao/mates1-5');
+      await main(page).click();
+      await play();
+      await page.getByText('Xeque-mate').first().waitFor();
+      await main(page).click();
+      await page.waitForSelector('.meter');
+      await t.tap('d2'); await t.tap('d4');
+      await page.getByText('Quer voltar o lance?').waitFor({ timeout: 20000 });
+      await t.shot('aviso-claro');
+      await page.getByRole('button', { name: 'Voltar lance' }).click();
+      await play();
+      await main(page).click();
+      await page.waitForSelector('.end');
+      assert.equal((await state(page)).lessons['mates1-5'].stars, 3);
+      e.destroy();
+      await t.ctx.close();
+    })(),
   ]);
+
+  // 7. Todas as lições.
+  if (process.env.TODAS) {
+    const ids = NODES.filter((n) => DATA[n.id] && n.type !== 'partida').map((n) => n.id);
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      const t = await open({ placement: { elo: 700 } }, { width: 390, height: 844 });
+      while (ids.length) {
+        const id = ids.shift();
+        await t.go(`licao/${id}`);
+        await t.page.waitForSelector('.lesson');
+        for (const step of DATA[id].steps) {
+          const seen = await current(t.page);
+          assert.equal(seen.why || seen.title || seen.prompt, step.why || step.title || step.prompt, id);
+          await t.fits(id);
+          await solve(t, step);
+          if (step.type !== 'texto') await main(t.page).click();
+        }
+        await t.page.waitForSelector('.end');
+        assert.equal((await state(t.page)).lessons[id].stars, 3, id);
+      }
+      await t.ctx.close();
+    }));
+    console.log('Todas as lições feitas até o fim.');
+  }
   assert.deepEqual(errors, []);
   console.log('Lições certas no navegador.');
 } finally {

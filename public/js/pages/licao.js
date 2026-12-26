@@ -124,7 +124,8 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
   }
 
   const bubble = (mood, ...kids) => h('div.coach-row', {}, galope(mood), h('div.bubble', {}, kids));
-  const turnTag = (c) => h('span.turn-tag', {}, h('i', { class: c === 'w' ? 'w' : 'b' }), `Você joga de ${side(c)}`);
+  // Só quando a pergunta não diz a cor.
+  const turnTag = (c, prompt = '') => !/\bde (brancas|pretas)\b/.test(prompt) && h('span.turn-tag', {}, h('i', { class: c === 'w' ? 'w' : 'b' }), `Você joga de ${side(c)}`);
   const againTag = (item) => item.again && h('span.tag', {}, 'De novo');
   const habit = () => h('div.habit', {}, h('b', {}, 'Antes de responder'), h('ol', {}, HABIT.map((t) => h('li', {}, t))));
 
@@ -163,6 +164,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       else queue.push({ step: item.step, again: true });
     }
     drawBar();
+    body.scrollTop = 0;
     play(ok ? 'right' : 'wrong');
     const btn = mainButton('Continuar', next);
     foot(ok ? 'good' : 'bad', [h('b.say-title', {}, icon(ok ? 'certo' : 'fechar'), title), ...text], btn);
@@ -214,7 +216,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       live.textContent = step.hint;
       b.mark([{ sq: step.line[ply].slice(0, 2), kind: 'hint' }]);
     } }, 'Dica');
-    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt), live), turnTag(me), habit(), h('div.row', {}, hintBtn));
+    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt), live), turnTag(me, step.prompt), habit(), h('div.row', {}, hintBtn));
     foot('', h('span.muted', {}, 'Mova a peça no tabuleiro.'), null);
 
     async function reply() {
@@ -275,7 +277,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     if (!l || cap(l) < 60) return null;
     const c = new Chess(after.fen());
     const m = go(c, l.move);
-    return { uci: l.move, text: `Com o seu lance, ele joga ${say(m, c)}.` };
+    return { uci: l.move, text: `Seu lance deixa ${say(m, c)}.` };
   }
 
   function escolha(step, item) {
@@ -301,7 +303,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
       if (pick === right) grade(true, item, 'Certo', h('p', {}, right.why));
       else grade(false, item, 'Errou', h('p', {}, pick.why), h('p', {}, h('b', {}, `O certo: ${right.text}.`)));
     }, { disabled: true });
-    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt)), step.fen && step.options.some((o) => o.move) && turnTag(step.fen.split(' ')[1]), h('div.options', {}, picks));
+    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt)), step.fen && step.options.some((o) => o.move) && turnTag(step.fen.split(' ')[1], step.prompt), h('div.options', {}, picks));
     foot('', null, check);
   }
 
@@ -321,7 +323,7 @@ function run(el, { id, node, unit, jump, data, nav, leave }) {
     b.el.classList.add('tap');
     b.el.addEventListener('click', click);
     b.el.addEventListener('keydown', key);
-    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt)), turnTag(step.fen.split(' ')[1]),
+    fill(panel, bubble('pensa', againTag(item), h('p.ask', {}, step.prompt)), turnTag(step.fen.split(' ')[1], step.prompt),
       h('div.habit', {}, h('b', {}, 'Procure nesta ordem'), h('ol', {}, h('li', {}, 'Xeque que ele tem'), h('li', {}, 'Captura que ele tem'), h('li', {}, 'Ameaça de mate ou de garfo'))));
     foot('', h('span.muted', {}, 'Toque uma casa do tabuleiro.'), null);
   }

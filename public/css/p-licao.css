@@ -7,7 +7,7 @@
 [data-page="licao"] .lesson-x { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--muted); } [data-page="licao"] .lesson-x:hover { background: var(--sunk); }
 
 [data-page="licao"] .lesson-body { overflow-y: auto; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
-[data-page="licao"] .lesson-in { min-height: 100%; display: grid; grid-template-columns: minmax(0, min(600px, calc(100dvh - 230px))) minmax(0, 400px); gap: 40px; justify-content: center; align-content: center; align-items: center; padding: 6px 4px 18px; }
+[data-page="licao"] .lesson-in { min-height: 100%; display: grid; grid-template-columns: minmax(0, min(660px, calc(100dvh - 230px))) minmax(0, 400px); gap: 40px; justify-content: center; align-content: center; align-items: center; padding: 6px 4px 18px; }
 [data-page="licao"] .lesson-panel { display: grid; gap: 18px; align-content: center; }
 [data-page="licao"] .solo .board-box { display: none; } [data-page="licao"] .solo .lesson-in { grid-template-columns: minmax(0, 620px); }
 [data-page="licao"] .solo .coach-row .galope { width: 150px; }
@@ -51,12 +51,12 @@
 [data-page="aprender"] .skip { flex: none; background: #fff; color: #00644B; border-color: #fff; border-bottom-color: #BFE8DC; } [data-page="aprender"] .unit-head .tag { flex: none; }
 
 @media (max-width: 860px) {
-  [data-page="licao"] .lesson-in { grid-template-columns: minmax(0, min(560px, calc(100dvh - 380px), 100%)); gap: 14px; align-content: start; padding-bottom: 14px; }
+  [data-page="licao"] .lesson-in { gap: 14px; align-content: start; padding-bottom: 14px; }
   [data-page="licao"] .lesson-in { grid-template-columns: minmax(0, 560px); }
   [data-page="licao"] .lesson:not(.solo) .board-box { max-width: max(300px, calc(100dvh - 400px)); margin-inline: auto; }
   [data-page="licao"] .lesson:not(.solo) .coach-row .galope { width: 62px; } [data-page="licao"] .bubble p, [data-page="licao"] .ask { font-size: 16px; } [data-page="licao"] .bubble { padding: 12px 14px; }
   [data-page="licao"] .solo .lesson-in { align-content: center; } [data-page="licao"] .solo .coach-row { flex-direction: column-reverse; align-items: center; } [data-page="licao"] .solo .bubble { width: 100%; } [data-page="licao"] .solo .bubble::before { left: calc(50% - 8px); bottom: -9px; rotate: -45deg; }
-  [data-page="licao"] .habit { display: none; }
+  [data-page="licao"] .habit { display: none; } [data-page="licao"] .lesson-panel { gap: 12px; } [data-page="licao"] .options { gap: 8px; } [data-page="licao"] .option { min-height: 50px; padding: 6px 12px; }
   [data-page="licao"] .lesson-top { padding: 12px 0 10px; }
   [data-page="licao"] .lesson-foot-in { min-height: 0; padding: 12px 0; flex-direction: column; align-items: stretch; gap: 10px; } [data-page="licao"] .lesson-go { width: 100%; margin: 0; } [data-page="licao"] .say-title { font-size: 19px; }
   [data-page="licao"] .say { max-height: 34dvh; overflow-y: auto; }
