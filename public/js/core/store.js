@@ -20,6 +20,7 @@ export const DEFAULTS = {
   streak: { count: 0, best: 0, last: null },
   goal: { daily: 40, day: null, today: 0 },
   lessons: {}, // id -> { stars, best, doneAt }
+  basico: {}, // id -> { niveis: [estrelas], stars, doneAt }. Ver data/basico.js
   unlocked: {}, // unidade -> data. Aberta pelo teste de pular
   puzzles: {}, // id -> { ok, tries, at }
   puzzleExtra: {}, // { best, daily }
