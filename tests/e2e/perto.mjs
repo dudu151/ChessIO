@@ -40,6 +40,29 @@ try {
       assert.equal(await page.locator(card).count(), total);
       assert.equal(await page.locator(`${mini}:empty`).count(), 0);
     }
+    // Some da página com o desenho na fila e volta: desenha.
+    assert.equal(await page.evaluate(async () => {
+      const { whenNear } = await import('./js/core/perto.js');
+      const frame = () => new Promise(requestAnimationFrame);
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0';
+      document.body.append(box);
+      const drawn = new Set();
+      const els = Array.from({ length: 8 }, (_, i) => {
+        const el = document.createElement('i');
+        el.style.cssText = 'display:block;height:9px';
+        box.append(el);
+        return whenNear(el, () => { drawn.add(i); const t = performance.now(); while (performance.now() - t < 7); });
+      });
+      while (!drawn.size) await frame();
+      els[7].remove();
+      for (let i = 0; i < 20; i += 1) await frame();
+      const early = drawn.has(7);
+      box.append(els[7]);
+      for (let i = 0; i < 20; i += 1) await frame();
+      box.remove();
+      return `${early} ${drawn.size}`;
+    }), 'false 8');
     // Sair com desenho na fila não quebra.
     await page.reload();
     await page.waitForSelector(card);

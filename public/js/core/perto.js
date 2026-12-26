@@ -10,8 +10,12 @@ function pump() {
   while (queue.length) {
     const el = queue.shift();
     const job = jobs.get(el);
+    if (!job) continue;
+    // Saiu da página (filtro)? Espera voltar, senão ficaria vazio para sempre.
+    if (!el.isConnected) { eye.observe(el); continue; }
     jobs.delete(el);
-    if (job && el.isConnected) { job(); if (performance.now() - t > 5) break; }
+    job();
+    if (performance.now() - t > 5) break;
   }
   on = queue.length > 0;
   if (on) requestAnimationFrame(pump);
