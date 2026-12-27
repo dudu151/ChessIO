@@ -1,8 +1,9 @@
-// Som feito na hora com WebAudio. Sem arquivo. Receitas em som/receitas.js.
+// Som com WebAudio. Receitas em som/receitas.js. A madeira é gravada (som/madeira.js), baixada no primeiro toque.
 // play(nome): move, rival, capture, castle, promote, check, illegal, lowtime, start, end,
 // right, wrong, combo, solved, streak, lesson, badge, level, win (só partida ganha).
 import { store } from './store.js';
 import { SOUNDS, strike } from './som/receitas.js';
+import { loadWood } from './som/madeira.js';
 import { canPlay, soundPrefs, gainOf, pickSounds, startAt, countRight } from './som/regras.js';
 
 export { moveSound } from './som/regras.js';
@@ -23,6 +24,7 @@ function wake() {
       master = ctx.createGain();
       master.connect(ctx.destination);
     }
+    if (soundPrefs(store.get().prefs).on) loadWood(ctx);
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   } catch { /* sem som, o site segue */ }
 }
@@ -67,6 +69,7 @@ export async function preview(name) {
     wake();
     if (!ctx) return;
     if (ctx.state !== 'running') await ctx.resume();
+    await Promise.race([loadWood(ctx), new Promise((ok) => setTimeout(ok, 400))]); // toca a gravação, não a reserva
     master.gain.value = gainOf(soundPrefs(store.get().prefs).volume);
     if (now) now.out.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
     now = null;

@@ -433,7 +433,8 @@ export class Board {
     const wait = this.#place(true);
     this.#paint();
     this.live.textContent = m.san;
-    if (sound) play(moveSound(m, this.chess.inCheck(), m.color === this.orientation), { wait: wait * 0.92 });
+    // A animação só começa no quadro seguinte: meio quadro a mais põe o som no pouso.
+    if (sound) play(moveSound(m, this.chess.inCheck(), m.color === this.orientation), { wait: wait && wait + 8 });
   }
 
   #askPromotion(to, color) {

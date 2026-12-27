@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 
-const RATE = 48000;
+export const RATE = 48000;
 const OUT = fileURLToPath(new URL('../tests/e2e/out/sons/', import.meta.url));
 const db = (x) => 20 * Math.log10(Math.max(x, 1e-9));
 
@@ -26,12 +26,48 @@ const biquad = (x, [b0, b1, b2, a1, a2]) => {
 const ear = (x) => biquad(biquad(x, [1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585]), [1, -2, 1, -1.99004745483398, 0.99007225036621]);
 
 // Força: janela de 125 ms mais alta, em dB. x já no peso do ouvido.
-function loud(x) {
+export function loud(x) {
   const n = RATE / 8;
   const y = ear(Array.from(x));
   let [sum, top] = [0, 0];
   y.forEach((v, i) => { sum += v * v - (i >= n ? y[i - n] ** 2 : 0); top = Math.max(top, sum); });
   return 10 * Math.log10(top / n + 1e-12);
+}
+
+// Potência por faixa de frequência no som todo.
+function spectrum(x) {
+  const n = 2 ** Math.ceil(Math.log2(x.length));
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  re.set(x);
+  for (let i = 1, j = 0; i < n; i += 1) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) [re[i], re[j]] = [re[j], re[i]]; }
+  for (let len = 2; len <= n; len *= 2) {
+    for (let k = 0; k < len / 2; k += 1) {
+      const c = Math.cos((2 * Math.PI * k) / len);
+      const s = -Math.sin((2 * Math.PI * k) / len);
+      for (let i = k; i < n; i += len) {
+        const j = i + len / 2;
+        const a = re[j] * c - im[j] * s;
+        const b = re[j] * s + im[j] * c;
+        re[j] = re[i] - a; im[j] = im[i] - b; re[i] += a; im[i] += b;
+      }
+    }
+  }
+  return { hz: RATE / n, p: Float64Array.from({ length: n / 2 }, (_, i) => re[i] ** 2 + im[i] ** 2) };
+}
+
+// Timbre: centro (Hz), parte da força entre 400 Hz e 3 kHz e acima de 6 kHz, subida e queda de 20 dB (ms).
+export function tone(x) {
+  const { hz, p } = spectrum(x);
+  let [all, sum, mid, high] = [1e-30, 0, 0, 0];
+  p.forEach((v, i) => { const f = i * hz; all += v; sum += v * f; if (f >= 400 && f <= 3000) mid += v; if (f > 6000) high += v; });
+  const w = RATE / 200;
+  let e = 0;
+  const env = Array.from(x, (v, i) => { e += v * v - (i >= w ? x[i - w] ** 2 : 0); return Math.max(0, e); });
+  const top = env.reduce((m, v) => Math.max(m, v), 0);
+  const at = env.indexOf(top);
+  const last = env.findLastIndex((v) => v > top / 100);
+  return { center: Math.round(sum / all), mid: mid / all, high: high / all, rise: Math.round((at - env.findIndex((v) => v > top / 100)) / 48), fall: Math.round((last - at) / 48) };
 }
 
 export function measure(x) {
@@ -43,9 +79,11 @@ export function measure(x) {
 }
 
 // Abre o site e toca cada receita num OfflineAudioContext. "takes" vezes, com variação.
-export async function render(page, name, opts = {}, takes = 1) {
-  const all = await page.evaluate(async ([n, o, count, rate]) => {
+// wood: false usa a madeira de reserva, como antes de o arquivo chegar.
+export async function render(page, name, opts = {}, takes = 1, { wood = true } = {}) {
+  const all = await page.evaluate(async ([n, o, count, rate, real]) => {
     const { strike } = await import('./js/core/som/receitas.js');
+    if (real) await (await import('./js/core/som/madeira.js')).loadWood(new OfflineAudioContext(1, 1, rate));
     const got = [];
     for (let i = 0; i < count; i += 1) {
       const off = new OfflineAudioContext(1, rate * 3.6, rate);
@@ -57,7 +95,7 @@ export async function render(page, name, opts = {}, takes = 1) {
       got.push(btoa(s));
     }
     return got;
-  }, [name, opts, takes, RATE]);
+  }, [name, opts, takes, RATE, wood]);
   return all.map((s) => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); });
 }
 
@@ -72,7 +110,7 @@ export async function renderAll(page) {
     const takes = await render(page, id, {}, 6);
     const m = takes.map(measure);
     const worst = (k) => Math.max(...m.map((v) => v[k]));
-    rows.push({ id, label, group, at: add(takes[0]), ms: worst('ms'), peak: worst('peak'), loud: m.reduce((a, v) => a + v.loud, 0) / m.length, tail: worst('tail'), first: worst('first'), dc: worst('dc'), takes });
+    rows.push({ id, label, group, at: add(takes[0]), ms: worst('ms'), peak: worst('peak'), loud: m.reduce((a, v) => a + v.loud, 0) / m.length, tail: worst('tail'), first: worst('first'), dc: worst('dc'), ...tone(takes[0]), takes });
     writeFileSync(`${OUT}${id}.wav`, wav(takes[0]));
   }
   const climbAt = track.length / RATE;
@@ -95,6 +133,6 @@ export async function withPage(fn) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { rows, climbAt } = await withPage(renderAll);
-  for (const r of rows) console.log(`${r.at.toFixed(1).padStart(5)}s  ${r.id.padEnd(8)} ${r.label.padEnd(22)} ${String(r.ms).padStart(5)} ms  pico ${db(r.peak).toFixed(1).padStart(6)} dB  força ${r.loud.toFixed(1).padStart(6)} dB`);
+  for (const r of rows) console.log(`${r.at.toFixed(1).padStart(5)}s  ${r.id.padEnd(8)} ${r.label.padEnd(22)} ${String(r.ms).padStart(5)} ms  pico ${db(r.peak).toFixed(1).padStart(6)} dB  força ${r.loud.toFixed(1).padStart(6)} dB  centro ${String(r.center).padStart(4)} Hz  400-3k ${(r.mid * 100).toFixed(0).padStart(3)}%  >6k ${(r.high * 100).toFixed(2)}%  sobe ${r.rise} ms  cai ${r.fall} ms`);
   console.log(`${climbAt.toFixed(1).padStart(5)}s  sequência de cinco acertos`);
 }

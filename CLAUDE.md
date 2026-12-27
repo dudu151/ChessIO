@@ -27,6 +27,7 @@ Dono joga perto de 600 de Elo. Problema dele: joga sem pensar no que o rival que
 | `core/ui.js` | `h`, `fill`, `bar`, `toast`, `dialog` |
 | `core/glossario.js` | `marca(el, { menos })`: sublinha os termos do texto e abre a janelinha. `TERMOS`: frase, posição, setas |
 | `core/sound.js` | `play('move' / 'capture' / 'check' / 'right' / 'wrong' / 'win')` |
+| `core/som/` | `receitas.js` (cada som), `madeira.js` (batida gravada, `public/sons/madeira.wav`, créditos ao lado). `win` foi aprovado pelo dono: não mude. `node scripts/sons.mjs` mede tudo |
 | `data/trilha.js` | Seções, unidades e nós da trilha |
 
 Página: `export default function mount(el, { params, nav })`. Volta função de limpeza. Sempre `board.destroy()` nela.
